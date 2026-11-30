@@ -17,8 +17,9 @@ export const OG_LOCALES: Record<string, string> = {
 export function slugPaths(
 	prefix: string,
 	alternates: { language_code: string; slug: string }[] | null | undefined
-): AltPaths | null {
-	if (!alternates?.length) return null;
+): AltPaths {
+	// Be BE vertimų – jokių alternatyvų (ne „tas pats kelias“).
+	if (!alternates?.length) return {};
 	return Object.fromEntries(
 		alternates.map((a) => [a.language_code, `${prefix}/${encodeURIComponent(a.slug)}`])
 	);

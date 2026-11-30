@@ -50,7 +50,7 @@
 	hiddenFacets={['groups']}
 	breadcrumbs={[
 		{ name: m.ui_home(), href: '/' },
-		{ name: m.coll_title(), href: '/kolekcijos' },
+		{ name: m.coll_title(), href: lh('/kolekcijos') },
 		{ name: data.title }
 	]}
 />

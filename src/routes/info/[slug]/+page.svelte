@@ -2,6 +2,8 @@
 	import { marked } from 'marked';
 	import { ChevronRight } from '@lucide/svelte';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
+	import { instanceLocale } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 	import ProductRow from '#lib/components/ui/ProductRow.svelte';
 	import type { ProductListOut } from '#lib/api/types';
 	import { jsonLd } from '#lib/seo';
@@ -15,7 +17,7 @@
 	const legal = $derived(cms.legal ?? null);
 
 	const fmtDate = (iso: string) =>
-		new Date(iso).toLocaleDateString('lt-LT', {
+		new Date(iso).toLocaleDateString(instanceLocale(), {
 			year: 'numeric',
 			month: '2-digit',
 			day: '2-digit',
@@ -27,7 +29,7 @@
 			'@context': 'https://schema.org',
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Pradžia', item: `${data.origin}/` },
+				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
 				{ '@type': 'ListItem', position: 2, name: cms.title, item: canonical }
 			]
 		})
@@ -61,13 +63,13 @@
 </svelte:head>
 
 <div class="max-w-3xl mx-auto px-4 py-10">
-	<nav aria-label="Naršymo kelias" class="mb-4">
+	<nav aria-label={m.breadcrumb()} class="mb-4">
 		<ol class="flex items-center gap-x-1.5 text-sm">
 			<li class="flex items-center gap-x-1.5">
 				<a
 					href="/"
 					class="text-muted-foreground-1 hover:text-foreground hover:underline underline-offset-4"
-					>Pradžia</a
+					>{m.ui_home()}</a
 				>
 			</li>
 			<li class="flex items-center gap-x-1.5">
@@ -81,33 +83,36 @@
 
 	{#if legal}
 		<p class="mt-2 text-sm text-muted-foreground-1">
-			Redakcija {legal.version}, {legal.is_upcoming ? 'įsigalios' : 'galioja'} nuo {fmtDate(legal.effective_from)}
+			{(legal.is_upcoming ? m.legal_version_line_upcoming : m.legal_version_line)({
+						version: legal.version,
+						date: fmtDate(legal.effective_from)
+					})}
 		</p>
 		{#if legal.is_upcoming}
 			<div
 				class="mt-4 rounded-lg border border-card-line bg-surface px-4 py-3 text-sm text-foreground"
 			>
-				Tai būsima dokumento redakcija, dar neįsigaliojusi.
-				<a href={data.pathname} class="font-medium text-primary underline">Žiūrėti galiojančią</a>
+				{m.legal_upcoming_note()}
+				<a href={data.pathname} class="font-medium text-primary underline">{m.legal_view_current()}</a>
 			</div>
 		{:else if !legal.is_current}
 			<div
 				class="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
 			>
-				Tai ankstesnė dokumento redakcija.
-				<a href={data.pathname} class="font-medium underline">Žiūrėti galiojančią</a>
+				{m.legal_old_note()}
+				<a href={data.pathname} class="font-medium underline">{m.legal_view_current()}</a>
 			</div>
 		{:else if legal.upcoming}
 			<div
 				class="mt-4 rounded-lg border border-card-line bg-surface px-4 py-3 text-sm text-foreground"
 			>
-				Nuo {fmtDate(legal.upcoming.effective_from)} įsigalios nauja redakcija.
-				<a href={`${data.pathname}?version=${encodeURIComponent(legal.upcoming.version)}`} class="font-medium text-primary underline">Peržiūrėti</a>
+				{m.legal_new_from({ date: fmtDate(legal.upcoming.effective_from) })}
+				<a href={`${data.pathname}?version=${encodeURIComponent(legal.upcoming.version)}`} class="font-medium text-primary underline">{m.legal_preview()}</a>
 			</div>
 		{/if}
 		{#if legal.change_summary}
 			<div class="mt-4 rounded-lg border border-card-line bg-surface px-4 py-3 text-sm">
-				<p class="font-medium text-foreground">Kas pasikeitė</p>
+				<p class="font-medium text-foreground">{m.legal_changes()}</p>
 				<p class="mt-1 whitespace-pre-line text-muted-foreground-1">{legal.change_summary}</p>
 			</div>
 		{/if}
@@ -149,20 +154,20 @@
 
 	{#if legal && legal.versions.length > 1}
 		<section class="mt-12 border-t border-card-line pt-6">
-			<h2 class="font-medium text-lg text-foreground">Ankstesnės redakcijos</h2>
+			<h2 class="font-medium text-lg text-foreground">{m.legal_versions()}</h2>
 			<ul class="mt-3 space-y-1.5 text-sm">
 				{#each legal.versions as v (v.version)}
 					<li>
 						{#if v.version === legal.version}
-							<span class="text-foreground">{v.version} (nuo {fmtDate(v.effective_from)})</span>
+							<span class="text-foreground">{m.legal_version_from({ version: v.version, date: fmtDate(v.effective_from) })}</span>
 						{:else}
 							<a
 								href={v.is_current ? data.pathname : `${data.pathname}?version=${encodeURIComponent(v.version)}`}
 								class="text-primary underline underline-offset-4"
-								>{v.version} (nuo {fmtDate(v.effective_from)})</a
+								>{m.legal_version_from({ version: v.version, date: fmtDate(v.effective_from) })}</a
 							>
 						{/if}
-						{#if v.is_current}<span class="text-muted-foreground-1"> — galiojanti</span>{/if}
+						{#if v.is_current}<span class="text-muted-foreground-1"> – {m.legal_current()}</span>{/if}
 					</li>
 				{/each}
 			</ul>

@@ -14,10 +14,10 @@
 
 	const home = $derived(data.home);
 	const sections = $derived(home?.sections ?? []);
-	const title = $derived(home?.seo_title || 'Baltijos Žvynas — žvejybos prekės');
+	const title = $derived(home?.seo_title || m.home_title());
 	const description = $derived(
 		home?.seo_description ||
-			'Žvejybos prekės: kabliukai, meškerės, ritės ir kitas inventorius su pristatymu visame regione.'
+			m.home_desc()
 	);
 	const canonical = $derived(`${data.origin}/`);
 
@@ -127,7 +127,7 @@
 				<div class="max-w-md mx-auto">
 					<div class="mb-2 flex items-center justify-center gap-x-2">
 						<label for="home-newsletter" class="font-medium text-foreground"
-							>{String(section.payload?.title ?? 'Prenumeruokite naujienlaiškį')}</label
+							>{String(section.payload?.title ?? m.nl_subscribe_title())}</label
 						>
 						<MissingFeature
 							compact
@@ -145,13 +145,13 @@
 							id="home-newsletter"
 							type="email"
 							required
-							placeholder={String(section.payload?.placeholder ?? 'El. pašto adresas')}
+							placeholder={String(section.payload?.placeholder ?? m.nl_email_ph())}
 							class="py-3 px-4 block w-full bg-transparent border border-layer-line rounded-lg sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-line-3"
 						/>
 						<button
 							type="submit"
 							class="py-3 px-4 whitespace-nowrap inline-flex justify-center items-center gap-x-2 sm:text-sm font-medium rounded-lg bg-secondary border border-secondary-line text-secondary-foreground hover:bg-secondary-hover focus:outline-hidden focus:bg-secondary-focus"
-							>Prenumeruoti</button
+							>{m.nl_subscribe()}</button
 						>
 					</form>
 				</div>
@@ -170,12 +170,12 @@
 		>
 			<h1 class="font-semibold text-3xl sm:text-4xl lg:text-5xl text-white">Baltijos Žvynas</h1>
 			<p class="mt-3 max-w-xl text-sm md:text-base text-white/85">
-				Žvejybos prekės su pristatymu visame regione.
+				{m.home_tagline()}
 			</p>
 			<a
 				href={lh('/katalogas')}
 				class="mt-5 md:mt-8 text-sm md:text-base text-white underline underline-offset-4 hover:text-white/80 focus:outline-hidden focus:text-white/80"
-				>Į katalogą</a
+				>{m.home_to_catalog()}</a
 			>
 		</div>
 		<div class="mt-4">
@@ -189,7 +189,7 @@
 		<div class="pt-14 lg:pt-20 w-full max-w-340 px-4 sm:px-6 lg:px-8 mx-auto">
 			<ProductRow
 				products={data.newest.items}
-				title="Naujausios prekės"
+				title={m.home_newest()}
 				href={lh('/katalogas?sort=-created')}
 			/>
 		</div>
@@ -211,7 +211,7 @@
 
 {#if data.recentlyViewed.length}
 	<div class="pt-14 lg:pt-20 w-full max-w-340 px-4 sm:px-6 lg:px-8 mx-auto">
-		<ProductRow products={data.recentlyViewed} title="Neseniai peržiūrėta" />
+		<ProductRow products={data.recentlyViewed} title={m.home_recent()} />
 	</div>
 {/if}
 
@@ -220,23 +220,23 @@
 	<div class="grid grid-cols-1 md:grid-cols-3 gap-y-10 gap-x-4">
 		<div class="max-w-xs lg:max-w-full mx-auto text-center lg:px-4 xl:px-10">
 			<ShieldCheck class="shrink-0 size-7 mx-auto text-foreground" stroke-width="1.5" />
-			<p class="mt-3 font-medium text-foreground">Saugus apmokėjimas</p>
+			<p class="mt-3 font-medium text-foreground">{m.pdp_secure_payment()}</p>
 			<p class="mt-2 text-sm text-muted-foreground-1">
-				Atsiskaitykite saugiai — mokėjimai šifruojami ir apdorojami per patikimus tiekėjus.
+				{m.home_secure_desc()}
 			</p>
 		</div>
 		<div class="max-w-xs lg:max-w-full mx-auto text-center lg:px-4 xl:px-10">
 			<Truck class="shrink-0 size-7 mx-auto text-foreground" stroke-width="1.5" />
-			<p class="mt-3 font-medium text-foreground">Nemokamas pristatymas nuo 50 €</p>
+			<p class="mt-3 font-medium text-foreground">{m.home_free_ship()}</p>
 			<p class="mt-2 text-sm text-muted-foreground-1">
-				Užsakymams nuo 50 € pristatymas visame regione — nemokamai.
+				{m.home_free_ship_desc()}
 			</p>
 		</div>
 		<div class="max-w-xs lg:max-w-full mx-auto text-center lg:px-4 xl:px-10">
 			<Undo2 class="shrink-0 size-7 mx-auto text-foreground" stroke-width="1.5" />
-			<p class="mt-3 font-medium text-foreground">Lankstus grąžinimas</p>
+			<p class="mt-3 font-medium text-foreground">{m.home_returns()}</p>
 			<p class="mt-2 text-sm text-muted-foreground-1">
-				Netiko prekė? Grąžinkite ją per 30 dienų ir susigrąžinkite pinigus.
+				{m.home_returns_desc()}
 			</p>
 		</div>
 	</div>

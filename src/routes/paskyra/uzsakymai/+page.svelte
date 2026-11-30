@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { formatMoney } from '#lib/money';
+	import { instanceLocale } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 	import { ChevronRight, Package } from '@lucide/svelte';
 
 	let { data } = $props();
@@ -7,7 +9,7 @@
 
 	function fmtDate(iso: string): string {
 		if (!iso) return '';
-		return new Intl.DateTimeFormat('lt-LT', { dateStyle: 'medium' }).format(new Date(iso));
+		return new Intl.DateTimeFormat(instanceLocale(), { dateStyle: 'medium' }).format(new Date(iso));
 	}
 
 	const statusColor: Record<string, string> = {
@@ -20,14 +22,14 @@
 </script>
 
 <svelte:head>
-	<title>Mano užsakymai — Baltijos Žvynas</title>
+	<title>{m.acc_my_orders()} — Baltijos Žvynas</title>
 </svelte:head>
 
 <h1 class="flex items-center gap-x-2 text-2xl font-bold text-foreground">
-	<Package class="size-6" /> Mano užsakymai
+	<Package class="size-6" /> {m.acc_my_orders()}
 </h1>
 <p class="mt-1 text-sm text-muted-foreground-1">
-	{orders.length} užsakymų — spauskite eilutę, kad pamatytumėte detales ir sąskaitą.
+	{m.acc_orders_hint({ count: orders.length })}
 </p>
 
 {#if orders.length}
@@ -36,22 +38,22 @@
 			<thead class="bg-card-header">
 				<tr>
 					<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Užsakymas</th
+						>{m.acc_col_order()}</th
 					>
 					<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Data</th
+						>{m.acc_col_date()}</th
 					>
 					<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Būsena</th
+						>{m.ord_status()}</th
 					>
 					<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Pristatymas</th
+						>{m.cart_shipping()}</th
 					>
 					<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Mokėjimas</th
+						>{m.acc_col_payment()}</th
 					>
 					<th class="px-4 py-3 text-right text-xs font-semibold uppercase text-muted-foreground-1"
-						>Suma</th
+						>{m.cart_line_total()}</th
 					>
 					<th class="px-4 py-3"></th>
 				</tr>
@@ -89,7 +91,7 @@
 							<a
 								href="/paskyra/uzsakymai/{o.id}"
 								class="inline-flex items-center gap-x-1 text-sm font-medium text-primary hover:underline"
-								>Detales <ChevronRight class="size-4" /></a
+								>{m.acc_details()} <ChevronRight class="size-4" /></a
 							>
 						</td>
 					</tr>
@@ -100,9 +102,9 @@
 {:else}
 	<div class="mt-6 rounded-xl border border-dashed border-layer-line py-16 text-center">
 		<Package class="mx-auto size-10 text-muted-foreground" />
-		<p class="mt-3 text-sm text-muted-foreground-1">Užsakymų dar nėra.</p>
+		<p class="mt-3 text-sm text-muted-foreground-1">{m.acc_no_orders()}</p>
 		<a href="/katalogas" class="mt-2 inline-block text-sm font-medium text-primary"
-			>Pereiti į katalogą →</a
+			>{m.acc_go_catalog()}</a
 		>
 	</div>
 {/if}

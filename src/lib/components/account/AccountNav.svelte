@@ -10,16 +10,17 @@
 		Undo2,
 		CircleHelp
 	} from '@lucide/svelte';
+	import { m } from '#lib/paraglide/messages';
 
 	const items = [
-		{ href: '/paskyra', label: 'Apžvalga', icon: LayoutGrid, exact: true },
-		{ href: '/paskyra/informacija', label: 'Asmeninė informacija', icon: User },
-		{ href: '/paskyra/uzsakymai', label: 'Užsakymai', icon: Package },
-		{ href: '/paskyra/adresai', label: 'Adresai', icon: MapPin },
-		{ href: '/paskyra/dovanu-korteles', label: 'Dovanų kortelės', icon: Gift },
-		{ href: '/paskyra/naujienlaiskis', label: 'Naujienlaiškis', icon: Mail },
-		{ href: '/paskyra/grazinimai', label: 'Grąžinimai', icon: Undo2 },
-		{ href: '/pagalba', label: 'Pagalba', icon: CircleHelp }
+		{ href: '/paskyra', label: m.acc_overview(), icon: LayoutGrid, exact: true },
+		{ href: '/paskyra/informacija', label: m.acc_info(), icon: User },
+		{ href: '/paskyra/uzsakymai', label: m.nav_orders(), icon: Package },
+		{ href: '/paskyra/adresai', label: m.acc_addresses(), icon: MapPin },
+		{ href: '/paskyra/dovanu-korteles', label: m.acc_gift_cards(), icon: Gift },
+		{ href: '/paskyra/naujienlaiskis', label: m.acc_newsletter(), icon: Mail },
+		{ href: '/paskyra/grazinimai', label: m.acc_returns(), icon: Undo2 },
+		{ href: '/pagalba', label: m.nav_help(), icon: CircleHelp }
 	];
 
 	const path = $derived(page.url.pathname.replace(/\/+$/, '') || '/');

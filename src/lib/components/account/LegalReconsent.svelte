@@ -4,6 +4,8 @@
 	import { page } from '$app/state';
 	import Overlay from '#lib/components/ui/Overlay.svelte';
 	import { pushToast } from '#lib/toast';
+	import { instanceLocale } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 	import type { LegalPendingOut } from '#lib/api/types';
 
 	let { pending = [], account = '' }: { pending?: LegalPendingOut[]; account?: string } = $props();
@@ -26,7 +28,7 @@
 	});
 
 	const fmtDate = (iso: string) =>
-		new Date(iso).toLocaleDateString('lt-LT', {
+		new Date(iso).toLocaleDateString(instanceLocale(), {
 			year: 'numeric',
 			month: '2-digit',
 			day: '2-digit',
@@ -50,10 +52,10 @@
 			});
 			const d = await res.json().catch(() => ({}));
 			if (!res.ok) throw new Error(d?.detail ?? `Klaida (${res.status})`);
-			pushToast('Ačiū, sutikimas išsaugotas.');
+			pushToast(m.legal_thanks());
 			await invalidateAll();
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'Nepavyko išsaugoti.';
+			error = e instanceof Error ? e.message : m.legal_err_save();
 			await invalidateAll();
 		} finally {
 			busy = false;
@@ -65,12 +67,12 @@
 	bind:open={() => open, (v) => {
 		if (!v) later();
 	}}
-	label="Atnaujinti dokumentai"
+	label={m.legal_updated_label()}
 >
 	<div class="p-5 sm:p-6">
-		<h2 class="text-lg font-medium text-foreground">Atnaujinome dokumentus</h2>
+		<h2 class="text-lg font-medium text-foreground">{m.legal_updated_title()}</h2>
 		<p class="mt-2 text-sm text-muted-foreground-1">
-			Peržiūrėkite pasikeitimus ir patvirtinkite, kad su jais susipažinote.
+			{m.legal_updated_text()}
 		</p>
 		<ul class="mt-4 space-y-3">
 			{#each pending as p (p.kind)}
@@ -78,7 +80,7 @@
 					<a href={p.url} target="_blank" rel="noopener" class="font-medium text-primary underline"
 						>{p.title}</a
 					>
-					<span class="text-muted-foreground-1"> — galioja nuo {fmtDate(p.effective_from)}</span>
+					<span class="text-muted-foreground-1"> – {m.legal_effective_from({ date: fmtDate(p.effective_from) })}</span>
 					{#if p.change_summary}
 						<p class="mt-1 whitespace-pre-line text-muted-foreground-1">{p.change_summary}</p>
 					{/if}
@@ -95,14 +97,14 @@
 				type="button"
 				onclick={later}
 				class="rounded-lg border border-layer-line px-4 py-2 text-sm text-foreground hover:bg-layer-hover"
-				>Vėliau</button
+				>{m.legal_later()}</button
 			>
 			<button
 				type="button"
 				onclick={accept}
 				disabled={busy}
 				class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
-				>Sutinku</button
+				>{m.legal_agree()}</button
 			>
 		</div>
 	</div>

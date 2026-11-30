@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
+	import { instanceLocale } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 	import {
 		ChevronRight,
 		Gift,
@@ -20,7 +22,7 @@
 
 	function fmtDate(iso: string): string {
 		if (!iso) return '';
-		return new Intl.DateTimeFormat('lt-LT', { dateStyle: 'medium' }).format(new Date(iso));
+		return new Intl.DateTimeFormat(instanceLocale(), { dateStyle: 'medium' }).format(new Date(iso));
 	}
 
 	async function logout() {
@@ -44,50 +46,52 @@
 		{
 			href: '/paskyra/informacija',
 			icon: User,
-			title: 'Asmeninė informacija',
-			desc: 'Vardas, telefonas, sutikimai'
+			title: m.acc_info(),
+			desc: m.acc_info_desc()
 		},
 		{
 			href: '/paskyra/uzsakymai',
 			icon: Package,
-			title: 'Užsakymai',
-			desc: `${orders.length} užsakymų`
+			title: m.nav_orders(),
+			desc: m.acc_orders_count({ count: orders.length })
 		},
 		{
 			href: '/paskyra/adresai',
 			icon: MapPin,
-			title: 'Adresai',
-			desc: `${me.addresses?.length ?? 0} išsaugoti`
+			title: m.acc_addresses(),
+			desc: m.acc_addresses_count({ count: me.addresses?.length ?? 0 })
 		},
 		{
 			href: '/paskyra/dovanu-korteles',
 			icon: Gift,
-			title: 'Dovanų kortelės',
-			desc: 'Likutis ir panaudojimas'
+			title: m.acc_gift_cards(),
+			desc: m.acc_gift_cards_desc()
 		},
 		{
 			href: '/paskyra/grazinimai',
 			icon: Undo2,
-			title: 'Grąžinimai',
-			desc: returns.length ? `${returns.length} grąžinimų` : 'RMA prašymai'
+			title: m.acc_returns(),
+			desc: returns.length
+				? m.acc_returns_count({ count: returns.length })
+				: m.acc_returns_desc()
 		},
 		{
 			href: '/paskyra/naujienlaiskis',
 			icon: Mail,
-			title: 'Naujienlaiškis',
-			desc: 'Prenumeratos nustatymai'
+			title: m.acc_newsletter(),
+			desc: m.acc_newsletter_desc()
 		}
 	]);
 </script>
 
 <svelte:head>
-	<title>Paskyra — Baltijos Žvynas</title>
+	<title>{m.nav_account()} — Baltijos Žvynas</title>
 </svelte:head>
 
 <div class="flex flex-wrap items-center justify-between gap-3">
 	<div>
 		<h1 class="text-2xl font-bold text-foreground">
-			Sveiki{me.first_name ? `, ${me.first_name}` : ''}!
+			{me.first_name ? m.acc_hello_name({ name: me.first_name }) : m.acc_hello()}
 		</h1>
 		<p class="mt-1 text-sm text-muted-foreground-1">{me.email}</p>
 	</div>
@@ -96,7 +100,7 @@
 		onclick={logout}
 		class="inline-flex items-center gap-x-1.5 rounded-lg border border-layer-line px-4 py-2 text-sm font-medium text-muted-foreground-1 hover:bg-layer-hover hover:text-foreground"
 	>
-		<LogOut class="size-4" /> Atsijungti
+		<LogOut class="size-4" /> {m.acc_logout()}
 	</button>
 </div>
 
@@ -127,13 +131,13 @@
 				{me.primary_pickup_point.pickup_point_name}
 				<span
 					class="ml-1 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
-					>Paštomatas</span
+					>{m.acc_locker()}</span
 				>
 			</p>
-			<p class="text-xs text-muted-foreground-1">Numatytasis atsiėmimo punktas</p>
+			<p class="text-xs text-muted-foreground-1">{m.acc_default_pickup()}</p>
 		</div>
 		<a href="/paskyra/adresai" class="ml-auto text-sm font-medium text-primary hover:underline"
-			>Keisti</a
+			>{m.ui_change()}</a
 		>
 	</div>
 {/if}
@@ -142,13 +146,13 @@
 <section class="mt-8">
 	<div class="flex items-center justify-between">
 		<h2 class="flex items-center gap-x-2 text-lg font-semibold text-foreground">
-			<Package class="size-5" /> Paskutiniai užsakymai
+			<Package class="size-5" /> {m.acc_recent_orders()}
 		</h2>
 		{#if orders.length > 5}
 			<a
 				href="/paskyra/uzsakymai"
 				class="inline-flex items-center gap-x-1 text-sm font-medium text-primary hover:underline"
-				>Visi <ChevronRight class="size-4" /></a
+				>{m.ui_all()} <ChevronRight class="size-4" /></a
 			>
 		{/if}
 	</div>
@@ -158,19 +162,19 @@
 				<thead class="bg-card-header">
 					<tr>
 						<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-							>Užsakymas</th
+							>{m.acc_col_order()}</th
 						>
 						<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-							>Data</th
+							>{m.acc_col_date()}</th
 						>
 						<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-							>Būsena</th
+							>{m.ord_status()}</th
 						>
 						<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-							>Mokėjimas</th
+							>{m.acc_col_payment()}</th
 						>
 						<th class="px-4 py-3 text-right text-xs font-semibold uppercase text-muted-foreground-1"
-							>Suma</th
+							>{m.cart_line_total()}</th
 						>
 					</tr>
 				</thead>
@@ -209,9 +213,9 @@
 		<div
 			class="mt-4 rounded-xl border border-dashed border-layer-line py-12 text-center"
 		>
-			<p class="text-sm text-muted-foreground-1">Užsakymų dar nėra.</p>
+			<p class="text-sm text-muted-foreground-1">{m.acc_no_orders()}</p>
 			<a href="/katalogas" class="mt-2 inline-block text-sm font-medium text-primary"
-				>Pereiti į katalogą →</a
+				>{m.acc_go_catalog()}</a
 			>
 		</div>
 	{/if}

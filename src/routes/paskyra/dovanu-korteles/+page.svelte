@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import type { GiftCardOut } from '#lib/api/types';
+	import { instanceLocale } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 	import { Gift, Plus, SearchCheck } from '@lucide/svelte';
 
 	let { data } = $props();
@@ -8,13 +10,13 @@
 
 	function fmtDate(iso: string | null): string {
 		if (!iso) return '';
-		return new Intl.DateTimeFormat('lt-LT', { dateStyle: 'medium' }).format(new Date(iso));
+		return new Intl.DateTimeFormat(instanceLocale(), { dateStyle: 'medium' }).format(new Date(iso));
 	}
 
 	const statusLabel: Record<string, string> = {
-		active: 'Aktyvi',
-		depleted: 'Išnaudota',
-		voided: 'Anuliuota'
+		active: m.gc_active(),
+		depleted: m.gc_depleted(),
+		voided: m.gc_voided()
 	};
 	const statusColor: Record<string, string> = {
 		active: 'bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400',
@@ -48,12 +50,12 @@
 		checked = null;
 		try {
 			const c = await call('redeem');
-			msg = `Kortelė pridėta — likutis ${c.balance} ${c.currency}.`;
+			msg = m.gc_added_msg({ amount: `${c.balance} ${c.currency}` });
 			msgOk = true;
 			code = '';
 			await invalidateAll();
 		} catch (e) {
-			msg = e instanceof Error ? e.message : 'Nepavyko pridėti kortelės';
+			msg = e instanceof Error ? e.message : m.gc_err_add();
 			msgOk = false;
 		} finally {
 			busy = false;
@@ -68,7 +70,7 @@
 		try {
 			checked = await call('check');
 		} catch (e) {
-			msg = e instanceof Error ? e.message : 'Nepavyko patikrinti kortelės';
+			msg = e instanceof Error ? e.message : m.gc_err_check();
 			msgOk = false;
 		} finally {
 			busy = false;
@@ -77,15 +79,14 @@
 </script>
 
 <svelte:head>
-	<title>Dovanų kortelės — Baltijos Žvynas</title>
+	<title>{m.acc_gift_cards()} — Baltijos Žvynas</title>
 </svelte:head>
 
 <h1 class="flex items-center gap-x-2 text-2xl font-bold text-foreground">
-	<Gift class="size-6" /> Dovanų kortelės
+	<Gift class="size-6" /> {m.acc_gift_cards()}
 </h1>
 <p class="mt-1 text-sm text-muted-foreground-1">
-	Dovanų kortelė yra mokėjimo priemonė — jos likutis nurašomas apmokėjimo metu
-	(ne nuolaidos kodas).
+	{m.gc_intro()}
 </p>
 
 <!-- Kortelės -->
@@ -106,8 +107,8 @@
 				{c.balance} <span class="text-base font-medium text-muted-foreground-1">{c.currency}</span>
 			</p>
 			<p class="mt-1 text-xs text-muted-foreground-1">
-				Pradinė vertė {c.initial_amount} {c.currency}
-				{#if c.expires_at} · galioja iki {fmtDate(c.expires_at)}{/if}
+				{m.gc_initial({ amount: `${c.initial_amount} ${c.currency}` })}
+				{#if c.expires_at} · {m.gc_valid_until({ date: fmtDate(c.expires_at) })}{/if}
 			</p>
 		</div>
 	{:else}
@@ -116,8 +117,7 @@
 		>
 			<Gift class="mx-auto size-10 text-muted-foreground" />
 			<p class="mt-3 text-sm text-muted-foreground-1">
-				Su paskyra susietų dovanų kortelių nėra. Pridėkite kortelę žemiau arba
-				naudokite kodą tiesiogiai checkout'e.
+				{m.gc_none()}
 			</p>
 		</div>
 	{/each}
@@ -125,15 +125,14 @@
 
 <!-- Pridėti / patikrinti -->
 <div class="mt-6 rounded-xl border border-card-line bg-card p-5">
-	<h2 class="font-semibold text-foreground">Pridėti arba patikrinti kortelę</h2>
+	<h2 class="font-semibold text-foreground">{m.gc_add_or_check()}</h2>
 	<p class="mt-1 text-xs text-muted-foreground-1">
-		Įveskite kortelės kodą. „Pridėti" susieja kortelę su paskyra; „Tikrinti" rodo
-		likutį nepriskiriant.
+		{m.gc_add_hint()}
 	</p>
 	<div class="mt-4 flex flex-col gap-2 sm:flex-row">
 		<input
 			bind:value={code}
-			placeholder="Kortelės kodas"
+			placeholder={m.gc_code_ph()}
 			class="w-full flex-1 rounded-lg border border-layer-line bg-layer px-3 py-2.5 font-mono text-sm uppercase tracking-wider text-foreground"
 		/>
 		<button
@@ -142,7 +141,7 @@
 			disabled={busy || !code.trim()}
 			class="inline-flex items-center justify-center gap-x-1.5 rounded-lg border border-layer-line px-4 py-2.5 text-sm font-medium text-foreground hover:bg-layer-hover disabled:opacity-50"
 		>
-			<SearchCheck class="size-4" /> Tikrinti
+			<SearchCheck class="size-4" /> {m.gc_check()}
 		</button>
 		<button
 			type="button"
@@ -150,13 +149,13 @@
 			disabled={busy || !code.trim()}
 			class="inline-flex items-center justify-center gap-x-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
 		>
-			<Plus class="size-4" /> Pridėti
+			<Plus class="size-4" /> {m.gc_add()}
 		</button>
 	</div>
 	{#if checked}
 		<p class="mt-3 text-sm text-foreground">
-			Likutis: <strong>{checked.balance} {checked.currency}</strong>
-			{#if checked.expires_at} · galioja iki {fmtDate(checked.expires_at)}{/if}
+			{m.gc_balance()} <strong>{checked.balance} {checked.currency}</strong>
+			{#if checked.expires_at} · {m.gc_valid_until({ date: fmtDate(checked.expires_at) })}{/if}
 		</p>
 	{/if}
 	{#if msg}
@@ -167,7 +166,5 @@
 </div>
 
 <div class="mt-4 rounded-xl border border-layer-line bg-layer p-4 text-sm text-muted-foreground-1">
-	Apmokėjimo metu pasirinkite „Dovanų kortelė" ir įveskite kodą — kortelės likutis
-	padengs visą užsakymo sumą (jei likutis mažesnis, užsakymas nebus sukurtas;
-	dalinis dengimas su kitu mokėjimo būdu — planuojama).
+	{m.gc_checkout_note()}
 </div>

@@ -48,6 +48,8 @@
 	pathname={data.pathname}
 	fixedParams={{ group_code: data.group.code }}
 	hiddenFacets={['groups']}
+	heroUrl={data.group.hero_image_url ?? undefined}
+	heroImage={data.group.hero_image}
 	breadcrumbs={[
 		{ name: m.ui_home(), href: '/' },
 		{ name: m.coll_title(), href: lh('/kolekcijos') },

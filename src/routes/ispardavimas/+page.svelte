@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ListingPage from '#lib/components/shop/ListingPage.svelte';
+	import ListingPage, { GIFT_CARD_PATH } from '#lib/components/shop/ListingPage.svelte';
 	import { m } from '#lib/paraglide/messages';
 	import type { Snapshot } from './$types';
 
@@ -9,10 +9,11 @@
 		capture: () => listing?.capture(),
 		restore: (v) => listing?.restore(v)
 	};
-	// „Nuolaidos“: akcijos ir išpardavimas – vienas skyrius su skirtukais.
+	// „Nuolaidos“: akcijos, išpardavimas ir dovanų kortelė – vienas skyrius su skirtukais.
 	const tabs = $derived([
 		{ href: '/akcijos', label: m.list_sale(), current: false },
-		{ href: '/ispardavimas', label: m.list_outlet(), current: true }
+		{ href: '/ispardavimas', label: m.list_outlet(), current: true },
+		{ href: GIFT_CARD_PATH, label: m.co_gift_card(), current: false }
 	]);
 </script>
 

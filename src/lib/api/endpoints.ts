@@ -2,6 +2,7 @@ import { browser } from '$app/env';
 import { apiFetch, qs, type ApiError } from './client';
 import { instanceLocale } from '#lib/i18n/instance';
 import type {
+	ProductGroupOut,
 	AddressOut,
 	BlogCategoryOut,
 	BlogPostOut,
@@ -119,14 +120,14 @@ export function getBrand(ctx: Ctx, slug: string) {
 }
 
 export function getProductGroups(ctx: Ctx) {
-	return apiFetch<{ id: number; code: string; name: string; description: string }[]>(
+	return apiFetch<ProductGroupOut[]>(
 		ctx,
 		'/catalog/product-groups'
 	);
 }
 
 export function getProductGroup(ctx: Ctx, code: string) {
-	return apiFetch<{ id: number; code: string; name: string; description: string }>(
+	return apiFetch<ProductGroupOut>(
 		ctx,
 		`/catalog/product-groups/${encodeURIComponent(code)}`
 	);

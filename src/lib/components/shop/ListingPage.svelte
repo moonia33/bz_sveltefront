@@ -1,3 +1,8 @@
+<script lang="ts" module>
+	// Dovanų kortelė – viena prekė (CMS meniu „/p/dovanu-kortele“).
+	export const GIFT_CARD_PATH = '/p/dovanu-kortele';
+</script>
+
 <script lang="ts">
 	import CatalogPage from '#lib/components/shop/CatalogPage.svelte';
 	import { lh } from '#lib/i18n/instance';

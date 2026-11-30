@@ -134,7 +134,7 @@
 		const paths = page.data.hreflang as AltPaths | null | undefined;
 		if (page.status !== 200 || (paths === undefined && page.route.id?.includes('['))) return {};
 		return Object.fromEntries(
-			alternateUrls(locales, paths ?? null, page.url.pathname).map((a) => [a.language_code, a.href])
+			alternateUrls(locales, paths ?? null, page.url.pathname, page.url.search).map((a) => [a.language_code, a.href])
 		);
 	});
 	const LANG_NAMES: Record<string, string> = {

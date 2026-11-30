@@ -11,7 +11,7 @@
 		if (locales.length < 2) return [];
 		const paths = page.data.hreflang as AltPaths | null | undefined;
 		if (paths === undefined && page.route.id?.includes('[')) return [];
-		return alternateUrls(locales, paths ?? null, page.url.pathname);
+		return alternateUrls(locales, paths ?? null, page.url.pathname, page.url.search);
 	});
 	const xDefault = $derived(links.find((l) => l.language_code === DEFAULT_LOCALE));
 	const current = instanceLocale();

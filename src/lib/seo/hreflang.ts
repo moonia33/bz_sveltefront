@@ -14,6 +14,9 @@ export const OG_LOCALES: Record<string, string> = {
 	et: 'et_EE'
 };
 
+// Asmeniniai / transakciniai puslapiai – be kalbų alternatyvų.
+const PRIVATE_PREFIXES = ['/uzsakymas', '/paskyra', '/krepselis', '/checkout', '/prisijungti', '/megstamos'];
+
 export function slugPaths(
 	prefix: string,
 	alternates: { language_code: string; slug: string }[] | null | undefined
@@ -29,13 +32,17 @@ export function slugPaths(
 export function alternateUrls(
 	locales: ShopLocaleOut[],
 	paths: AltPaths | null,
-	pathname: string
+	pathname: string,
+	search = ''
 ): { language_code: string; href: string }[] {
 	const same = paths ? '' : deLocalizeHref(pathname);
+	if (same && PRIVATE_PREFIXES.some((x) => same === x || same.startsWith(`${x}/`))) return [];
 	return locales.flatMap((l) => {
 		const p = paths ? paths[l.language_code] : same;
 		if (!p) return [];
 		const localized = localizeHref(p, { locale: l.language_code as Locale });
-		return [{ language_code: l.language_code, href: new URL(localized, l.url).href }];
+		// Statiniuose puslapiuose query (?page, ?category) – kaip canonical.
+		const qs = paths ? '' : search;
+		return [{ language_code: l.language_code, href: new URL(localized + qs, l.url).href }];
 	});
 }

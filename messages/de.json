@@ -481,5 +481,6 @@
 	"legal_versions": "Frühere Fassungen",
 	"legal_version_from": "{version} (ab {date})",
 	"legal_current": "aktuell",
-	"nl_subscribe_title": "Newsletter abonnieren"
+	"nl_subscribe_title": "Newsletter abonnieren",
+	"lang_switch_aria": "Sprache"
 }

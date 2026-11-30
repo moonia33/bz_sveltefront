@@ -481,5 +481,6 @@
 	"legal_versions": "Ankstesnės redakcijos",
 	"legal_version_from": "{version} (nuo {date})",
 	"legal_current": "galiojanti",
-	"nl_subscribe_title": "Prenumeruokite naujienlaiškį"
+	"nl_subscribe_title": "Prenumeruokite naujienlaiškį",
+	"lang_switch_aria": "Kalba"
 }

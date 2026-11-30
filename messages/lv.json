@@ -481,5 +481,6 @@
 	"legal_versions": "Iepriekšējās redakcijas",
 	"legal_version_from": "{version} (no {date})",
 	"legal_current": "spēkā esošā",
-	"nl_subscribe_title": "Abonējiet jaunumu vēstuli"
+	"nl_subscribe_title": "Abonējiet jaunumu vēstuli",
+	"lang_switch_aria": "Valoda"
 }

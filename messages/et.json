@@ -481,5 +481,6 @@
 	"legal_versions": "Varasemad versioonid",
 	"legal_version_from": "{version} (alates {date})",
 	"legal_current": "kehtiv",
-	"nl_subscribe_title": "Tellige uudiskiri"
+	"nl_subscribe_title": "Tellige uudiskiri",
+	"lang_switch_aria": "Keel"
 }

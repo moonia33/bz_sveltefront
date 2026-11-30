@@ -1,4 +1,4 @@
-import type { RequestHandler } from './$types';
+import type { RequestHandler } from "./$types";
 
 // Filtrų/paieškos/rikiavimo kombinacijos generuoja begalę URL, kurių
 // kiekvienas backend'e skaičiuojamas iš naujo — crawler'iams uždrausta.
@@ -22,7 +22,15 @@ const DISALLOW_ALL = `User-agent: *
 Disallow: /
 `;
 
-export const GET: RequestHandler = () =>
-	new Response(process.env.ROBOTS_DISALLOW_ALL === '1' ? DISALLOW_ALL : PRODUCTION, {
-		headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' }
-	});
+export const GET: RequestHandler = ({ url }) =>
+  new Response(
+    process.env.ROBOTS_DISALLOW_ALL === "1"
+      ? DISALLOW_ALL
+      : `${PRODUCTION}\nSitemap: ${url.origin}/sitemap.xml\n`,
+    {
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=3600",
+      },
+    },
+  );

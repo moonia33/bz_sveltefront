@@ -28,12 +28,6 @@ export const load: PageServerLoad = async (event) => {
 		option_types: []
 	};
 	const q = sp.get('q') ?? '';
-	// Paieškoje — filtrai (gamintojas, kaina, kategorija), ne kategorijų medis.
-	const [products, parent, searchFacets] = await Promise.all([
-		getProducts(ctx, filters),
-		event.parent(),
-		q ? loadFacets(event, getProductFacets(ctx, filters)) : null
-	]);
 	const filterParams = [
 		'brand_slug',
 		'group_code',
@@ -45,19 +39,28 @@ export const load: PageServerLoad = async (event) => {
 	];
 	const nofollow = filterParams.some((k) => sp.has(k)) || !!q;
 	const noindex = nofollow || filters.page > 1;
+	// Paieška arba aktyvus filtras → filtrų sidebar'as (kitaip pasirinktas
+	// filtras liktų nematomas ir jo nebūtų kaip nuimti).
+	const filterMode = nofollow;
+	// Filtrų režime — filtrai (gamintojas, kaina, kategorija), ne kategorijų medis.
+	const [products, parent, searchFacets] = await Promise.all([
+		getProducts(ctx, filters),
+		event.parent(),
+		filterMode ? loadFacets(event, getProductFacets(ctx, filters)) : null
+	]);
 
 	return {
 		products,
-		facets: q ? (searchFacets?.facets ?? EMPTY_FACETS) : facets,
+		facets: filterMode ? (searchFacets?.facets ?? EMPTY_FACETS) : facets,
 		params: Object.fromEntries(sp),
 		// Paieškos puslapyje kategorijų kortelės nedaro prasmės — rodoma
 		// tik prekės (chips'ai tik gryname katalogo vaizde).
-		categoryChips: q
+		categoryChips: filterMode
 			? []
 			: (parent.categories ?? []).filter((c) => !c.parent_id),
-		navTree: q ? undefined : (parent.categories ?? []),
+		navTree: filterMode ? undefined : (parent.categories ?? []),
 		allCategories: parent.categories ?? [],
-		isSearch: !!q,
+		isSearch: filterMode,
 		title: q ? `Paieška: „${q}“` : 'Visos prekės',
 		noindex,
 		nofollow,

@@ -23,8 +23,10 @@
 		Truck,
 		User
 	} from '@lucide/svelte';
+	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages';
 	import { lh } from '#lib/i18n/instance';
+	import { alternateUrls, type AltPaths } from '#lib/seo/hreflang';
 	import type {
 		CartOut,
 		CategoryOut,
@@ -127,6 +129,14 @@
 	);
 	const promoUrl = $derived(navigation?.promo?.url || '');
 	const locales = $derived(shopConfig?.locales ?? []);
+	// Perjungiklis veda į tą patį puslapį kita kalba, jei jis žinomas; kitaip – į domeno pradžią.
+	const localeHref = $derived.by((): Record<string, string> => {
+		const paths = page.data.hreflang as AltPaths | null | undefined;
+		if (page.status !== 200 || (paths === undefined && page.route.id?.includes('['))) return {};
+		return Object.fromEntries(
+			alternateUrls(locales, paths ?? null, page.url.pathname).map((a) => [a.language_code, a.href])
+		);
+	});
 	const LANG_NAMES: Record<string, string> = {
 		lt: 'Lietuvių',
 		en: 'English',
@@ -191,7 +201,7 @@
 			<nav aria-label={m.lang_switch_aria()} class="flex shrink-0 items-center gap-x-1">
 				{#each locales as l (l.language_code)}
 					<a
-						href={l.url}
+						href={localeHref[l.language_code] ?? l.url}
 						hreflang={l.language_code}
 						lang={l.language_code}
 						title={LANG_NAMES[l.language_code] ?? l.language_code}

@@ -1,3 +1,4 @@
+import { slugPaths } from '#lib/seo/hreflang';
 import { getBrand, EMPTY_FACETS, getProductFacets, getProducts, loadFacets } from '#lib/api/endpoints';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
@@ -39,6 +40,7 @@ export const load: PageServerLoad = async (event) => {
 
 	return {
 		brand,
+		hreflang: slugPaths('/g', brand.alternates),
 		products,
 		facets,
 		params: Object.fromEntries(sp),

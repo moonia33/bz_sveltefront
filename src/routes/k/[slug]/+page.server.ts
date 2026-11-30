@@ -1,3 +1,4 @@
+import { slugPaths } from '#lib/seo/hreflang';
 import { apiFetch } from '#lib/api/client';
 import { getProductFacets, getProducts, loadFacets } from '#lib/api/endpoints';
 import type { CategoryOut } from '#lib/api/types';
@@ -48,6 +49,7 @@ export const load: PageServerLoad = async (event) => {
 
 	const common = {
 		category,
+		hreflang: slugPaths('/k', category.alternates),
 		all,
 		children,
 		parentChain,

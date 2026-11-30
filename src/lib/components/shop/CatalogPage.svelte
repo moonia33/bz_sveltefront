@@ -220,9 +220,9 @@
 		['best_selling', m.sort_best_selling()],
 		['price', m.sort_price_asc()],
 		['-price', m.sort_price_desc()],
-		['-created', 'Naujausios'],
-		['discounted', 'Su nuolaida'],
-		['name', 'Pavadinimas A–Ž']
+		['-created', m.sort_newest()],
+		['discounted', m.sort_discounted()],
+		['name', m.sort_name()]
 	];
 </script>
 
@@ -237,7 +237,7 @@
 				<aside
 					class="hidden lg:block lg:w-72 lg:shrink-0 lg:pe-8 pt-10 border-e border-sidebar-line bg-sidebar"
 					aria-busy="true"
-					aria-label="Kraunami filtrai"
+					aria-label={m.flt_loading()}
 				>
 					{#each [5, 4, 6] as rows, i (i)}
 						<div class="pb-6 mb-6 border-b border-sidebar-divider animate-pulse">

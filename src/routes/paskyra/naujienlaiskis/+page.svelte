@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { Mail, MailCheck, MailX } from '@lucide/svelte';
+	import { m } from '#lib/paraglide/messages';
 
 	let { data } = $props();
 	const status = $derived(data.status);
@@ -20,12 +21,12 @@
 				body: JSON.stringify({ subscribed: next })
 			});
 			const b = await res.json().catch(() => ({}));
-			if (!res.ok) throw new Error(b?.detail || 'Nepavyko išsaugoti');
+			if (!res.ok) throw new Error(b?.detail || m.acc_err_save());
 			subscribed = Boolean(b.subscribed);
-			msg = next ? 'Prenumerata įjungta.' : 'Prenumerata išjungta.';
+			msg = next ? m.nl_on() : m.nl_off();
 			await invalidateAll();
 		} catch (e) {
-			msg = e instanceof Error ? e.message : 'Nepavyko išsaugoti';
+			msg = e instanceof Error ? e.message : m.acc_err_save();
 		} finally {
 			busy = false;
 		}
@@ -33,15 +34,14 @@
 </script>
 
 <svelte:head>
-	<title>Naujienlaiškis — Baltijos Žvynas</title>
+	<title>{m.acc_newsletter()} — Baltijos Žvynas</title>
 </svelte:head>
 
 <h1 class="flex items-center gap-x-2 text-2xl font-bold text-foreground">
-	<Mail class="size-6" /> Naujienlaiškis
+	<Mail class="size-6" /> {m.acc_newsletter()}
 </h1>
 <p class="mt-1 text-sm text-muted-foreground-1">
-	Rinkodaros laiškai (akcijos, naujienos). Užsakymų ir sąskaitų laiškai siunčiami
-	nepriklausomai nuo šio nustatymo.
+	{m.nl_intro()}
 </p>
 
 <div class="mt-6 max-w-xl rounded-xl border border-card-line bg-card p-5">
@@ -56,7 +56,7 @@
 			</span>
 			<div>
 				<p class="font-semibold text-foreground">
-					{subscribed ? 'Prenumerata aktyvi' : 'Prenumerata išjungta'}
+					{subscribed ? m.nl_active() : m.nl_inactive()}
 				</p>
 				<p class="mt-0.5 text-sm text-muted-foreground-1">
 					{status?.email || me.email}
@@ -72,7 +72,7 @@
 				: 'bg-layer-line'} disabled:opacity-50"
 			role="switch"
 			aria-checked={subscribed}
-			aria-label="Naujienlaiškio prenumerata"
+			aria-label={m.nl_toggle()}
 		>
 			<span
 				class="inline-block size-4 transform rounded-full bg-white transition-transform {subscribed
@@ -87,6 +87,5 @@
 </div>
 
 <div class="mt-4 max-w-xl rounded-xl border border-layer-line bg-layer p-4 text-xs text-muted-foreground-1">
-	Prenumerata saugoma su laiko žyme ir atšaukimo įrašu — galite atsisakyti bet
-	kada šiame puslapyje arba laiško apačioje esančia atsisakymo nuoroda.
+	{m.nl_note()}
 </div>

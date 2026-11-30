@@ -313,7 +313,7 @@
 				data-sveltekit-keepfocus
 				rel="nofollow"
 				class="shrink-0 py-1.5 px-2.5 text-xs rounded-lg border border-layer-line text-layer-foreground hover:border-line-3 focus:outline-hidden focus:border-line-3"
-				>Taikyti</a
+				>{m.flt_apply()}</a
 			>
 		</div>
 	</div>
@@ -341,7 +341,7 @@
 		{#if chips.length}
 			<div class="pb-6 mb-6 border-b border-sidebar-divider last:pb-0 last:mb-0 last:border-b-0">
 				<div class="mb-3 flex items-center justify-between gap-x-2">
-					<span class="font-medium text-sm text-foreground">Pritaikyti filtrai</span>
+					<span class="font-medium text-sm text-foreground">{m.flt_applied()}</span>
 					<a
 						href={clearAll}
 						data-sveltekit-noscroll
@@ -374,7 +374,7 @@
 		{#if categoryLinks.length}
 			<div class="pb-6 mb-6 border-b border-sidebar-divider last:pb-0 last:mb-0 last:border-b-0">
 				<div class="mb-3">
-					<span class="font-medium text-sm text-foreground">Kategorijos</span>
+					<span class="font-medium text-sm text-foreground">{m.flt_categories()}</span>
 				</div>
 				<div class="space-y-0.5">
 					{#each categoryLinks as c (c.slug)}
@@ -421,7 +421,7 @@
 			{@const shown = expanded.has('brands') || q ? matching : matching.slice(0, 8)}
 			<div class="pb-6 mb-6 border-b border-sidebar-divider last:pb-0 last:mb-0 last:border-b-0">
 				<div class="mb-3">
-					<span class="font-medium text-sm text-foreground">Gamintojas</span>
+					<span class="font-medium text-sm text-foreground">{m.flt_brand()}</span>
 				</div>
 				{#if facets.brands.length > 10}
 					<div class="relative mb-2">
@@ -489,7 +489,7 @@
 
 		<div class="pb-6 mb-6 border-b border-sidebar-divider last:pb-0 last:mb-0 last:border-b-0">
 			<div class="mb-3">
-				<span class="font-medium text-sm text-foreground">Prieinamumas</span>
+				<span class="font-medium text-sm text-foreground">{m.flt_availability()}</span>
 			</div>
 			<div class="space-y-0.5">
 				{@render row(
@@ -594,7 +594,7 @@
 
 		<div class="pb-6 mb-6 border-b border-sidebar-divider last:pb-0 last:mb-0 last:border-b-0">
 			<div class="mb-3">
-				<span class="font-medium text-sm text-foreground">Kaina</span>
+				<span class="font-medium text-sm text-foreground">{m.flt_price()}</span>
 			</div>
 			<MissingFeature
 				feature="Kainos intervalo filtras"
@@ -604,7 +604,7 @@
 
 		<div class="pb-6 mb-6 border-b border-sidebar-divider last:pb-0 last:mb-0 last:border-b-0">
 			<div class="mb-3">
-				<span class="font-medium text-sm text-foreground">Įvertinimas</span>
+				<span class="font-medium text-sm text-foreground">{m.flt_rating()}</span>
 			</div>
 			<MissingFeature feature="Atsiliepimai/įvertinimai" />
 		</div>
@@ -627,7 +627,7 @@
 	panelClass="overflow-y-auto border-e border-sidebar-line"
 >
 	<div class="py-3 px-5 flex justify-between items-center gap-x-3 border-b border-sidebar-divider">
-		<span class="font-medium text-foreground">Filtrai</span>
+		<span class="font-medium text-foreground">{m.flt_filters()}</span>
 		<button
 			type="button"
 			onclick={() => (open = false)}

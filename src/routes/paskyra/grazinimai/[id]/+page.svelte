@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { ArrowLeft, FileText, PackageX, Truck, Undo2 } from '@lucide/svelte';
+	import { instanceLocale } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 
 	let { data } = $props();
 	const r = $derived(data.ret);
 
 	function fmtDate(iso: string): string {
 		if (!iso) return '—';
-		return new Intl.DateTimeFormat('lt-LT', { dateStyle: 'medium' }).format(new Date(iso));
+		return new Intl.DateTimeFormat(instanceLocale(), { dateStyle: 'medium' }).format(new Date(iso));
 	}
 
 	const statusColor: Record<string, string> = {
@@ -26,19 +28,19 @@
 		{ key: 'created', label: 'Pateikta', at: r.created_at, done: true },
 		{
 			key: 'decided',
-			label: r.status === 'rejected' ? 'Atmesta' : 'Patvirtinta',
+			label: r.status === 'rejected' ? m.ret_rejected() : m.ret_approved(),
 			at: r.decided_at,
 			done: Boolean(r.decided_at)
 		},
 		{
 			key: 'received',
-			label: 'Prekės gautos',
+			label: m.ret_received(),
 			at: r.received_at,
 			done: Boolean(r.received_at)
 		},
 		{
 			key: 'completed',
-			label: 'Kreditas išrašytas',
+			label: m.ret_credited(),
 			at: r.completed_at,
 			done: Boolean(r.completed_at)
 		}
@@ -47,7 +49,7 @@
 	let cancelBusy = $state(false);
 	let cancelErr = $state('');
 	async function cancel() {
-		if (!confirm(`Atšaukti grąžinimą ${r.number}?`)) return;
+		if (!confirm(m.ret_confirm_cancel({ number: r.number }))) return;
 		cancelBusy = true;
 		cancelErr = '';
 		try {
@@ -56,11 +58,11 @@
 			});
 			if (!res.ok) {
 				const b = await res.json().catch(() => ({}));
-				throw new Error(b?.detail || 'Nepavyko atšaukti');
+				throw new Error(b?.detail || m.ret_err_cancel());
 			}
 			await invalidateAll();
 		} catch (e) {
-			cancelErr = e instanceof Error ? e.message : 'Nepavyko atšaukti';
+			cancelErr = e instanceof Error ? e.message : m.ret_err_cancel();
 		} finally {
 			cancelBusy = false;
 		}
@@ -68,14 +70,14 @@
 </script>
 
 <svelte:head>
-	<title>Grąžinimas {r.number} — Baltijos Žvynas</title>
+	<title>{m.ret_title_n({ number: r.number })} — Baltijos Žvynas</title>
 </svelte:head>
 
 <a
 	href="/paskyra/grazinimai"
 	class="inline-flex items-center gap-x-1 text-sm text-muted-foreground-1 hover:text-foreground"
 >
-	<ArrowLeft class="size-4" /> Visi grąžinimai
+	<ArrowLeft class="size-4" /> {m.ret_all()}
 </a>
 
 <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -84,7 +86,7 @@
 			<Undo2 class="size-6" /> {r.number}
 		</h1>
 		<p class="mt-1 text-sm text-muted-foreground-1">
-			Užsakymas
+			{m.acc_col_order()}
 			<a href="/paskyra/uzsakymai/{r.order_id}" class="text-primary hover:underline"
 				>#{r.order_id}</a
 			>
@@ -123,7 +125,7 @@
 	</ol>
 	{#if r.status === 'cancelled' || r.status === 'rejected'}
 		<p class="mt-2 text-sm text-muted-foreground-1">
-			{r.status === 'cancelled' ? 'Grąžinimas atšauktas.' : 'Grąžinimas atmestas.'}
+			{r.status === 'cancelled' ? m.ret_cancelled() : m.ret_rejected_msg()}
 		</p>
 	{/if}
 </div>
@@ -132,22 +134,22 @@
 	<!-- Eilutės -->
 	<div class="overflow-hidden rounded-xl border border-card-line bg-card">
 		<div class="border-b border-card-line bg-card-header px-5 py-3">
-			<h2 class="font-semibold text-foreground">Grąžinamos prekės</h2>
+			<h2 class="font-semibold text-foreground">{m.ret_items()}</h2>
 		</div>
 		<table class="min-w-full divide-y divide-card-line">
 			<thead>
 				<tr>
 					<th class="px-5 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Prekė</th
+						>{m.ret_col_item()}</th
 					>
 					<th class="px-5 py-3 text-right text-xs font-semibold uppercase text-muted-foreground-1"
-						>Grąžinama</th
+						>{m.ret_col_returning()}</th
 					>
 					<th class="px-5 py-3 text-right text-xs font-semibold uppercase text-muted-foreground-1"
-						>Gauta</th
+						>{m.ret_col_received()}</th
 					>
 					<th class="px-5 py-3 text-right text-xs font-semibold uppercase text-muted-foreground-1"
-						>Kredituota</th
+						>{m.ret_col_credited()}</th
 					>
 				</tr>
 			</thead>
@@ -169,7 +171,7 @@
 		</table>
 		{#if r.note}
 			<p class="border-t border-card-line px-5 py-3 text-sm text-muted-foreground-1">
-				<span class="font-medium text-foreground">Komentaras:</span> {r.note}
+				<span class="font-medium text-foreground">{m.ret_comment()}</span> {r.note}
 			</p>
 		{/if}
 	</div>
@@ -177,20 +179,20 @@
 	<!-- Šoninis blokas -->
 	<aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
 		<div class="rounded-xl border border-card-line bg-card p-5">
-			<h2 class="font-semibold text-foreground">Informacija</h2>
+			<h2 class="font-semibold text-foreground">{m.ret_info()}</h2>
 			<dl class="mt-3 space-y-2 text-sm">
 				<div class="flex justify-between">
-					<dt class="text-muted-foreground-1">Sukurta</dt>
+					<dt class="text-muted-foreground-1">{m.ret_created()}</dt>
 					<dd class="text-foreground">{fmtDate(r.created_at)}</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-muted-foreground-1">Sprendimas</dt>
+					<dt class="text-muted-foreground-1">{m.ret_decision()}</dt>
 					<dd class="text-foreground">{fmtDate(r.decided_at)}</dd>
 				</div>
 				{#if r.tracking_number}
 					<div class="flex justify-between">
 						<dt class="flex items-center gap-x-1 text-muted-foreground-1"
-							><Truck class="size-3.5" /> Grąžinimo siunta</dt
+							><Truck class="size-3.5" /> {m.ret_shipment()}</dt
 						>
 						<dd class="font-mono text-foreground">{r.tracking_number}</dd>
 					</div>
@@ -198,15 +200,14 @@
 				{#if r.credit_invoice_number}
 					<div class="flex justify-between">
 						<dt class="flex items-center gap-x-1 text-muted-foreground-1"
-							><FileText class="size-3.5" /> Kreditinė</dt
+							><FileText class="size-3.5" /> {m.ret_credit_note()}</dt
 						>
 						<dd class="text-foreground">{r.credit_invoice_number}</dd>
 					</div>
 				{/if}
 			</dl>
 			<p class="mt-3 text-xs text-muted-foreground-1">
-				Pinigų grąžinimas vykdomas po kreditinės sąskaitos — tai ne automatinis
-				procesas, apie jį informuosime el. paštu.
+				{m.ret_refund_note()}
 			</p>
 		</div>
 
@@ -217,7 +218,7 @@
 				disabled={cancelBusy}
 				class="flex w-full items-center justify-center gap-x-2 rounded-xl border border-red-200 px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
 			>
-				<PackageX class="size-4" /> {cancelBusy ? 'Atšaukiama…' : 'Atšaukti grąžinimą'}
+				<PackageX class="size-4" /> {cancelBusy ? m.ret_cancelling() : m.ret_cancel()}
 			</button>
 			{#if cancelErr}
 				<p class="text-sm text-red-600 dark:text-red-400">{cancelErr}</p>

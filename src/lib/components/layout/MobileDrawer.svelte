@@ -209,7 +209,7 @@
 					<nav class="p-2">
 						{#if stack.length === 0 && featuredNodes.length}
 							<p class="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground-1">
-								Trumpiniai
+								{m.nav_shortcuts()}
 							</p>
 							<div class="mb-3 rounded-xl border border-surface-line bg-surface p-1">
 								{#each featuredNodes as node (node.key)}
@@ -251,7 +251,7 @@
 								{/each}
 							</div>
 							<p class="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground-1">
-								Katalogas
+								{m.nav_catalog()}
 							</p>
 						{/if}
 						{#if current.url}

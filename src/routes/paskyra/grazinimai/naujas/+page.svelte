@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
+	import { m } from '#lib/paraglide/messages';
 	import { ArrowLeft, Undo2 } from '@lucide/svelte';
 
 	let { data } = $props();
@@ -51,10 +52,10 @@
 				body: JSON.stringify({ lines, note: note.trim() })
 			});
 			const b = await res.json().catch(() => ({}));
-			if (!res.ok) throw new Error(b?.detail || 'Nepavyko sukurti grąžinimo');
+			if (!res.ok) throw new Error(b?.detail || m.ret_err_create());
 			await goto(`/paskyra/grazinimai/${b.id}`);
 		} catch (e) {
-			err = e instanceof Error ? e.message : 'Nepavyko sukurti grąžinimo';
+			err = e instanceof Error ? e.message : m.ret_err_create();
 		} finally {
 			busy = false;
 		}
@@ -62,39 +63,38 @@
 </script>
 
 <svelte:head>
-	<title>Naujas grąžinimas — Baltijos Žvynas</title>
+	<title>{m.ret_new()} — Baltijos Žvynas</title>
 </svelte:head>
 
 <a
 	href="/paskyra/grazinimai"
 	class="inline-flex items-center gap-x-1 text-sm text-muted-foreground-1 hover:text-foreground"
 >
-	<ArrowLeft class="size-4" /> Grąžinimai
+	<ArrowLeft class="size-4" /> {m.acc_returns()}
 </a>
 
 <h1 class="mt-3 flex items-center gap-x-2 text-2xl font-bold text-foreground">
-	<Undo2 class="size-6" /> Naujas grąžinimas
+	<Undo2 class="size-6" /> {m.ret_new()}
 </h1>
 
 {#if !order && returnableOrders.length > 1}
-	<p class="mt-4 text-sm text-muted-foreground-1">Pasirinkite užsakymą:</p>
+	<p class="mt-4 text-sm text-muted-foreground-1">{m.ret_pick_order()}</p>
 	<div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 		{#each returnableOrders as o (o.id)}
 			<a
 				href="/paskyra/grazinimai/naujas?order={o.id}"
 				class="rounded-xl border border-card-line bg-card p-4 hover:border-primary/40 hover:bg-layer-hover"
 			>
-				<p class="text-sm font-medium text-foreground">Užsakymas #{o.id}</p>
-				<p class="text-xs text-muted-foreground-1">{o.items?.length ?? 0} eilučių</p>
+				<p class="text-sm font-medium text-foreground">{m.acc_order_n({ id: o.id })}</p>
+				<p class="text-xs text-muted-foreground-1">{m.ret_lines_count({ count: o.items?.length ?? 0 })}</p>
 			</a>
 		{/each}
 	</div>
 {:else if order}
 	<p class="mt-1 text-sm text-muted-foreground-1">
-		Užsakymas <a href="/paskyra/uzsakymai/{order.id}" class="text-primary hover:underline"
+		{m.acc_col_order()} <a href="/paskyra/uzsakymai/{order.id}" class="text-primary hover:underline"
 			>#{order.id}</a
-		> — pažymėkite grąžinamas eilutes ir kiekius. Prašymas bus peržiūrėtas ir
-		patvirtintas.
+		> – {m.ret_pick_lines()}
 	</p>
 
 	<div class="mt-6 overflow-hidden rounded-xl border border-card-line bg-card">
@@ -102,16 +102,16 @@
 			<thead class="bg-card-header">
 				<tr>
 					<th class="px-5 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Prekė</th
+						>{m.ret_col_item()}</th
 					>
 					<th class="px-5 py-3 text-right text-xs font-semibold uppercase text-muted-foreground-1"
-						>Lieka grąžinti</th
+						>{m.ret_col_left()}</th
 					>
 					<th class="px-5 py-3 text-right text-xs font-semibold uppercase text-muted-foreground-1"
-						>Kiekis</th
+						>{m.cart_qty()}</th
 					>
 					<th class="px-5 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Priežastis</th
+						>{m.ret_col_reason()}</th
 					>
 				</tr>
 			</thead>
@@ -123,7 +123,7 @@
 							<p class="text-sm font-medium text-foreground">{l.name}</p>
 							<p class="text-xs text-muted-foreground-1">
 								SKU {l.sku} · {formatMoney(l.unit_price)}
-								{#if l.return_days}· grąžinimo langas {l.return_days} d.{/if}
+								{#if l.return_days}· {m.ret_window({ days: l.return_days })}{/if}
 							</p>
 						</td>
 						<td class="px-5 py-3 text-right text-sm text-muted-foreground-1">
@@ -143,7 +143,7 @@
 						<td class="px-5 py-3">
 							<input
 								type="text"
-								placeholder="pvz., netinka dydis"
+								placeholder={m.ret_reason_ph()}
 								value={selected[l.id]?.reason ?? ''}
 								oninput={(e) => setReason(l.id, (e.target as HTMLInputElement).value)}
 								class="w-full min-w-40 rounded-lg border border-layer-line bg-layer px-2 py-1.5 text-sm text-foreground"
@@ -155,14 +155,14 @@
 		</table>
 		{#if (order.items ?? []).some((l) => !l.returnable)}
 			<p class="border-t border-card-line px-5 py-3 text-xs text-muted-foreground-1">
-				Kai kurios eilutės nerodytos — jos pažymėtos kaip negrąžinamos.
+				{m.ret_hidden_lines()}
 			</p>
 		{/if}
 	</div>
 
 	<div class="mt-4">
 		<label for="rma-note" class="mb-1 block text-sm font-medium text-foreground"
-			>Papildomas komentaras</label
+			>{m.ret_extra_comment()}</label
 		>
 		<textarea
 			id="rma-note"
@@ -184,16 +184,16 @@
 			class="inline-flex items-center gap-x-1.5 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
 		>
 			<Undo2 class="size-4" />
-			{busy ? 'Siunčiama…' : `Pateikti grąžinimą (${totalLines} eil.)`}
+			{busy ? m.ui_sending() : m.ret_submit({ count: totalLines })}
 		</button>
 	</div>
 {:else}
 	<div class="mt-6 rounded-xl border border-dashed border-layer-line py-16 text-center">
 		<p class="text-sm text-muted-foreground-1">
-			Šiuo metu nėra užsakymų, iš kurių būtų galima grąžinti prekes.
+			{m.ret_no_orders()}
 		</p>
 		<a href="/grazinimas" class="mt-2 inline-block text-sm font-medium text-primary"
-			>Grąžinimo taisyklės →</a
+			>{m.ret_policy()}</a
 		>
 	</div>
 {/if}

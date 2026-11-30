@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
+	import { instanceLocale } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 	import { Check, Save } from '@lucide/svelte';
 
 	let { data } = $props();
@@ -31,12 +33,12 @@
 			});
 			if (!res.ok) {
 				const b = await res.json().catch(() => ({}));
-				throw new Error(b?.detail || 'Nepavyko išsaugoti');
+				throw new Error(b?.detail || m.acc_err_save());
 			}
 			saved = true;
 			await invalidateAll();
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'Nepavyko išsaugoti';
+			error = e instanceof Error ? e.message : m.acc_err_save();
 		} finally {
 			saving = false;
 		}
@@ -60,23 +62,23 @@
 </script>
 
 <svelte:head>
-	<title>Asmeninė informacija — Baltijos Žvynas</title>
+	<title>{m.acc_info()} — Baltijos Žvynas</title>
 </svelte:head>
 
-<h1 class="text-2xl font-bold text-foreground">Asmeninė informacija</h1>
+<h1 class="text-2xl font-bold text-foreground">{m.acc_info()}</h1>
 <p class="mt-1 text-sm text-muted-foreground-1">
-	Atnaujinkite savo duomenis — jie naudojami užsakymams ir sąskaitoms.
+	{m.acc_info_hint()}
 </p>
 
 <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
 	<!-- Profilis -->
 	<div class="rounded-xl border border-card-line bg-card p-5">
-		<h2 class="font-semibold text-foreground">Profilis</h2>
+		<h2 class="font-semibold text-foreground">{m.acc_profile()}</h2>
 		<form class="mt-4 space-y-4" onsubmit={(e) => { e.preventDefault(); save(); }}>
 			<div class="grid grid-cols-2 gap-3">
 				<div>
 					<label for="pf-first" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-						>Vardas</label
+						>{m.form_first_name()}</label
 					>
 					<input
 						id="pf-first"
@@ -87,7 +89,7 @@
 				</div>
 				<div>
 					<label for="pf-last" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-						>Pavardė</label
+						>{m.form_last_name()}</label
 					>
 					<input
 						id="pf-last"
@@ -99,7 +101,7 @@
 			</div>
 			<div>
 				<label for="pf-phone" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-					>Telefonas</label
+					>{m.form_phone()}</label
 				>
 				<input
 					id="pf-phone"
@@ -111,7 +113,7 @@
 			</div>
 			<div>
 				<label for="pf-email" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-					>El. paštas</label
+					>{m.form_email()}</label
 				>
 				<input
 					id="pf-email"
@@ -121,7 +123,7 @@
 					class="w-full cursor-not-allowed rounded-lg border border-layer-line bg-muted px-3 py-2.5 text-sm text-muted-foreground-1"
 				/>
 				<p class="mt-1 flex items-center gap-x-1.5 text-xs text-muted-foreground-1">
-					Prisijungimo tapatybė — el. pašto keitimas dar nepalaikomas
+					{m.acc_email_locked()}
 					<MissingFeature compact feature="El. pašto keitimas" />
 				</p>
 			</div>
@@ -134,11 +136,11 @@
 					disabled={saving}
 					class="inline-flex items-center gap-x-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
 				>
-					<Save class="size-4" /> {saving ? 'Saugoma…' : 'Išsaugoti'}
+					<Save class="size-4" /> {saving ? m.ui_saving() : m.ui_save()}
 				</button>
 				{#if saved}
 					<span class="inline-flex items-center gap-x-1 text-sm text-green-600 dark:text-green-400">
-						<Check class="size-4" /> Išsaugota
+						<Check class="size-4" /> {m.ui_saved()}
 					</span>
 				{/if}
 			</div>
@@ -147,9 +149,9 @@
 
 	<!-- Sutikimai -->
 	<div class="rounded-xl border border-card-line bg-card p-5">
-		<h2 class="font-semibold text-foreground">Sutikimai ir komunikacija</h2>
+		<h2 class="font-semibold text-foreground">{m.acc_consents()}</h2>
 		<p class="mt-1 text-xs text-muted-foreground-1">
-			Rinkodaros sutikimus galite bet kada atšaukti.
+			{m.acc_consents_hint()}
 		</p>
 		<ul class="mt-4 space-y-3">
 			{#each me.consents ?? [] as c (c.key)}
@@ -160,21 +162,23 @@
 						<p class="text-sm font-medium text-foreground">
 							{c.name}
 							{#if c.required}
-								<span class="text-xs font-normal text-muted-foreground-1">(privalomas)</span>
+								<span class="text-xs font-normal text-muted-foreground-1">{m.acc_required()}</span>
 							{/if}
 						</p>
 						<p class="mt-0.5 text-xs text-muted-foreground-1">
 							{#if c.accepted}
-								Priimta{c.accepted_at ? ` ${new Date(c.accepted_at).toLocaleDateString('lt-LT')}` : ''}
+								{c.accepted_at
+									? m.acc_accepted_on({ date: new Date(c.accepted_at).toLocaleDateString(instanceLocale()) })
+									: m.acc_accepted()}
 							{:else}
-								Nepriimta{c.revoked_at
-									? ` · atšaukta ${new Date(c.revoked_at).toLocaleDateString('lt-LT')}`
-									: ''}
+								{c.revoked_at
+									? m.acc_revoked_on({ date: new Date(c.revoked_at).toLocaleDateString(instanceLocale()) })
+									: m.acc_not_accepted()}
 							{/if}
 						</p>
 					</div>
 					{#if c.required}
-						<span class="text-xs text-muted-foreground-1">negalima atšaukti</span>
+						<span class="text-xs text-muted-foreground-1">{m.acc_cannot_revoke()}</span>
 					{:else}
 						<button
 							type="button"
@@ -200,7 +204,7 @@
 		<a
 			href="/paskyra/naujienlaiskis"
 			class="mt-4 inline-block text-sm font-medium text-primary hover:underline"
-			>Naujienlaiškio nustatymai →</a
+			>{m.acc_newsletter_settings()}</a
 		>
 	</div>
 </div>

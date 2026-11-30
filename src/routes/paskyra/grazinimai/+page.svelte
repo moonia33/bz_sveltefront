@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { ChevronRight, Package, Undo2 } from '@lucide/svelte';
+	import { instanceLocale } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 
 	let { data } = $props();
 	const returns = $derived(data.returns ?? []);
@@ -7,7 +9,7 @@
 
 	function fmtDate(iso: string): string {
 		if (!iso) return '';
-		return new Intl.DateTimeFormat('lt-LT', { dateStyle: 'medium' }).format(new Date(iso));
+		return new Intl.DateTimeFormat(instanceLocale(), { dateStyle: 'medium' }).format(new Date(iso));
 	}
 
 	const statusColor: Record<string, string> = {
@@ -21,16 +23,16 @@
 </script>
 
 <svelte:head>
-	<title>Grąžinimai — Baltijos Žvynas</title>
+	<title>{m.acc_returns()} — Baltijos Žvynas</title>
 </svelte:head>
 
 <div class="flex flex-wrap items-center justify-between gap-3">
 	<div>
 		<h1 class="flex items-center gap-x-2 text-2xl font-bold text-foreground">
-			<Undo2 class="size-6" /> Grąžinimai
+			<Undo2 class="size-6" /> {m.acc_returns()}
 		</h1>
 		<p class="mt-1 text-sm text-muted-foreground-1">
-			RMA prašymai ir jų būsenos — nuo sukūrimo iki kreditinės sąskaitos.
+			{m.ret_intro()}
 		</p>
 	</div>
 	{#if returnableOrders.length}
@@ -38,7 +40,7 @@
 			href="/paskyra/grazinimai/naujas"
 			class="inline-flex items-center gap-x-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
 		>
-			<Undo2 class="size-4" /> Naujas grąžinimas
+			<Undo2 class="size-4" /> {m.ret_new()}
 		</a>
 	{/if}
 </div>
@@ -52,16 +54,16 @@
 						>RMA</th
 					>
 					<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Užsakymas</th
+						>{m.acc_col_order()}</th
 					>
 					<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Sukurta</th
+						>{m.ret_created()}</th
 					>
 					<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Būsena</th
+						>{m.ord_status()}</th
 					>
 					<th class="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground-1"
-						>Prekės</th
+						>{m.acc_items()}</th
 					>
 					<th class="px-4 py-3"></th>
 				</tr>
@@ -86,13 +88,13 @@
 							</span>
 						</td>
 						<td class="px-4 py-3 text-sm text-muted-foreground-1">
-							{r.lines?.reduce((s, l) => s + l.qty, 0) ?? 0} vnt.
+							{m.ret_qty_pcs({ qty: r.lines?.reduce((s, l) => s + l.qty, 0) ?? 0 })}
 						</td>
 						<td class="px-4 py-3 text-right">
 							<a
 								href="/paskyra/grazinimai/{r.id}"
 								class="inline-flex items-center gap-x-1 text-sm font-medium text-primary hover:underline"
-								>Detales <ChevronRight class="size-4" /></a
+								>{m.acc_details()} <ChevronRight class="size-4" /></a
 							>
 						</td>
 					</tr>
@@ -103,10 +105,10 @@
 {:else}
 	<div class="mt-6 rounded-xl border border-dashed border-layer-line py-16 text-center">
 		<Package class="mx-auto size-10 text-muted-foreground" />
-		<p class="mt-3 text-sm text-muted-foreground-1">Grąžinimų prašymų nėra.</p>
+		<p class="mt-3 text-sm text-muted-foreground-1">{m.ret_none()}</p>
 		{#if returnableOrders.length}
 			<a href="/paskyra/grazinimai/naujas" class="mt-2 inline-block text-sm font-medium text-primary"
-				>Inicijuoti grąžinimą →</a
+				>{m.ret_start()}</a
 			>
 		{/if}
 	</div>
@@ -115,7 +117,7 @@
 {#if returnableOrders.length}
 	<div class="mt-8">
 		<h2 class="text-sm font-semibold uppercase tracking-wide text-muted-foreground-1">
-			Galima grąžinti iš šių užsakymų
+			{m.ret_returnable_orders()}
 		</h2>
 		<div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 			{#each returnableOrders as o (o.id)}
@@ -124,9 +126,9 @@
 					class="flex items-center justify-between rounded-xl border border-card-line bg-card p-4 hover:border-primary/40 hover:bg-layer-hover"
 				>
 					<div>
-						<p class="text-sm font-medium text-foreground">Užsakymas #{o.id}</p>
+						<p class="text-sm font-medium text-foreground">{m.acc_order_n({ id: o.id })}</p>
 						<p class="text-xs text-muted-foreground-1">
-							pristatytas {fmtDate(o.delivered_at)}
+							{m.ret_delivered_on({ date: fmtDate(o.delivered_at) })}
 						</p>
 					</div>
 					<ChevronRight class="size-4 text-muted-foreground-1" />

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import type { HomeSlide } from '#lib/api/endpoints';
+	import { m } from '#lib/paraglide/messages';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
 
 	let { slides = [] }: { slides?: HomeSlide[] } = $props();
@@ -30,8 +31,8 @@
 	<div
 		class="relative"
 		role="region"
-		aria-roledescription="karuselė"
-		aria-label="Reklaminės skaidrės"
+		aria-roledescription={m.hero_roledesc()}
+		aria-label={m.hero_label()}
 		onmouseenter={() => (paused = true)}
 		onmouseleave={() => (paused = false)}
 	>
@@ -74,7 +75,7 @@
 												class="text-sm md:text-base text-white underline underline-offset-4 hover:text-white/80 focus:outline-hidden focus:text-white/80"
 												href={slide.cta.url}
 											>
-												{slide.cta.label || 'Žiūrėti'}
+												{slide.cta.label || m.hero_cta()}
 											</a>
 										</div>
 									</div>
@@ -90,7 +91,7 @@
 			<button
 				type="button"
 				onclick={() => go(i - 1)}
-				aria-label="Ankstesnė skaidrė"
+				aria-label={m.hero_prev()}
 				class="absolute top-1/2 inset-s-1 sm:inset-s-4 -translate-y-1/2 inline-flex justify-center items-center size-10 rounded-full bg-layer border border-layer-line text-layer-foreground shadow-2xs hover:bg-layer-hover focus:outline-hidden focus:bg-layer-focus"
 			>
 				<ChevronLeft class="shrink-0 size-5" />
@@ -98,7 +99,7 @@
 			<button
 				type="button"
 				onclick={() => go(i + 1)}
-				aria-label="Kita skaidrė"
+				aria-label={m.hero_next()}
 				class="absolute top-1/2 inset-e-1 sm:inset-e-4 -translate-y-1/2 inline-flex justify-center items-center size-10 rounded-full bg-layer border border-layer-line text-layer-foreground shadow-2xs hover:bg-layer-hover focus:outline-hidden focus:bg-layer-focus"
 			>
 				<ChevronRight class="shrink-0 size-5" />

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { formatMoney } from '#lib/money';
+	import { instanceLocale } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
 	import {
 		ArrowLeft,
@@ -16,7 +18,7 @@
 
 	function fmtDate(iso: string): string {
 		if (!iso) return '';
-		return new Intl.DateTimeFormat('lt-LT', { dateStyle: 'medium' }).format(new Date(iso));
+		return new Intl.DateTimeFormat(instanceLocale(), { dateStyle: 'medium' }).format(new Date(iso));
 	}
 
 	const statusColor: Record<string, string> = {
@@ -37,19 +39,19 @@
 </script>
 
 <svelte:head>
-	<title>Užsakymas #{o.id} — Baltijos Žvynas</title>
+	<title>{m.acc_order_n({ id: o.id })} — Baltijos Žvynas</title>
 </svelte:head>
 
 <a
 	href="/paskyra/uzsakymai"
 	class="inline-flex items-center gap-x-1 text-sm text-muted-foreground-1 hover:text-foreground"
 >
-	<ArrowLeft class="size-4" /> Visi užsakymai
+	<ArrowLeft class="size-4" /> {m.acc_all_orders()}
 </a>
 
 <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
 	<div>
-		<h1 class="text-2xl font-bold text-foreground">Užsakymas #{o.id}</h1>
+		<h1 class="text-2xl font-bold text-foreground">{m.acc_order_n({ id: o.id })}</h1>
 		<p class="mt-1 text-sm text-muted-foreground-1">{fmtDate(o.created_at)}</p>
 	</div>
 	<div class="flex flex-wrap items-center gap-2">
@@ -84,7 +86,7 @@
 					</p>
 				{:else}
 					<p class="text-sm text-amber-900 dark:text-amber-200">
-						Užsakymas laukia apmokėjimo.
+						{m.acc_awaiting_payment()}
 					</p>
 				{/if}
 			</div>
@@ -93,7 +95,7 @@
 					href={o.payment_redirect_url}
 					class="inline-flex items-center gap-x-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
 				>
-					<Wallet class="size-4" /> Tęsti apmokėjimą
+					<Wallet class="size-4" /> {m.ord_continue_payment()}
 				</a>
 			{/if}
 		</div>
@@ -106,7 +108,7 @@
 		<div class="overflow-hidden rounded-xl border border-card-line bg-card">
 			<div class="border-b border-card-line bg-card-header px-5 py-3">
 				<h2 class="flex items-center gap-x-2 font-semibold text-foreground">
-					<Package class="size-4" /> Prekės
+					<Package class="size-4" /> {m.acc_items()}
 				</h2>
 			</div>
 			<ul class="divide-y divide-card-line">
@@ -119,10 +121,10 @@
 									SKU {l.sku} · {l.qty} × {formatMoney(l.unit_price)}
 								</p>
 								{#if !l.returnable}
-									<p class="mt-1 text-xs text-muted-foreground">Negrąžinama prekė</p>
+									<p class="mt-1 text-xs text-muted-foreground">{m.acc_non_returnable()}</p>
 								{:else if (l.returned_qty ?? 0) > 0}
 									<p class="mt-1 text-xs text-muted-foreground">
-										Grąžinta: {l.returned_qty} vnt.
+										{m.acc_returned_qty({ qty: l.returned_qty ?? 0 })}
 									</p>
 								{/if}
 								{#if l.delivery_window}
@@ -146,28 +148,28 @@
 		<!-- Pristatymas -->
 		<div class="rounded-xl border border-card-line bg-card p-5">
 			<h2 class="flex items-center gap-x-2 font-semibold text-foreground">
-				<Truck class="size-4" /> Pristatymas
+				<Truck class="size-4" /> {m.cart_shipping()}
 			</h2>
 			<dl class="mt-3 space-y-2 text-sm">
 				<div class="flex justify-between">
-					<dt class="text-muted-foreground-1">Būdas</dt>
+					<dt class="text-muted-foreground-1">{m.acc_method()}</dt>
 					<dd class="text-foreground">
 						{o.shipping_method}{o.carrier_code ? ` (${o.carrier_code})` : ''}
 					</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-muted-foreground-1">Būsena</dt>
+					<dt class="text-muted-foreground-1">{m.ord_status()}</dt>
 					<dd class="text-foreground">{o.delivery_status_label || o.delivery_status || '—'}</dd>
 				</div>
 				{#if o.tracking_number}
 					<div class="flex justify-between">
-						<dt class="text-muted-foreground-1">Siuntos nr.</dt>
+						<dt class="text-muted-foreground-1">{m.acc_tracking_no()}</dt>
 						<dd class="font-mono text-foreground">{o.tracking_number}</dd>
 					</div>
 				{/if}
 				{#if o.delivery_window}
 					<div class="flex justify-between">
-						<dt class="text-muted-foreground-1">Numatomas pristatymas</dt>
+						<dt class="text-muted-foreground-1">{m.acc_est_delivery()}</dt>
 						<dd class="text-foreground">
 							{fmtDate(o.delivery_window.min_date)}–{fmtDate(o.delivery_window.max_date)}
 						</dd>
@@ -175,19 +177,19 @@
 				{/if}
 				{#if o.delivered_at}
 					<div class="flex justify-between">
-						<dt class="text-muted-foreground-1">Pristatyta</dt>
+						<dt class="text-muted-foreground-1">{m.acc_delivered()}</dt>
 						<dd class="text-foreground">{fmtDate(o.delivered_at)}</dd>
 					</div>
 				{/if}
 				{#if o.fulfillment_mode_label}
 					<div class="flex justify-between">
-						<dt class="text-muted-foreground-1">Išsiuntimas iš</dt>
+						<dt class="text-muted-foreground-1">{m.acc_ships_from()}</dt>
 						<dd class="text-foreground">{o.fulfillment_mode_label}</dd>
 					</div>
 				{/if}
 				{#if o.supplier_reservation_status_label}
 					<div class="flex justify-between">
-						<dt class="text-muted-foreground-1">Tiekėjo rezervacija</dt>
+						<dt class="text-muted-foreground-1">{m.acc_supplier_reservation()}</dt>
 						<dd class="text-foreground">{o.supplier_reservation_status_label}</dd>
 					</div>
 				{/if}
@@ -198,14 +200,14 @@
 	<!-- Suvestinė -->
 	<aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
 		<div class="rounded-xl border border-card-line bg-card p-5">
-			<h2 class="font-semibold text-foreground">Suvestinė</h2>
+			<h2 class="font-semibold text-foreground">{m.cart_summary()}</h2>
 			<dl class="mt-3 space-y-2 text-sm">
 				<div class="flex justify-between">
-					<dt class="text-muted-foreground-1">Prekės</dt>
+					<dt class="text-muted-foreground-1">{m.acc_items()}</dt>
 					<dd class="text-foreground">{formatMoney(o.items_total)}</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-muted-foreground-1">Pristatymas</dt>
+					<dt class="text-muted-foreground-1">{m.cart_shipping()}</dt>
 					<dd class="text-foreground">
 						{o.shipping_total?.gross === 0 ? 'Nemokamas' : formatMoney(o.shipping_total)}
 					</dd>
@@ -220,14 +222,14 @@
 				{/if}
 				{#if o.discount_total?.gross}
 					<div class="flex justify-between text-green-600 dark:text-green-400">
-						<dt>Nuolaida</dt>
+						<dt>{m.co_discount()}</dt>
 						<dd>−{formatMoney(o.discount_total)}</dd>
 					</div>
 				{/if}
 				<div
 					class="flex justify-between border-t border-card-line pt-2 text-base font-bold text-foreground"
 				>
-					<dt>Iš viso</dt>
+					<dt>{m.cart_total()}</dt>
 					<dd>{formatMoney(o.order_total)}</dd>
 				</div>
 			</dl>
@@ -243,7 +245,7 @@
 				rel="noopener"
 				class="flex items-center justify-center gap-x-2 rounded-xl border border-layer-line px-4 py-3 text-sm font-medium text-foreground hover:bg-layer-hover"
 			>
-				<FileText class="size-4" /> Sąskaita {o.invoice_number}
+				<FileText class="size-4" /> {m.acc_invoice({ number: o.invoice_number })}
 			</a>
 		{/if}
 
@@ -252,7 +254,7 @@
 				href="/paskyra/grazinimai/naujas?order={o.id}"
 				class="flex items-center justify-center gap-x-2 rounded-xl bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground hover:bg-secondary-hover"
 			>
-				<Undo2 class="size-4" /> Inicijuoti grąžinimą
+				<Undo2 class="size-4" /> {m.acc_start_return()}
 			</a>
 		{:else if o.delivered_at}
 			<div class="flex justify-center">

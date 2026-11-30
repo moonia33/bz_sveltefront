@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
+	import { m } from '#lib/paraglide/messages';
 	import { Heart, ShoppingCart } from '@lucide/svelte';
 	import type { FavoriteItemOut } from '#lib/api/types';
 
@@ -25,25 +26,25 @@
 </script>
 
 <svelte:head>
-	<title>Mėgstamos prekės — Baltijos Žvynas</title>
+	<title>{m.fav_title()} — Baltijos Žvynas</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
 <div class="mx-auto w-full max-w-340 px-4 py-10 sm:px-6 lg:px-8">
 	<div class="mb-8 text-center">
-		<h1 class="text-2xl font-bold text-foreground">Mėgstamos prekės</h1>
+		<h1 class="text-2xl font-bold text-foreground">{m.fav_title()}</h1>
 		{#if !me}
 			<p class="mt-2 text-sm text-muted-foreground-1">
-				Kad mėgstamos būtų pasiekiamos ir vėliau — <a
+				{m.fav_keep_hint()} <a
 					href="/prisijungti?next=/megstamos"
 					class="text-foreground underline underline-offset-4 hover:text-primary-hover"
-					>prisijunkite</a
+					>{m.fav_login()}</a
 				>
-				arba
+				{m.ui_or()}
 				<a
 					href="/prisijungti?next=/megstamos"
 					class="text-foreground underline underline-offset-4 hover:text-primary-hover"
-					>susikurkite paskyrą</a
+					>{m.fav_signup()}</a
 				>.
 			</p>
 		{/if}
@@ -103,8 +104,8 @@
 							<input type="hidden" name="variant_id" value={item.variant_id} />
 							<button
 								type="submit"
-								aria-label="Pašalinti iš mėgstamų"
-								title="Pašalinti iš mėgstamų"
+								aria-label={m.fav_remove()}
+								title={m.fav_remove()}
 								class="flex size-8 items-center justify-center rounded-full bg-layer shadow-sm ring-1 ring-layer-line transition hover:bg-layer-hover focus:outline-hidden"
 							>
 								<Heart class="size-4 fill-current text-destructive" />
@@ -133,7 +134,7 @@
 						<div class="mt-3 flex flex-col gap-2">
 							{#if item.variants.length > 1}
 								<select
-									aria-label="Variantas"
+									aria-label={m.cart_variant()}
 									value={selId}
 									onchange={(e) =>
 										(chosenVariant[item.favorite_id] = Number(
@@ -143,12 +144,12 @@
 								>
 									{#each item.variants as v (v.id)}
 										<option value={v.id}
-											>{v.label}{v.in_stock ? '' : ' — nėra'}</option
+											>{v.label}{v.in_stock ? '' : ` – ${m.fav_variant_oos()}`}</option
 										>
 									{/each}
 								</select>
 							{:else if selVariant && !selVariant.in_stock}
-								<p class="text-xs text-muted-foreground-1">Šiuo metu nėra</p>
+								<p class="text-xs text-muted-foreground-1">{m.fav_unavailable()}</p>
 							{/if}
 
 							<form method="POST" action="?/cart_add" use:enhance={refresh}>
@@ -158,7 +159,7 @@
 									disabled={!(selVariant?.in_stock ?? true)}
 									class="inline-flex w-full items-center justify-center gap-x-1.5 rounded-full bg-secondary px-3 py-2 text-xs font-medium text-secondary-foreground hover:bg-secondary-hover focus:outline-hidden disabled:opacity-50 disabled:pointer-events-none"
 								>
-									<ShoppingCart class="size-3.5" /> Į krepšelį
+									<ShoppingCart class="size-3.5" /> {m.pdp_add_to_cart()}
 								</button>
 							</form>
 						</div>
@@ -172,12 +173,12 @@
 		>
 			<Heart class="mx-auto size-12 text-line-2" />
 			<p class="mt-4 text-muted-foreground-1">
-				Mėgstamų prekių dar nėra — pažymėkite širdele prie prekės.
+				{m.fav_empty()}
 			</p>
 			<a
 				href="/katalogas"
 				class="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
-				>Tęsti apsipirkimą</a
+				>{m.fav_continue()}</a
 			>
 		</div>
 	{/if}

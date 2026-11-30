@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import type { AddressOut } from '#lib/api/types';
+	import { m } from '#lib/paraglide/messages';
 	import { MapPin, Pencil, Plus, Trash2, Truck, X } from '@lucide/svelte';
 
 	let { data } = $props();
@@ -89,35 +90,35 @@
 			);
 			if (!res.ok) {
 				const b = await res.json().catch(() => ({}));
-				throw new Error(b?.detail || 'Nepavyko išsaugoti adreso');
+				throw new Error(b?.detail || m.acc_err_save_address());
 			}
 			showForm = false;
 			await invalidateAll();
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'Nepavyko išsaugoti adreso';
+			error = e instanceof Error ? e.message : m.acc_err_save_address();
 		} finally {
 			busy = false;
 		}
 	}
 
 	async function remove(a: AddressOut) {
-		if (!confirm(`Ištrinti adresą „${a.label || a.line1}"?`)) return;
+		if (!confirm(m.acc_confirm_delete_address({ name: a.label || a.line1 }))) return;
 		await fetch(`/api/v1/auth/addresses/${a.id}`, { method: 'DELETE' });
 		await invalidateAll();
 	}
 </script>
 
 <svelte:head>
-	<title>Adresai — Baltijos Žvynas</title>
+	<title>{m.acc_addresses()} — Baltijos Žvynas</title>
 </svelte:head>
 
 <div class="flex items-center justify-between gap-3">
 	<div>
 		<h1 class="flex items-center gap-x-2 text-2xl font-bold text-foreground">
-			<MapPin class="size-6" /> Adresai
+			<MapPin class="size-6" /> {m.acc_addresses()}
 		</h1>
 		<p class="mt-1 text-sm text-muted-foreground-1">
-			Pristatymo ir sąskaitų adresai + numatytasis paštomatas.
+			{m.acc_addresses_desc()}
 		</p>
 	</div>
 	<button
@@ -125,14 +126,14 @@
 		onclick={startNew}
 		class="inline-flex items-center gap-x-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
 	>
-		<Plus class="size-4" /> Naujas adresas
+		<Plus class="size-4" /> {m.acc_new_address()}
 	</button>
 </div>
 
 <!-- Paštomatas -->
 <div class="mt-6 rounded-xl border border-card-line bg-card p-5">
 	<h2 class="flex items-center gap-x-2 font-semibold text-foreground">
-		<Truck class="size-4" /> Numatytasis paštomatas
+		<Truck class="size-4" /> {m.acc_default_locker()}
 	</h2>
 	{#if pickup}
 		<div class="mt-3 flex items-start justify-between gap-3">
@@ -141,21 +142,20 @@
 					{pickup.pickup_point_name}
 					<span
 						class="ml-1 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
-						>Paštomatas</span
+						>{m.acc_locker()}</span
 					>
 				</p>
 				<p class="mt-0.5 text-sm text-muted-foreground-1">
 					{pickupStreet}{pickup.country_code ? `, ${pickup.country_code}` : ''}
 				</p>
 				<p class="mt-0.5 text-xs text-muted-foreground">
-					{pickup.shipping_method_code} · keičiamas pasirenkant pristatymo būdą checkout'e
+					{pickup.shipping_method_code} · {m.acc_locker_change_hint()}
 				</p>
 			</div>
 		</div>
 	{:else}
 		<p class="mt-3 text-sm text-muted-foreground-1">
-			Paštomatas nepasirinktas — jis išsaugomas automatiškai pasirinkus paštomatą
-			užsakymo metu.
+			{m.acc_no_locker()}
 		</p>
 	{/if}
 </div>
@@ -173,13 +173,13 @@
 						{#if a.is_default_shipping}
 							<span
 								class="inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
-								>Numatytasis pristatymo</span
+								>{m.acc_default_shipping()}</span
 							>
 						{/if}
 						{#if a.is_default_billing}
 							<span
 								class="inline-flex rounded-full bg-secondary/10 px-2 py-0.5 text-xs font-medium text-secondary"
-								>Sąskaitų</span
+								>{m.acc_billing_badge()}</span
 							>
 						{/if}
 					</div>
@@ -189,7 +189,7 @@
 						type="button"
 						onclick={() => startEdit(a)}
 						class="rounded-lg p-1.5 text-muted-foreground-1 hover:bg-layer-hover hover:text-foreground"
-						aria-label="Redaguoti"
+						aria-label={m.ui_edit()}
 					>
 						<Pencil class="size-4" />
 					</button>
@@ -197,7 +197,7 @@
 						type="button"
 						onclick={() => remove(a)}
 						class="rounded-lg p-1.5 text-muted-foreground-1 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10"
-						aria-label="Ištrinti"
+						aria-label={m.ui_delete()}
 					>
 						<Trash2 class="size-4" />
 					</button>
@@ -214,7 +214,7 @@
 		<div
 			class="col-span-full rounded-xl border border-dashed border-layer-line py-12 text-center"
 		>
-			<p class="text-sm text-muted-foreground-1">Adresų dar nėra.</p>
+			<p class="text-sm text-muted-foreground-1">{m.acc_no_addresses()}</p>
 		</div>
 	{/each}
 </div>
@@ -227,13 +227,13 @@
 		>
 			<div class="flex items-center justify-between">
 				<h2 class="font-semibold text-foreground">
-					{editing ? 'Redaguoti adresą' : 'Naujas adresas'}
+					{editing ? m.acc_edit_address() : m.acc_new_address()}
 				</h2>
 				<button
 					type="button"
 					onclick={() => (showForm = false)}
 					class="rounded-lg p-1 text-muted-foreground-1 hover:text-foreground"
-					aria-label="Uždaryti"
+					aria-label={m.ui_close()}
 				>
 					<X class="size-5" />
 				</button>
@@ -242,18 +242,18 @@
 				<div class="grid grid-cols-2 gap-3">
 					<div>
 						<label for="ad-label" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-							>Pavadinimas</label
+							>{m.form_label()}</label
 						>
 						<input
 							id="ad-label"
 							bind:value={form.label}
-							placeholder="Namai / Biuras"
+							placeholder={m.form_label_ph()}
 							class="w-full rounded-lg border border-layer-line bg-layer px-3 py-2.5 text-sm text-foreground"
 						/>
 					</div>
 					<div>
 						<label for="ad-name" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-							>Vardas Pavardė</label
+							>{m.form_full_name()}</label
 						>
 						<input
 							id="ad-name"
@@ -264,7 +264,7 @@
 				</div>
 				<div>
 					<label for="ad-line1" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-						>Gatvė, namo/buto nr. *</label
+						>{m.form_street()} *</label
 					>
 					<input
 						id="ad-line1"
@@ -276,7 +276,7 @@
 				<div class="grid grid-cols-3 gap-3">
 					<div class="col-span-2">
 						<label for="ad-city" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-							>Miestas *</label
+							>{m.form_city()} *</label
 						>
 						<input
 							id="ad-city"
@@ -287,7 +287,7 @@
 					</div>
 					<div>
 						<label for="ad-zip" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-							>Pašto kodas *</label
+							>{m.form_postal()} *</label
 						>
 						<input
 							id="ad-zip"
@@ -300,7 +300,7 @@
 				<div class="grid grid-cols-2 gap-3">
 					<div>
 						<label for="ad-phone" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-							>Telefonas</label
+							>{m.form_phone()}</label
 						>
 						<input
 							id="ad-phone"
@@ -310,7 +310,7 @@
 					</div>
 					<div>
 						<label for="ad-cc" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-							>Šalis</label
+							>{m.form_country()}</label
 						>
 						<input
 							id="ad-cc"
@@ -323,7 +323,7 @@
 				<div class="grid grid-cols-2 gap-3">
 					<div>
 						<label for="ad-company" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-							>Įmonė (nebūtina)</label
+							>{m.form_company_opt()}</label
 						>
 						<input
 							id="ad-company"
@@ -333,7 +333,7 @@
 					</div>
 					<div>
 						<label for="ad-vat" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-							>PVM kodas</label
+							>{m.form_vat_code()}</label
 						>
 						<input
 							id="ad-vat"
@@ -345,11 +345,11 @@
 				<div class="flex gap-6 pt-1">
 					<label class="flex items-center gap-x-2 text-sm text-foreground">
 						<input type="checkbox" bind:checked={form.is_default_shipping} />
-						Numatytasis pristatymo
+						{m.acc_default_shipping()}
 					</label>
 					<label class="flex items-center gap-x-2 text-sm text-foreground">
 						<input type="checkbox" bind:checked={form.is_default_billing} />
-						Sąskaitų adresas
+						{m.acc_billing_address()}
 					</label>
 				</div>
 				{#if error}
@@ -360,13 +360,13 @@
 						type="button"
 						onclick={() => (showForm = false)}
 						class="rounded-lg border border-layer-line px-4 py-2.5 text-sm font-medium text-foreground hover:bg-layer-hover"
-						>Atšaukti</button
+						>{m.ui_cancel()}</button
 					>
 					<button
 						type="submit"
 						disabled={busy}
 						class="rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
-						>{busy ? 'Saugoma…' : 'Išsaugoti'}</button
+						>{busy ? m.ui_saving() : m.ui_save()}</button
 					>
 				</div>
 			</form>

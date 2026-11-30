@@ -1,9 +1,10 @@
 <script lang="ts">
 	import type { BlogPostListOut } from '#lib/api/types';
 	import { lh } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 	import BlogPostCard from './BlogPostCard.svelte';
 
-	let { posts, title = 'Susiję straipsniai' }: { posts: BlogPostListOut[]; title?: string } =
+	let { posts, title = m.blog_related() }: { posts: BlogPostListOut[]; title?: string } =
 		$props();
 </script>
 

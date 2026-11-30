@@ -20,10 +20,10 @@
 	}
 
 	const statusColor: Record<string, string> = {
-		paid: 'bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400',
+		processing: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',
 		shipped: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',
 		completed: 'bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400',
-		pending_payment: 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400',
+		pending: 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400',
 		delivered: 'bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400',
 		cancelled: 'bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-neutral-400'
 	};
@@ -72,7 +72,7 @@
 </div>
 
 <!-- Mokėjimo instrukcijos (banko pavedimas) arba pakartotinis apmokėjimas -->
-{#if o.status === 'pending_payment'}
+{#if o.status === 'pending'}
 	<div
 		class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/20 dark:bg-amber-500/10"
 	>

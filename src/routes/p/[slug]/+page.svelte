@@ -1409,7 +1409,7 @@
 					<div class="flex items-center gap-x-3">
 						<Undo2 class="shrink-0 size-5 text-foreground" />
 						<div class="grow">
-							<p class="text-sm text-foreground">{m.pdp_30d_returns()}</p>
+							<p class="text-sm text-foreground">{m.pdp_14d_returns()}</p>
 						</div>
 					</div>
 				</div>

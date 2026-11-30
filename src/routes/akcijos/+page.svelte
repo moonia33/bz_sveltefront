@@ -21,7 +21,7 @@
 	{data}
 	fixedParams={{ collection: 'sale' }}
 	defaultParams={{ sort: 'discounted' }}
-	parents={[{ name: m.list_deals() }]}
+	parents={[{ name: m.list_deals(), href: '/akcijos' }]}
 	{tabs}
 	tabsLabel={m.list_deals()}
 />

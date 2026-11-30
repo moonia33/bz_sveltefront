@@ -104,7 +104,7 @@
 	pathname={data.pathname}
 	{fixedParams}
 	{defaultParams}
-	breadcrumbs={crumbs}
+	breadcrumbs={crumbs.map((c) => (c.href ? { ...c, href: lh(c.href) } : c))}
 	intro={tabs.length ? tabNav : undefined}
 	{...rest}
 />

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import type { ProductListOut } from '#lib/api/types';
+	import { m } from '#lib/paraglide/messages';
 	import ProductCard from '#lib/components/shop/ProductCard.svelte';
 	import {
 		hasAnalyticsConsent,
@@ -82,7 +83,7 @@
 						class="inline-flex shrink-0 items-center gap-x-1.5 text-sm text-foreground underline underline-offset-4 hover:text-primary-hover focus:outline-hidden focus:text-primary-focus"
 						{href}
 					>
-						Žiūrėti visas
+						{m.ui_view_all()}
 						<ChevronRight class="shrink-0 size-4" />
 					</a>
 				{/if}
@@ -111,7 +112,7 @@
 				type="button"
 				disabled={!canPrev}
 				onclick={() => scroll(-1)}
-				aria-label="Ankstesnės"
+				aria-label={m.ui_prev()}
 				class="absolute z-10 top-1/2 inset-s-2 inline-flex -translate-y-1/2 justify-center items-center size-9.5 rounded-full bg-layer border border-layer-line text-layer-foreground shadow-2xs hover:bg-muted-hover focus:outline-hidden focus:bg-muted-focus disabled:opacity-50 disabled:cursor-default"
 			>
 				<ChevronLeft class="shrink-0 size-5" />
@@ -120,7 +121,7 @@
 				type="button"
 				disabled={!canNext}
 				onclick={() => scroll(1)}
-				aria-label="Kitos"
+				aria-label={m.ui_next()}
 				class="absolute z-10 top-1/2 inset-e-2 inline-flex -translate-y-1/2 justify-center items-center size-9.5 rounded-full bg-layer border border-layer-line text-layer-foreground shadow-2xs hover:bg-muted-hover focus:outline-hidden focus:bg-muted-focus disabled:opacity-50 disabled:cursor-default"
 			>
 				<ChevronRight class="shrink-0 size-5" />

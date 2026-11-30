@@ -72,7 +72,7 @@
 		{:else}
 			<Menu class="shrink-0 size-4" />
 		{/if}
-		Katalogas
+		{m.nav_catalog()}
 	</button>
 
 	{#if open}

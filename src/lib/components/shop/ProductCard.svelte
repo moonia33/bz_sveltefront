@@ -121,7 +121,7 @@
 							<span
 								class="py-0.5 px-2 inline-flex items-center gap-x-1.5 text-xs font-medium bg-primary-100 text-primary-800 rounded-full dark:bg-primary-600 dark:text-white"
 							>
-								Nauja
+								{m.badge_new()}
 							</span>
 						</p>
 					{/if}

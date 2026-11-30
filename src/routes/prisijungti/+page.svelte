@@ -2,6 +2,7 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Loader2, MailCheck } from '@lucide/svelte';
+	import { m } from '#lib/paraglide/messages';
 
 	let email = $state('');
 	let code = $state('');
@@ -34,9 +35,9 @@
 		try {
 			await api('/auth/otp/request', { email: email.trim() });
 			step = 'verify';
-			message = 'Išsiuntėme prisijungimo kodą į jūsų el. paštą.';
+			message = m.login_code_sent();
 		} catch (err) {
-			error = err instanceof Error ? err.message : 'Nepavyko išsiųsti kodo.';
+			error = err instanceof Error ? err.message : m.co_err_send_code();
 		} finally {
 			busy = false;
 		}
@@ -51,7 +52,7 @@
 			await invalidateAll();
 			await goto(nextUrl);
 		} catch (err) {
-			error = err instanceof Error ? err.message : 'Neteisingas kodas.';
+			error = err instanceof Error ? err.message : m.co_err_bad_code();
 		} finally {
 			busy = false;
 		}
@@ -59,23 +60,23 @@
 </script>
 
 <svelte:head>
-	<title>Prisijungti — Baltijos Žvynas</title>
+	<title>{m.nav_login()} — Baltijos Žvynas</title>
 </svelte:head>
 
 <div class="mx-auto max-w-md px-4 py-16 sm:px-6">
 	<div
 		class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8 dark:border-neutral-700 dark:bg-neutral-900"
 	>
-		<h1 class="text-xl font-bold text-gray-900 dark:text-white">Prisijungti</h1>
+		<h1 class="text-xl font-bold text-gray-900 dark:text-white">{m.nav_login()}</h1>
 		<p class="mt-1 text-sm text-gray-500 dark:text-neutral-400">
-			Prisijungimas vienkartiniu kodu, atsiųstu el. paštu. Slaptažodžio nereikia.
+			{m.login_intro()}
 		</p>
 
 		{#if step === 'request'}
 			<form class="mt-6 space-y-4" onsubmit={requestOtp}>
 				<div>
 					<label for="email" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-neutral-300"
-						>El. paštas</label
+						>{m.form_email()}</label
 					>
 					<input
 						id="email"
@@ -83,7 +84,7 @@
 						bind:value={email}
 						required
 						autocomplete="email"
-						placeholder="vardas@pastas.lt"
+						placeholder={m.login_email_ph()}
 						class="block w-full rounded-lg border-gray-200 px-3 py-2.5 text-sm focus:border-primary-focus focus:ring-primary-focus dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
 					/>
 				</div>
@@ -93,7 +94,7 @@
 					class="flex w-full items-center justify-center gap-x-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
 				>
 					{#if busy}<Loader2 class="size-4 animate-spin" />{/if}
-					Gauti kodą
+					{m.login_get_code()}
 				</button>
 			</form>
 		{:else}
@@ -105,7 +106,7 @@
 				</div>
 				<div>
 					<label for="email2" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-neutral-300"
-						>El. paštas</label
+						>{m.form_email()}</label
 					>
 					<input
 						id="email2"
@@ -118,7 +119,7 @@
 				</div>
 				<div>
 					<label for="code" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-neutral-300"
-						>Prisijungimo kodas</label
+						>{m.login_code()}</label
 					>
 					<input
 						id="code"
@@ -137,7 +138,7 @@
 					class="flex w-full items-center justify-center gap-x-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
 				>
 					{#if busy}<Loader2 class="size-4 animate-spin" />{/if}
-					Prisijungti
+					{m.nav_login()}
 				</button>
 				<div class="flex items-center justify-between text-sm">
 					<button
@@ -148,7 +149,7 @@
 							error = null;
 						}}
 						class="text-gray-500 underline hover:text-gray-700 dark:text-neutral-400"
-						>Keisti el. paštą</button
+						>{m.co_change_email()}</button
 					>
 					<button
 						type="button"
@@ -156,12 +157,12 @@
 							error = null;
 							try {
 								await api('/auth/otp/request', { email: email.trim() });
-								message = 'Kodas išsiųstas iš naujo.';
+								message = m.login_code_resent();
 							} catch {
-								error = 'Nepavyko išsiųsti kodo.';
+								error = m.co_err_send_code();
 							}
 						}}
-						class="text-primary underline">Siųsti kodą iš naujo</button
+						class="text-primary underline">{m.login_resend()}</button
 					>
 				</div>
 			</form>

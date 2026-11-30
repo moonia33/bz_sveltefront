@@ -1,5 +1,7 @@
 <script lang="ts">
 	import ProductBadges from '#lib/components/shop/ProductBadges.svelte';
+	import { instanceLocale } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
@@ -305,8 +307,8 @@
 	const localLines = $derived(
 		selectedVariant?.stock_lines?.length
 			? selectedVariant.stock_lines
-					.map((l) => ({ key: l.code, label: l.is_store ? 'Parduotuvėje' : l.name, qty: l.qty }))
-			: [{ key: 'store', label: 'Parduotuvėje', qty: localQty }]
+					.map((l) => ({ key: l.code, label: l.is_store ? m.pdp_in_store() : l.name, qty: l.qty }))
+			: [{ key: 'store', label: m.pdp_in_store(), qty: localQty }]
 	);
 
 	// Mėgstamų būsena pasirinktam variantui (užpildyta širdelė).
@@ -389,11 +391,11 @@
 			v.sold_as_pack && qtyInPack > 0 && price ? Number(price.gross) / qtyInPack : null;
 		return {
 			qty: qtyInPack,
-			unit: v.pack_unit || 'vnt.',
+			unit: v.pack_unit || m.unit_pcs(),
 			soldAsPack: v.sold_as_pack,
 			unitPrice:
 				unitGross != null
-					? new Intl.NumberFormat('lt-LT', {
+					? new Intl.NumberFormat(instanceLocale(), {
 							style: 'currency',
 							currency: (price?.currency || 'EUR').toUpperCase()
 						}).format(unitGross)
@@ -402,7 +404,7 @@
 	});
 
 	function fmtDate(iso: string): string {
-		return new Intl.DateTimeFormat('lt-LT', { month: 'long', day: 'numeric' }).format(
+		return new Intl.DateTimeFormat(instanceLocale(), { month: 'long', day: 'numeric' }).format(
 			new Date(iso)
 		);
 	}
@@ -412,7 +414,7 @@
 		if (dw.min_date && dw.max_date && dw.min_date !== dw.max_date) {
 			return `${fmtDate(dw.min_date)} – ${fmtDate(dw.max_date)}`;
 		}
-		return `iki ${fmtDate(dw.max_date || dw.min_date)}`;
+		return m.pdp_until({ date: fmtDate(dw.max_date || dw.min_date) });
 	}
 
 	// Spalvų „swatch" heuristika: hex / rgb() / hsl() arba žinomas CSS spalvos vardas.
@@ -497,7 +499,7 @@
 			'@context': 'https://schema.org',
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Pradžia', item: `${data.origin}/` },
+				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
 				...(product.category
 					? [
 							{
@@ -522,11 +524,11 @@
 {#snippet stockStatus(q: number | null | undefined)}
 	{@const qty = q ?? 0}
 	{#if qty > 5}
-		<span class="text-green-600 dark:text-green-400">Yra</span>
+		<span class="text-green-600 dark:text-green-400">{m.pdp_in_stock()}</span>
 	{:else if qty > 0}
-		<span class="text-orange-500">Mažas likutis ({qty} vnt.)</span>
+		<span class="text-orange-500">{m.pdp_low_stock({ qty })}</span>
 	{:else}
-		<span class="text-muted-foreground-1">Nėra</span>
+		<span class="text-muted-foreground-1">{m.pdp_out_of_stock()}</span>
 	{/if}
 {/snippet}
 
@@ -558,7 +560,7 @@
 					class="py-0.5 px-1.5 flex items-center gap-x-1 text-sm rounded-md text-foreground hover:bg-surface-hover focus:bg-surface-focus focus:outline-hidden"
 					href="/"
 				>
-					Pradžia
+					{m.ui_home()}
 				</a>
 				<svg
 					class="shrink-0 overflow-visible size-4 text-muted-foreground"
@@ -618,7 +620,7 @@
 										<button
 											type="button"
 											onclick={() => (activeSlide = i)}
-											aria-label="Nuotrauka {i + 1}"
+											aria-label={m.pdp_photo_n({ n: i + 1 })}
 											aria-current={i === activeSlide}
 											class="relative shrink-0 size-20 rounded-md sm:rounded-lg overflow-hidden cursor-pointer {i ===
 											activeSlide
@@ -655,7 +657,7 @@
 									<button
 										type="button"
 										onclick={() => openLightbox(activeSlide)}
-										aria-label="Padidinti nuotrauką"
+										aria-label={m.pdp_zoom()}
 										class="block size-full cursor-zoom-in"
 									>
 										<picture>
@@ -709,7 +711,7 @@
 								<button
 									type="button"
 									onclick={() => openLightbox(activeSlide)}
-									aria-label="Padidinti nuotrauką"
+									aria-label={m.pdp_zoom()}
 									class="absolute top-3 end-3 inline-flex justify-center items-center size-10 bg-layer/80 backdrop-blur border border-layer-line text-layer-foreground rounded-full shadow-2xs hover:bg-layer-hover focus:outline-hidden"
 								>
 									<ZoomIn class="size-5" />
@@ -724,7 +726,7 @@
 											type="button"
 											disabled={activeSlide <= 0}
 											onclick={() => (activeSlide -= 1)}
-											aria-label="Ankstesnė nuotrauka"
+											aria-label={m.pdp_prev_photo()}
 											class="inline-flex justify-center items-center size-10 bg-layer border border-layer-line text-layer-foreground rounded-full shadow-2xs hover:bg-layer-hover focus:outline-hidden focus:bg-layer-focus disabled:opacity-50 disabled:cursor-default"
 										>
 											<ChevronLeft class="shrink-0 size-5" />
@@ -733,7 +735,7 @@
 											type="button"
 											disabled={activeSlide >= slides.length - 1}
 											onclick={() => (activeSlide += 1)}
-											aria-label="Kita nuotrauka"
+											aria-label={m.pdp_next_photo()}
 											class="inline-flex justify-center items-center size-10 bg-layer border border-layer-line text-layer-foreground rounded-full shadow-2xs hover:bg-layer-hover focus:outline-hidden focus:bg-layer-focus disabled:opacity-50 disabled:cursor-default"
 										>
 											<ChevronRight class="shrink-0 size-5" />
@@ -754,7 +756,7 @@
 								href="#rekomendacijos"
 							>
 								<Shirt class="shrink-0 size-4" />
-								Derinti su
+								{m.pdp_pair_with()}
 								<ChevronDown class="shrink-0 size-4" />
 							</a>
 						</div>
@@ -772,7 +774,7 @@
 							<summary
 								class="py-4 inline-flex justify-between items-center gap-x-3 w-full font-medium text-start text-foreground cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden focus:outline-hidden"
 							>
-								Aprašymas
+								{m.pdp_description()}
 								<ChevronDown
 									class="shrink-0 size-4 transition-transform group-open:rotate-180"
 								/>
@@ -792,7 +794,7 @@
 							<summary
 								class="py-4 inline-flex justify-between items-center gap-x-3 w-full font-medium text-start text-foreground cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden focus:outline-hidden"
 							>
-								Specifikacijos
+								{m.pdp_specs()}
 								<ChevronDown
 									class="shrink-0 size-4 transition-transform group-open:rotate-180"
 								/>
@@ -827,7 +829,7 @@
 						<summary
 							class="py-4 inline-flex justify-between items-center gap-x-3 w-full font-medium text-start text-foreground cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden focus:outline-hidden"
 						>
-							Pristatymas ir grąžinimas
+							{m.pdp_shipping_returns()}
 							<ChevronDown
 								class="shrink-0 size-4 transition-transform group-open:rotate-180"
 							/>
@@ -835,27 +837,26 @@
 						<div class="pb-6">
 							{#if shippingMethods.length}
 								<ul class="space-y-2">
-									{#each shippingMethods as m (m.code)}
+									{#each shippingMethods as sm (sm.code)}
 										<li
 											class="flex items-center justify-between gap-x-3 text-sm"
 										>
-											<span class="text-foreground">{m.name}</span>
+											<span class="text-foreground">{sm.name}</span>
 											<span class="font-medium text-foreground">
-												{Number(m.price.gross) > 0
-													? formatMoney(m.price)
-													: 'Nemokamai'}
+												{Number(sm.price.gross) > 0
+													? formatMoney(sm.price)
+													: m.ui_free()}
 											</span>
 										</li>
 									{/each}
 								</ul>
 							{:else}
 								<p class="text-sm text-muted-foreground-1">
-									Pristatymo būdą ir kainą parinksite atsiskaitymo metu.
+									{m.pdp_shipping_at_checkout()}
 								</p>
 							{/if}
 							<p class="mt-3 text-sm text-muted-foreground-1">
-								Prekes galite grąžinti per 30 dienų nuo jų gavimo. Grąžinama
-								prekė turi būti nenaudota, su originalia pakuote ir etiketėmis.
+								{m.pdp_returns_text()}
 							</p>
 						</div>
 					</details>
@@ -947,7 +948,7 @@
 
 				<p class="mt-1 font-medium text-lg text-foreground">
 					{#if priceRange}
-						nuo {formatMoney(priceRange.min)}
+						{m.pdp_price_from({ price: formatMoney(priceRange.min) })}
 						{#if priceRange.max}– {formatMoney(priceRange.max)}{/if}
 					{:else}
 						{formatMoney(price)}
@@ -965,7 +966,7 @@
 				</p>
 				{#if selectedVariant?.compare_at_price && selectedVariant?.prior_price}
 					<p class="mt-0.5 text-xs text-muted-foreground-1">
-						Mažiausia kaina per 30 d. iki nuolaidos: {formatMoney(selectedVariant.prior_price)}
+						{m.pdp_prior_price({ price: formatMoney(selectedVariant.prior_price) })}
 					</p>
 				{/if}
 
@@ -973,18 +974,18 @@
 					<p class="mt-1.5 flex items-center gap-x-1.5 text-sm text-muted-foreground-1">
 						<Package class="size-4 shrink-0" />
 						{#if packInfo.soldAsPack}
-							Kaina už pilną pakuotę ({packInfo.qty} {packInfo.unit})
+							{m.pdp_pack_price({ qty: packInfo.qty, unit: packInfo.unit })}
 							{#if packInfo.unitPrice}
 								· {packInfo.unitPrice}/{packInfo.unit}
 							{/if}
 						{:else}
-							Pakuotėje: {packInfo.qty} {packInfo.unit}
+							{m.pdp_in_pack({ qty: packInfo.qty, unit: packInfo.unit })}
 						{/if}
 					</p>
 				{/if}
 
 				<p class="mt-1 text-xs text-muted-foreground-1">
-					Kodas: {selectedVariant?.sku ?? product.sku}
+					{m.pdp_code({ sku: selectedVariant?.sku ?? product.sku })}
 				</p>
 
 				<!-- Purchase card: variantai + likučiai + krepšelis atskirti nuo
@@ -1006,13 +1007,13 @@
 							if (result.type === 'success') {
 								if (favAction) {
 									pushToast(
-										wasFav ? 'Pašalinta iš mėgstamų' : 'Pridėta prie mėgstamų',
+										wasFav ? m.pdp_fav_removed() : m.pdp_fav_added(),
 										'success'
 									);
 								} else {
 									addedFlash = true;
 									setTimeout(() => (addedFlash = false), 3000);
-									pushToast('Prekė įdėta į krepšelį', 'success');
+									pushToast(m.pdp_added_to_cart(), 'success');
 								}
 								await invalidateAll();
 							} else if (result.type === 'failure') {
@@ -1031,7 +1032,7 @@
 							class="mt-5 rounded-lg border border-teal-200 bg-teal-100 p-4 text-sm text-teal-800 dark:border-teal-900 dark:bg-teal-500/20 dark:text-teal-400"
 							role="alert"
 						>
-							<span class="font-bold">Pasirinkite:</span>
+							<span class="font-bold">{m.pdp_choose()}</span>
 							{missingGroups.map((g) => g.name).join(', ')}
 						</div>
 					{/if}
@@ -1137,7 +1138,7 @@
 						<!-- Variantų sąrašas (be option grupių): kortelės kaip
 						option mygtukai, label = v.name || v.sku -->
 						<div class="mt-5">
-							<h2 class="font-medium text-foreground">Variantas</h2>
+							<h2 class="font-medium text-foreground">{m.cart_variant()}</h2>
 							<div class="mt-2 grid grid-cols-2 gap-2">
 								{#each variants as v (v.sku)}
 									{@const active = selectedVariant === v}
@@ -1173,7 +1174,7 @@
 													<span>+{formatMoney({ currency: v.price.currency, net: delta, vat_rate: v.price.vat_rate, vat: 0, gross: delta })}</span>
 												{/if}
 												<span class={avail ? 'text-green-600 dark:text-green-400' : 'text-line-2'}>
-													{avail ? 'Turima' : 'Nėra'}
+													{avail ? m.pdp_available() : m.pdp_out_of_stock()}
 												</span>
 											</span>
 										</span>
@@ -1189,7 +1190,7 @@
 								type="button"
 								class="text-muted-foreground-1 underline underline-offset-2 hover:text-foreground"
 								onclick={() => (selection = {})}
-							>Išvalyti pasirinkimą</button>
+							>{m.pdp_clear_selection()}</button>
 						</div>
 					{/if}
 
@@ -1198,12 +1199,12 @@
 						<div class="mt-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3.5 dark:border-blue-500/20 dark:bg-blue-500/10">
 							<p class="flex items-center gap-x-1.5 text-sm font-medium text-blue-900 dark:text-blue-200">
 								<MailCheck class="shrink-0 size-4" />
-								Skaitmeninė dovanų kortelė
+								{m.pdp_gc_title()}
 							</p>
 							<ul class="mt-1.5 list-disc space-y-0.5 ps-5 text-sm text-blue-800 dark:text-blue-300">
-								<li>Kodas išsiunčiamas el. paštu iškart po apmokėjimo</li>
-								<li>Pristatymas nereikalingas — nieko nereikia laukti</li>
-								<li>Galioja 12 mėn.; sumą galima išleisti dalimis</li>
+								<li>{m.pdp_gc_point1()}</li>
+								<li>{m.pdp_gc_point2()}</li>
+								<li>{m.pdp_gc_point3()}</li>
 							</ul>
 						</div>
 					{:else if selectionComplete}
@@ -1217,13 +1218,13 @@
 							{/each}
 							<p class="flex items-center gap-x-1.5 text-sm">
 								<Warehouse class="shrink-0 size-4 text-foreground" />
-								<span class="text-muted-foreground-1">Nuotolinis sandėlys:</span>
+								<span class="text-muted-foreground-1">{m.pdp_remote_wh()}</span>
 								{@render stockStatus(remoteQty)}
 							</p>
 							{#if etaSpan}
 								<p class="flex items-center gap-x-1.5 text-sm">
 									<AnimatedStopwatch class="shrink-0 size-4 text-foreground" />
-									<span class="text-muted-foreground-1">Pristatymas:</span>
+									<span class="text-muted-foreground-1">{m.pdp_delivery()}</span>
 									<span class="text-foreground">{etaSpan}</span>
 								</p>
 							{/if}
@@ -1234,7 +1235,7 @@
 					<!-- Button Group -->
 					<div class="mt-7 flex gap-3">
 						<select
-							aria-label="Kiekis"
+							aria-label={m.cart_qty()}
 							bind:value={
 								() => qty,
 								(v) => (qty = Number(v))
@@ -1274,11 +1275,11 @@
 										class="inline-flex size-3.5 rounded-full border border-current"
 									></span>
 								</span>
-								Pridedama…
+								{m.pdp_adding()}
 							{:else if addedFlash}
-								<Check class="shrink-0 size-4" /> Pridėta!
+								<Check class="shrink-0 size-4" /> {m.pdp_added()}
 							{:else}
-								<ShoppingCart class="shrink-0 size-4" /> Į krepšelį
+								<ShoppingCart class="shrink-0 size-4" /> {m.pdp_add_to_cart()}
 							{/if}
 						</button>
 
@@ -1286,12 +1287,12 @@
 							type="submit"
 							formaction="?/fav"
 							disabled={!selectedVariant || favBusy}
-							title={isFav ? 'Pašalinti iš mėgstamų' : 'Į mėgstamas'}
+							title={isFav ? m.fav_remove() : m.fav_add()}
 							aria-pressed={isFav}
 							class="py-3 px-4 relative inline-flex justify-center items-center gap-x-1.5 text-sm font-medium rounded-lg bg-layer border border-layer-line text-layer-foreground shadow-2xs hover:bg-layer-hover focus:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed"
 						>
 							<input type="hidden" name="is_fav" value={isFav ? '1' : '0'} />
-							<span class="sr-only">Mėgstamiausi</span>
+							<span class="sr-only">{m.nav_favorites()}</span>
 							{#if favBusy}
 								<span
 									class="relative flex size-4 items-center justify-center"
@@ -1335,17 +1336,17 @@
 				<div class="mt-6">
 					<h2 class="flex items-center gap-x-2 font-medium text-foreground">
 						<AnimatedTrolley class="size-6 shrink-0" />
-						Pristatymas
+						{m.cart_shipping()}
 					</h2>
 					{#if shippingMethods.length}
 						<ul
 							class="mt-3 divide-y divide-line-1 overflow-hidden rounded-xl border border-layer-line"
 						>
-							{#each carrierMethods as m (m.code)}
+							{#each carrierMethods as sm (sm.code)}
 								<li class="flex items-center gap-x-3 px-4 py-3">
 									<div class="min-w-0 grow">
 										<p class="truncate text-sm font-medium text-foreground">
-											{m.name}
+											{sm.name}
 										</p>
 										{#if etaDw}
 											<p
@@ -1357,18 +1358,18 @@
 										{/if}
 									</div>
 									<span class="shrink-0 text-sm font-medium text-foreground">
-										{Number(m.price.gross) > 0
-											? formatMoney(m.price)
-											: 'Nemokamai'}
+										{Number(sm.price.gross) > 0
+											? formatMoney(sm.price)
+											: m.ui_free()}
 									</span>
 								</li>
 							{/each}
-							{#each pickupMethods as m (m.code)}
+							{#each pickupMethods as sm (sm.code)}
 								<li class="flex items-center gap-x-3 px-4 py-3">
 									<AnimatedShop class="size-6 shrink-0 text-foreground" />
 									<div class="min-w-0 grow">
 										<p class="truncate text-sm font-medium text-foreground">
-											{m.name}
+											{sm.name}
 										</p>
 										<p
 											class="mt-0.5 flex items-center gap-x-1 text-xs text-muted-foreground-1"
@@ -1377,21 +1378,21 @@
 												<AnimatedStopwatch class="size-3.5 shrink-0" />
 												{dwText(etaDw)}
 											{:else}
-												Atsiimsi pats — be pristatymo įkainio
+												{m.pdp_self_pickup()}
 											{/if}
 										</p>
 									</div>
 									<span class="shrink-0 text-sm font-medium text-foreground">
-										{Number(m.price.gross) > 0
-											? formatMoney(m.price)
-											: 'Nemokamai'}
+										{Number(sm.price.gross) > 0
+											? formatMoney(sm.price)
+											: m.ui_free()}
 									</span>
 								</li>
 							{/each}
 						</ul>
 					{:else}
 						<p class="mt-1 text-sm text-muted-foreground-1">
-							Pristatymo būdus parinksite atsiskaitymo metu.
+							{m.pdp_shipping_methods_at_checkout()}
 						</p>
 					{/if}
 				</div>
@@ -1402,13 +1403,13 @@
 					<div class="flex items-center gap-x-3">
 						<ShieldCheck class="shrink-0 size-5 text-foreground" />
 						<div class="grow">
-							<p class="text-sm text-foreground">Saugus apmokėjimas</p>
+							<p class="text-sm text-foreground">{m.pdp_secure_payment()}</p>
 						</div>
 					</div>
 					<div class="flex items-center gap-x-3">
 						<Undo2 class="shrink-0 size-5 text-foreground" />
 						<div class="grow">
-							<p class="text-sm text-foreground">30 dienų grąžinimas</p>
+							<p class="text-sm text-foreground">{m.pdp_30d_returns()}</p>
 						</div>
 					</div>
 				</div>
@@ -1429,7 +1430,7 @@
 	>
 		<ProductRow
 			products={data.recommendations}
-			title="Derinti su"
+			title={m.pdp_pair_with()}
 			href="/katalogas"
 			rec={{ kind: 'cross_sell', placement: 'pdp', seed: data.product.slug }}
 		/>

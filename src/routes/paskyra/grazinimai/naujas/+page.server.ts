@@ -1,4 +1,5 @@
 import { getMeOrNull, getOrder, getOrders } from '#lib/api/endpoints';
+import { m } from '#lib/paraglide/messages';
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
@@ -18,7 +19,7 @@ export const load: PageServerLoad = async (event) => {
 	let order = null;
 	if (orderId) {
 		order = await getOrder(ctx, orderId).catch(() => null);
-		if (!order) throw error(404, 'Užsakymas nerastas');
+		if (!order) throw error(404, m.err_order_nf());
 	} else if (returnableOrders.length === 1) {
 		order = returnableOrders[0];
 	}

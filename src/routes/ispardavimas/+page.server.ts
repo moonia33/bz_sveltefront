@@ -1,4 +1,5 @@
 import { EMPTY_FACETS, getProductFacets, getProducts, loadFacets } from '#lib/api/endpoints';
+import { m } from '#lib/paraglide/messages';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -35,8 +36,8 @@ export const load: PageServerLoad = async (event) => {
 		facets,
 		params: Object.fromEntries(sp),
 		categoryChips: (parent.categories ?? []).filter((c) => !c.parent_id),
-		title: 'Išpardavimas',
-		description: 'Outlet prekės už išskirtines kainas.',
+		title: m.list_outlet(),
+		description: m.list_outlet_desc(),
 		noindex,
 		nofollow,
 		origin: event.url.origin,

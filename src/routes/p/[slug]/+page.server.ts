@@ -1,4 +1,5 @@
 import { apiFetch, apiFetchRaw, forwardCookies } from '#lib/api/client';
+import { m } from '#lib/paraglide/messages';
 import {
 	getBlogPosts,
 	getFavoriteIds,
@@ -27,7 +28,7 @@ export const load: PageServerLoad = async (event) => {
 
 	const product = await productP;
 	if (!product) {
-		throw error(404, 'Prekė nerasta');
+		throw error(404, m.err_product_nf());
 	}
 	// Senas arba kitos kalbos slug'as -> kanoninis adresas (SEO).
 	if (product.slug && product.slug !== slug) {
@@ -57,7 +58,7 @@ export const actions: Actions = {
 		const variantId = Number(form.get('variant_id'));
 		const qty = Math.max(1, Number(form.get('qty') ?? 1) || 1);
 		const offerId = form.get('offer_id');
-		if (!variantId) return fail(400, { addError: 'Pasirinkite variantą.' });
+		if (!variantId) return fail(400, { addError: m.err_pick_variant() });
 
 		const res = await apiFetchRaw(ctx, '/checkout/cart/items', {
 			method: 'POST',
@@ -72,7 +73,7 @@ export const actions: Actions = {
 		if (!res.ok) {
 			const detail = await res.json().catch(() => null);
 			return fail(res.status, {
-				addError: detail?.detail ?? 'Nepavyko pridėti į krepšelį.'
+				addError: detail?.detail ?? m.err_add_cart()
 			});
 		}
 		const cart = (await res.json()) as CartOut;
@@ -85,7 +86,7 @@ export const actions: Actions = {
 		const form = await event.request.formData();
 		const variantId = Number(form.get('variant_id'));
 		const isFav = form.get('is_fav') === '1';
-		if (!variantId) return fail(400, { addError: 'Pasirinkite variantą.' });
+		if (!variantId) return fail(400, { addError: m.err_pick_variant() });
 
 		const res = await apiFetchRaw(
 			ctx,
@@ -100,7 +101,7 @@ export const actions: Actions = {
 		);
 		forwardCookies(res, event.cookies);
 		if (!res.ok) {
-			return fail(res.status, { favError: 'Nepavyko atnaujinti mėgstamų.' });
+			return fail(res.status, { favError: m.err_fav_update() });
 		}
 		return { favToggled: true };
 	}

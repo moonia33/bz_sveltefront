@@ -1,5 +1,6 @@
 <script lang="ts">
 	import CatalogPage from '#lib/components/shop/CatalogPage.svelte';
+	import { m } from '#lib/paraglide/messages';
 	import { jsonLd } from '#lib/seo';
 	import type { Snapshot } from './$types';
 
@@ -13,7 +14,7 @@
 	};
 
 	const title = $derived(`${data.title} — Baltijos Žvynas`);
-	const description = 'Visos žvejybos prekės: kabliukai, meškerės, ritės ir kitas inventorius.';
+	const description = m.catalog_desc();
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 
 	const breadcrumbLd = $derived(
@@ -21,7 +22,7 @@
 			'@context': 'https://schema.org',
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Pradžia', item: `${data.origin}/` },
+				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
 				{ '@type': 'ListItem', position: 2, name: data.title, item: canonical }
 			]
 		})
@@ -66,7 +67,7 @@
 	categoryChips={data.categoryChips}
 	navTree={data.navTree}
 	breadcrumbs={[
-		{ name: 'Pradžia', href: '/' },
+		{ name: m.ui_home(), href: '/' },
 		{ name: data.title }
 	]}
 />

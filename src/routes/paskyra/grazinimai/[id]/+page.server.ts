@@ -1,4 +1,5 @@
 import { getMeOrNull, getReturn } from '#lib/api/endpoints';
+import { m } from '#lib/paraglide/messages';
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
@@ -12,6 +13,6 @@ export const load: PageServerLoad = async (event) => {
 		);
 	}
 	const ret = await getReturn(ctx, Number(event.params.id)).catch(() => null);
-	if (!ret) throw error(404, 'Grąžinimas nerastas');
+	if (!ret) throw error(404, m.err_return_nf());
 	return { ret };
 };

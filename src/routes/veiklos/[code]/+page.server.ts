@@ -1,4 +1,5 @@
 import { getActivity, getProductFacets, getProducts, loadFacets } from '#lib/api/endpoints';
+import { m } from '#lib/paraglide/messages';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
@@ -27,7 +28,7 @@ export const load: PageServerLoad = async (event) => {
 		event.parent()
 	]);
 	if (!activity || !activity.visible) throw error(404, 'Veikla nerasta');
-	if (!products || !facets) throw error(502, 'Nepavyko užkrauti katalogo');
+	if (!products || !facets) throw error(502, m.err_catalog());
 
 	const nofollow = ['q', 'category_slug', 'brand_slug', 'group_code', 'feature', 'option', 'range', 'in_stock_only'].some(
 		(k) => sp.has(k)

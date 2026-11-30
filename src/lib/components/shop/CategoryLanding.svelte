@@ -47,7 +47,7 @@
 				<button
 					type="button"
 					onclick={() => (navOpen = true)}
-					aria-label="Atidaryti kategorijas"
+					aria-label={m.cat_open()}
 					class="inline-flex items-center gap-x-2 py-1.5 px-3 text-sm font-medium rounded-lg bg-layer border border-layer-line text-layer-foreground shadow-2xs hover:bg-layer-hover focus:outline-hidden focus:bg-layer-focus"
 				>
 					<PanelLeft class="shrink-0 size-4" />
@@ -128,7 +128,7 @@
 				<!-- Sub-categories -->
 				{#if children.length}
 					<div class="py-10 lg:py-14">
-						<h2 class="mb-6 font-semibold text-xl md:text-2xl text-foreground">Sub-kategorijos</h2>
+						<h2 class="mb-6 font-semibold text-xl md:text-2xl text-foreground">{m.cat_sub()}</h2>
 						<CategoryCardGrid categories={children} {all} />
 					</div>
 				{/if}
@@ -137,7 +137,7 @@
 				<!-- Brands -->
 				{#if brands.length}
 					<div class="pb-10 lg:pb-14">
-						<h2 class="mb-4 font-semibold text-xl text-foreground">Gamintojai</h2>
+						<h2 class="mb-4 font-semibold text-xl text-foreground">{m.brands_title()}</h2>
 						<div class="flex flex-wrap gap-2">
 							{#each brands as b (b.id)}
 								<a

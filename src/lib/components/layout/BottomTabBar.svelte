@@ -45,7 +45,7 @@
 
 	<button type="button" onclick={onCatalog} class={tab}>
 		<LayoutGrid class="size-5" />
-		Katalogas
+		{m.tab_catalog()}
 	</button>
 
 	<button type="button" onclick={onCart} class="relative {tab}">

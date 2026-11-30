@@ -112,7 +112,7 @@
 	<div class="max-h-[70dvh] overflow-y-auto p-2 sm:p-3">
 		{#if term.length < 2}
 			<p class="px-2.5 pb-2 text-xs font-medium text-muted-foreground-1 uppercase">
-				Populiarios kategorijos
+				{m.search_popular_cats()}
 			</p>
 			<div class="flex flex-wrap gap-1.5 px-1 pb-2">
 				{#each topCategories as c (c.id)}

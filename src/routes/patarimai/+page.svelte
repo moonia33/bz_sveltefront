@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ChevronRight } from '@lucide/svelte';
+	import { m } from '#lib/paraglide/messages';
 	import BlogPostCard from '#lib/components/blog/BlogPostCard.svelte';
 	import { jsonLd } from '#lib/seo';
 
@@ -8,10 +9,10 @@
 	const totalPages = $derived(Math.max(1, Math.ceil(data.posts.total_count / data.posts.page_size)));
 	const activeCategory = $derived(data.categories.find((c) => c.slug === data.category) ?? null);
 	const title = $derived(
-		`${activeCategory ? `${activeCategory.name} — ` : ''}Patarimai — Baltijos Žvynas`
+		`${activeCategory ? `${activeCategory.name} — ` : ''}${m.blog_title()} — Baltijos Žvynas`
 	);
 	const description = $derived(
-		activeCategory?.description || 'Žvejybos patarimai, gidai ir naujienos iš Baltijos Žvyno.'
+		activeCategory?.description || m.blog_desc()
 	);
 	function pageHref(p: number) {
 		const sp = new URLSearchParams();
@@ -28,7 +29,7 @@
 			'@context': 'https://schema.org',
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Pradžia', item: `${data.origin}/` },
+				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
 				{ '@type': 'ListItem', position: 2, name: 'Patarimai', item: `${data.origin}${data.pathname}` }
 			]
 		})
@@ -46,12 +47,12 @@
 </svelte:head>
 
 <div class="w-full max-w-340 px-4 sm:px-6 lg:px-8 mx-auto py-10">
-	<nav aria-label="Naršymo kelias" class="mb-4">
+	<nav aria-label={m.breadcrumb()} class="mb-4">
 		<ol class="flex items-center gap-x-1.5 text-sm">
-			<li><a href="/" class="text-muted-foreground-1 hover:text-foreground hover:underline underline-offset-4">Pradžia</a></li>
+			<li><a href="/" class="text-muted-foreground-1 hover:text-foreground hover:underline underline-offset-4">{m.ui_home()}</a></li>
 			<li class="flex items-center gap-x-1.5">
 				<ChevronRight class="size-3.5 text-muted-foreground-2" />
-				<span class="text-foreground">Patarimai</span>
+				<span class="text-foreground">{m.blog_title()}</span>
 			</li>
 		</ol>
 	</nav>
@@ -66,7 +67,7 @@
 			<a
 				href={data.pathname}
 				class="rounded-full border px-3 py-1 text-sm {data.category ? 'border-card-line text-foreground' : 'border-primary bg-primary text-primary-foreground'}"
-				>Visi</a
+				>{m.ui_all()}</a
 			>
 			{#each data.categories as c (c.slug)}
 				<a
@@ -85,17 +86,17 @@
 			{/each}
 		</div>
 	{:else}
-		<p class="mt-8 text-muted-foreground-1">Straipsnių dar nėra.</p>
+		<p class="mt-8 text-muted-foreground-1">{m.blog_empty()}</p>
 	{/if}
 
 	{#if totalPages > 1}
-		<nav aria-label="Puslapiai" class="mt-10 flex items-center justify-center gap-2 text-sm">
+		<nav aria-label={m.ui_pages()} class="mt-10 flex items-center justify-center gap-2 text-sm">
 			{#if data.posts.page > 1}
-				<a href={pageHref(data.posts.page - 1)} rel="prev" class="rounded-lg border border-card-line px-3 py-1.5">Ankstesnis</a>
+				<a href={pageHref(data.posts.page - 1)} rel="prev" class="rounded-lg border border-card-line px-3 py-1.5">{m.pg_prev()}</a>
 			{/if}
 			<span class="text-muted-foreground-1">{data.posts.page} / {totalPages}</span>
 			{#if data.posts.page < totalPages}
-				<a href={pageHref(data.posts.page + 1)} rel="next" class="rounded-lg border border-card-line px-3 py-1.5">Kitas</a>
+				<a href={pageHref(data.posts.page + 1)} rel="next" class="rounded-lg border border-card-line px-3 py-1.5">{m.pg_next()}</a>
 			{/if}
 		</nav>
 	{/if}

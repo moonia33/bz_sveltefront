@@ -1,4 +1,5 @@
 import { apiFetchRaw, forwardCookies } from '#lib/api/client';
+import { m } from '#lib/paraglide/messages';
 import { getFavorites } from '#lib/api/endpoints';
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
@@ -20,7 +21,7 @@ export const actions: Actions = {
 		const form = await event.request.formData();
 		const variantId = Number(form.get('variant_id'));
 		const qty = Math.max(1, Number(form.get('qty') ?? 1) || 1);
-		if (!variantId) return fail(400, { error: 'Pasirinkite variantą.' });
+		if (!variantId) return fail(400, { error: m.err_pick_variant() });
 
 		const res = await apiFetchRaw(ctx, '/checkout/cart/items', {
 			method: 'POST',
@@ -31,7 +32,7 @@ export const actions: Actions = {
 		if (!res.ok) {
 			const detail = await res.json().catch(() => null);
 			return fail(res.status, {
-				error: detail?.detail ?? 'Nepavyko pridėti į krepšelį.'
+				error: detail?.detail ?? m.err_add_cart()
 			});
 		}
 		return { added: true };
@@ -41,7 +42,7 @@ export const actions: Actions = {
 		const ctx = { fetch: event.fetch, request: event.request };
 		const form = await event.request.formData();
 		const variantId = Number(form.get('variant_id'));
-		if (!variantId) return fail(400, { error: 'Trūksta varianto.' });
+		if (!variantId) return fail(400, { error: m.err_missing_variant() });
 
 		const res = await apiFetchRaw(
 			ctx,
@@ -50,7 +51,7 @@ export const actions: Actions = {
 		);
 		forwardCookies(res, event.cookies);
 		if (!res.ok) {
-			return fail(res.status, { error: 'Nepavyko pašalinti.' });
+			return fail(res.status, { error: m.err_remove() });
 		}
 		return { removed: true };
 	}

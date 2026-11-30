@@ -280,7 +280,7 @@
 												<a
 													class="w-full flex items-center gap-x-3.5 py-2 px-2.5 text-sm text-foreground rounded-lg hover:bg-muted-hover focus:outline-hidden focus:bg-muted-focus"
 													href={lh("/paskyra")}
-													onclick={() => (accountOpen = false)}>Paskyra</a
+													onclick={() => (accountOpen = false)}>{m.nav_account()}</a
 												>
 											</li>
 											<li>

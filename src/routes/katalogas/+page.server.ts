@@ -1,4 +1,5 @@
 import { getProducts } from '#lib/api/endpoints';
+import { m } from '#lib/paraglide/messages';
 import type { CatalogFacetsOut } from '#lib/api/types';
 import type { PageServerLoad } from './$types';
 
@@ -55,7 +56,7 @@ export const load: PageServerLoad = async (event) => {
 			? []
 			: (parent.categories ?? []).filter((c) => !c.parent_id),
 		navTree: parent.categories ?? [],
-		title: q ? `Paieška: „${q}“` : 'Visos prekės',
+		title: q ? m.list_search({ q }) : m.list_all(),
 		noindex,
 		nofollow,
 		origin: event.url.origin,

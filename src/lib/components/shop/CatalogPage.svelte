@@ -87,6 +87,12 @@
 	let loading = $state(false);
 	let loadError = $state<string | null>(null);
 	let filtersOpen = $state(false);
+	// Medis ↔ filtrai (pvz. nuėmus paskutinį filtrą) — atidarytas mobilus skydelis neperkeliamas.
+	const treeMode = $derived(!!navTree);
+	$effect(() => {
+		void treeMode;
+		filtersOpen = false;
+	});
 
 	// Chip'ai: tik KAI VISI lapiniai (be vaikų) → apvalūs chips'ai.
 	// Mikso nedarom — bent vienam tėvui viskas kortelėse.

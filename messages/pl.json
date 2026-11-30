@@ -560,5 +560,6 @@
 	"err_order_nf": "Nie znaleziono zamówienia",
 	"err_return_nf": "Nie znaleziono zwrotu",
 	"err_activities": "Nie udało się wczytać aktywności",
-	"list_deals": "Okazje"
+	"list_deals": "Okazje",
+	"lang_switch_aria": "Język"
 }

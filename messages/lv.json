@@ -560,5 +560,6 @@
 	"err_order_nf": "Pasūtījums nav atrasts",
 	"err_return_nf": "Atgriešana nav atrasta",
 	"err_activities": "Neizdevās ielādēt aktivitātes",
-	"list_deals": "Atlaides"
+	"list_deals": "Atlaides",
+	"lang_switch_aria": "Valoda"
 }

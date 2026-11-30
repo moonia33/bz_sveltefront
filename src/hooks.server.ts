@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/sveltekit';
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { instanceLocale } from '#lib/i18n/instance';
+import { legacyRedirect } from '#lib/server/legacy-redirect';
 import { paraglideMiddleware } from '#lib/paraglide/server';
 import { getTextDirection } from '#lib/paraglide/runtime';
 
@@ -22,6 +23,15 @@ const appHandle: Handle = async ({ event, resolve }) => {
 			}
 		)
 	);
+	if (response.status === 404) {
+		const location = await legacyRedirect(event);
+		if (location) {
+			return new Response(null, {
+				status: 301,
+				headers: { location, 'cache-control': 'public, max-age=86400' }
+			});
+		}
+	}
 	if (process.env.ROBOTS_DISALLOW_ALL === '1') {
 		response.headers.set('x-robots-tag', 'noindex, nofollow');
 	}

@@ -559,5 +559,6 @@
 	"err_product_nf": "Product not found",
 	"err_order_nf": "Order not found",
 	"err_return_nf": "Return not found",
-	"err_activities": "Could not load activities"
+	"err_activities": "Could not load activities",
+	"list_deals": "Deals"
 }

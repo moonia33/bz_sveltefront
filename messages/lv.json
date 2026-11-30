@@ -542,7 +542,7 @@
 	"cat_sub": "Apakškategorijas",
 	"list_all": "Visas preces",
 	"list_search": "Meklēšana: “{q}”",
-	"list_new": "Jaunākās preces",
+	"list_new": "Jaunās preces",
 	"list_new_desc": "Jaunākās makšķerēšanas preces mūsu katalogā.",
 	"list_outlet": "Izpārdošana",
 	"list_outlet_desc": "Outlet preces par īpašām cenām.",
@@ -559,5 +559,6 @@
 	"err_product_nf": "Prece nav atrasta",
 	"err_order_nf": "Pasūtījums nav atrasts",
 	"err_return_nf": "Atgriešana nav atrasta",
-	"err_activities": "Neizdevās ielādēt aktivitātes"
+	"err_activities": "Neizdevās ielādēt aktivitātes",
+	"list_deals": "Atlaides"
 }

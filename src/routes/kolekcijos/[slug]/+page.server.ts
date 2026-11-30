@@ -19,13 +19,12 @@ export const load: PageServerLoad = async (event) => {
 		page: Number(sp.get('page') ?? 1) || 1
 	};
 
-	const [group, products, { facets: loadedFacets }, parent] = await Promise.all([
+	const [group, products, { facets: loadedFacets }] = await Promise.all([
 		getProductGroup(ctx, slug).catch(() => {
 			throw error(404, 'Kolekcija nerasta');
 		}),
 		getProducts(ctx, filters).catch(() => ({ count: 0, items: [] })),
-		loadFacets(event, getProductFacets(ctx, filters)),
-		event.parent()
+		loadFacets(event, getProductFacets(ctx, filters))
 	]);
 
 	const facets = loadedFacets ?? EMPTY_FACETS;
@@ -42,7 +41,6 @@ export const load: PageServerLoad = async (event) => {
 		products,
 		facets,
 		params: Object.fromEntries(sp),
-		categoryChips: (parent.categories ?? []).filter((c) => !c.parent_id),
 		title: group.name,
 		description: group.description || `Kolekcija: ${group.name}`,
 		noindex,

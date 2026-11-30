@@ -66,7 +66,7 @@ export function catalogSitemap(
   kind: "products" | "categories" | "brands",
   page = 1,
 ): Promise<CatalogPage> {
-  return apiFetch<CatalogPage>(ctx, `/catalog/sitemap/${kind}?page=${page}`);
+  return apiFetch<CatalogPage>(ctx, `/catalog/sitemap/${kind}?page=${page}&language_code=${instanceLocale()}`);
 }
 
 export function cmsSitemap(ctx: Ctx) {

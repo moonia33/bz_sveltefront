@@ -230,6 +230,9 @@ export interface ProductGroupOut {
 	code: string;
 	name: string;
 	description: string;
+	hero_image_url?: string | null;
+	hero_image_alt?: string;
+	hero_image?: CategoryImageOut | null;
 }
 
 export interface CatalogFacetsOut {

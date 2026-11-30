@@ -560,5 +560,6 @@
 	"err_order_nf": "Tellimust ei leitud",
 	"err_return_nf": "Tagastust ei leitud",
 	"err_activities": "Tegevuste laadimine ebaõnnestus",
+	"list_deals": "Soodustused",
 	"lang_switch_aria": "Keel"
 }

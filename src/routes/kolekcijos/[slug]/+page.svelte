@@ -2,6 +2,7 @@
 	import CatalogPage from '#lib/components/shop/CatalogPage.svelte';
 	import { m } from '#lib/paraglide/messages';
 	import { jsonLd } from '#lib/seo';
+	import { lh } from '#lib/i18n/instance';
 	import type { Snapshot } from './$types';
 
 	let { data } = $props();
@@ -18,7 +19,7 @@
 			'@type': 'BreadcrumbList',
 			itemListElement: [
 				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
-				{ '@type': 'ListItem', position: 2, name: 'Kolekcijos', item: `${data.origin}/kolekcijos` },
+				{ '@type': 'ListItem', position: 2, name: m.coll_title(), item: `${data.origin}${lh('/kolekcijos')}` },
 				{ '@type': 'ListItem', position: 3, name: data.title, item: canonical }
 			]
 		})
@@ -47,8 +48,11 @@
 	pathname={data.pathname}
 	fixedParams={{ group_code: data.group.code }}
 	hiddenFacets={['groups']}
+	heroUrl={data.group.hero_image_url ?? undefined}
+	heroImage={data.group.hero_image}
 	breadcrumbs={[
 		{ name: m.ui_home(), href: '/' },
+		{ name: m.coll_title(), href: lh('/kolekcijos') },
 		{ name: data.title }
 	]}
 />

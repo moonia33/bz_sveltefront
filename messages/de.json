@@ -560,5 +560,6 @@
 	"err_order_nf": "Bestellung nicht gefunden",
 	"err_return_nf": "Rücksendung nicht gefunden",
 	"err_activities": "Aktivitäten konnten nicht geladen werden",
+	"list_deals": "Angebote",
 	"lang_switch_aria": "Sprache"
 }

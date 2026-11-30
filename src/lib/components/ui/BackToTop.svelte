@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ArrowUp } from '@lucide/svelte';
+	import { m } from '#lib/paraglide/messages';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 
@@ -26,7 +27,7 @@
 	<button
 		type="button"
 		onclick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-		aria-label="Grįžti į viršų"
+		aria-label={m.ui_back_to_top()}
 		transition:fade={{ duration: 150 }}
 		class="fixed end-5 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-5 z-40 inline-flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary-hover focus:outline-hidden focus:bg-primary-focus"
 	>

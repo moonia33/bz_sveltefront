@@ -159,11 +159,11 @@
 					<s>{formatMoney(product.compare_at_price)}</s>
 				</span>
 				<span class="text-sm text-destructive">
-					{product.price_to ? `nuo ${formatMoney(product.price)}` : formatMoney(product.price)}
+					{product.price_to ? m.ui_price_from({ price: formatMoney(product.price) }) : formatMoney(product.price)}
 				</span>
 			{:else}
 				<span class="font-medium text-sm text-foreground">
-					{product.price_to ? `nuo ${formatMoney(product.price)}` : formatMoney(product.price)}
+					{product.price_to ? m.ui_price_from({ price: formatMoney(product.price) }) : formatMoney(product.price)}
 				</span>
 			{/if}
 		</p>

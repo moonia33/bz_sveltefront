@@ -1,18 +1,19 @@
 <script lang="ts">
 	import { Clock, Mail, MapPin, Package, Phone, Store } from '@lucide/svelte';
+	import { m } from '#lib/paraglide/messages';
 
 	let { data } = $props();
 	const stores = $derived(data.stores ?? []);
 
 	const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 	const dayLabels: Record<string, string> = {
-		mon: 'Pr',
-		tue: 'An',
-		wed: 'Tr',
-		thu: 'Kt',
-		fri: 'Pn',
-		sat: 'Št',
-		sun: 'Sk'
+		mon: m.day_mon(),
+		tue: m.day_tue(),
+		wed: m.day_wed(),
+		thu: m.day_thu(),
+		fri: m.day_fri(),
+		sat: m.day_sat(),
+		sun: m.day_sun()
 	};
 
 	function hoursLine(hours: Record<string, string>): string {
@@ -24,15 +25,15 @@
 </script>
 
 <svelte:head>
-	<title>Mūsų parduotuvės — Baltijos Žvynas</title>
+	<title>{m.stores_title()} — Baltijos Žvynas</title>
 </svelte:head>
 
 <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
 	<h1 class="flex items-center gap-x-2 text-2xl font-bold text-foreground">
-		<Store class="size-6" /> Mūsų parduotuvės
+		<Store class="size-6" /> {m.stores_title()}
 	</h1>
 	<p class="mt-1 text-sm text-muted-foreground-1">
-		Fizinės parduotuvės ir užsakymų atsiėmimo vietos.
+		{m.stores_desc()}
 	</p>
 
 	<div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -44,7 +45,7 @@
 						<span
 							class="inline-flex items-center gap-x-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
 						>
-							<Package class="size-3" /> Atsiėmimo punktas
+							<Package class="size-3" /> {m.stores_pickup()}
 						</span>
 					{/if}
 				</div>
@@ -82,7 +83,7 @@
 			>
 				<Store class="mx-auto size-10 text-muted-foreground" />
 				<p class="mt-3 text-sm text-muted-foreground-1">
-					Parduotuvių informacija dar nepaskelbta.
+					{m.stores_none()}
 				</p>
 			</div>
 		{/each}

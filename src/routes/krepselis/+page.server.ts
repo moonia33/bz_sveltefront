@@ -1,4 +1,5 @@
 import { apiFetchRaw, forwardCookies } from '#lib/api/client';
+import { m } from '#lib/paraglide/messages';
 import { getCart } from '#lib/api/endpoints';
 import type { CartOut } from '#lib/api/types';
 import { fail, type RequestEvent } from '@sveltejs/kit';
@@ -41,7 +42,7 @@ export const actions: Actions = {
 	remove: async (event) => {
 		const form = await event.request.formData();
 		const id = form.get('item_id');
-		if (!id) return fail(400, { error: 'Trūksta eilutės.' });
+		if (!id) return fail(400, { error: m.err_missing_line() });
 		return mutate(event, 'DELETE', `/checkout/cart/items/${id}`);
 	},
 	// „Save for later": variantas → į mėgstamas, eilutė → iš krepšelio.
@@ -50,7 +51,7 @@ export const actions: Actions = {
 		const form = await event.request.formData();
 		const id = form.get('item_id');
 		const variantId = Number(form.get('variant_id'));
-		if (!id || !variantId) return fail(400, { error: 'Trūksta eilutės arba varianto.' });
+		if (!id || !variantId) return fail(400, { error: m.err_missing_line_variant() });
 
 		const favRes = await apiFetchRaw(ctx, '/checkout/favorites', {
 			method: 'POST',

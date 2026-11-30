@@ -122,7 +122,7 @@
 	<div
 		class="py-3 px-5 flex justify-between items-center gap-x-3 border-b border-sidebar-divider"
 	>
-		<span class="font-medium text-foreground">Kategorijos</span>
+		<span class="font-medium text-foreground">{m.flt_categories()}</span>
 		<button
 			type="button"
 			onclick={() => (open = false)}

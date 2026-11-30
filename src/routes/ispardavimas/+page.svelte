@@ -1,5 +1,6 @@
 <script lang="ts">
 	import CatalogPage from '#lib/components/shop/CatalogPage.svelte';
+	import { m } from '#lib/paraglide/messages';
 	import { jsonLd } from '#lib/seo';
 	import type { Snapshot } from './$types';
 
@@ -16,7 +17,7 @@
 			'@context': 'https://schema.org',
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Pradžia', item: `${data.origin}/` },
+				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
 				{ '@type': 'ListItem', position: 2, name: data.title, item: canonical }
 			]
 		})
@@ -46,7 +47,7 @@
 	fixedParams={{ channel: 'outlet' }}
 	defaultParams={{ sort: 'discounted' }}
 	breadcrumbs={[
-		{ name: 'Pradžia', href: '/' },
+		{ name: m.ui_home(), href: '/' },
 		{ name: data.title }
 	]}
 />

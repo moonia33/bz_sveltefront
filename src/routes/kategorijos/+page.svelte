@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ChevronRight, PanelLeft } from '@lucide/svelte';
+	import { m } from '#lib/paraglide/messages';
 	import CategoryNav from '#lib/components/shop/CategoryNav.svelte';
 	import CategoryCardGrid from '#lib/components/shop/CategoryCardGrid.svelte';
 	import { jsonLd } from '#lib/seo';
@@ -8,8 +9,8 @@
 
 	let navOpen = $state(false);
 
-	const title = 'Kategorijos — Baltijos Žvynas';
-	const description = 'Visos žvejybos prekių kategorijos.';
+	const title = `${m.flt_categories()} — Baltijos Žvynas`;
+	const description = m.cat_desc();
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 
 	const breadcrumbLd = $derived(
@@ -17,8 +18,8 @@
 			'@context': 'https://schema.org',
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Pradžia', item: `${data.origin}/` },
-				{ '@type': 'ListItem', position: 2, name: 'Kategorijos', item: canonical }
+				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
+				{ '@type': 'ListItem', position: 2, name: m.flt_categories(), item: canonical }
 			]
 		})
 	);
@@ -48,32 +49,32 @@
 				<button
 					type="button"
 					onclick={() => (navOpen = true)}
-					aria-label="Atidaryti kategorijas"
+					aria-label={m.cat_open()}
 					class="inline-flex items-center gap-x-2 py-1.5 px-3 text-sm font-medium rounded-lg bg-layer border border-layer-line text-layer-foreground shadow-2xs hover:bg-layer-hover focus:outline-hidden focus:bg-layer-focus"
 				>
 					<PanelLeft class="shrink-0 size-4" />
-					Kategorijos
+					{m.flt_categories()}
 				</button>
 			</div>
 
 			<div class="pt-4 lg:pt-10">
-				<nav aria-label="Naršymo kelias" class="mb-4">
+				<nav aria-label={m.breadcrumb()} class="mb-4">
 					<ol class="flex items-center gap-x-1.5 text-sm">
 						<li class="flex items-center gap-x-1.5">
 							<a
 								href="/"
 								class="text-muted-foreground-1 hover:text-foreground hover:underline underline-offset-4"
-								>Pradžia</a
+								>{m.ui_home()}</a
 							>
 						</li>
 						<li class="flex items-center gap-x-1.5">
 							<ChevronRight class="size-3.5 text-muted-foreground-2" />
-							<span class="text-foreground">Kategorijos</span>
+							<span class="text-foreground">{m.flt_categories()}</span>
 						</li>
 					</ol>
 				</nav>
 
-				<h1 class="font-medium text-xl md:text-2xl text-foreground">Visos kategorijos</h1>
+				<h1 class="font-medium text-xl md:text-2xl text-foreground">{m.cat_all()}</h1>
 
 				<div class="py-10 lg:py-14">
 					<CategoryCardGrid categories={data.roots} all={data.all} />

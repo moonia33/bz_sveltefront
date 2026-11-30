@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ChevronRight } from '@lucide/svelte';
+	import { m } from '#lib/paraglide/messages';
 	import ProductRow from '#lib/components/ui/ProductRow.svelte';
 	import type { ProductListOut } from '#lib/api/types';
 	import { fmtBlogDate } from '#lib/components/blog/date';
@@ -32,7 +33,7 @@
 			'@context': 'https://schema.org',
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Pradžia', item: `${data.origin}/` },
+				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
 				{ '@type': 'ListItem', position: 2, name: 'Patarimai', item: `${data.origin}${data.base}` },
 				{ '@type': 'ListItem', position: 3, name: post.title, item: canonical }
 			]
@@ -55,12 +56,12 @@
 </svelte:head>
 
 <article class="max-w-3xl mx-auto px-4 py-10">
-	<nav aria-label="Naršymo kelias" class="mb-4">
+	<nav aria-label={m.breadcrumb()} class="mb-4">
 		<ol class="flex flex-wrap items-center gap-x-1.5 text-sm">
-			<li><a href="/" class="text-muted-foreground-1 hover:text-foreground hover:underline underline-offset-4">Pradžia</a></li>
+			<li><a href="/" class="text-muted-foreground-1 hover:text-foreground hover:underline underline-offset-4">{m.ui_home()}</a></li>
 			<li class="flex items-center gap-x-1.5">
 				<ChevronRight class="size-3.5 text-muted-foreground-2" />
-				<a href={data.base} class="text-muted-foreground-1 hover:text-foreground hover:underline underline-offset-4">Patarimai</a>
+				<a href={data.base} class="text-muted-foreground-1 hover:text-foreground hover:underline underline-offset-4">{m.blog_title()}</a>
 			</li>
 		</ol>
 	</nav>
@@ -69,7 +70,7 @@
 	<div class="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground-1">
 		{#if post.author_name}<span>{post.author_name}</span>{/if}
 		{#if post.published_at}<time datetime={post.published_at}>· {fmtBlogDate(post.published_at)}</time>{/if}
-		{#if post.reading_minutes}<span>· {post.reading_minutes} min. skaitymo</span>{/if}
+		{#if post.reading_minutes}<span>· {m.blog_read_min({ n: post.reading_minutes })}</span>{/if}
 	</div>
 	{#if post.categories.length}
 		<div class="mt-3 flex flex-wrap gap-2">
@@ -109,6 +110,6 @@
 
 {#if post.related_products.length}
 	<div class="py-10 w-full max-w-340 px-4 sm:px-6 lg:px-8 mx-auto">
-		<ProductRow products={post.related_products} title="Straipsnyje minimos prekės" />
+		<ProductRow products={post.related_products} title={m.blog_products()} />
 	</div>
 {/if}

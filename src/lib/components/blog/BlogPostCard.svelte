@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { BlogPostListOut } from '#lib/api/types';
 	import { lh } from '#lib/i18n/instance';
+	import { m } from '#lib/paraglide/messages';
 	import { fmtBlogDate } from './date';
 
 	let { post, base = '/patarimai' }: { post: BlogPostListOut; base?: string } = $props();
@@ -21,7 +22,7 @@
 	</a>
 	<div class="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground-1">
 		{#if post.published_at}<time datetime={post.published_at}>{fmtBlogDate(post.published_at)}</time>{/if}
-		{#if post.reading_minutes}<span>· {post.reading_minutes} min.</span>{/if}
+		{#if post.reading_minutes}<span>· {m.blog_min({ n: post.reading_minutes })}</span>{/if}
 		{#each post.categories as c (c.slug)}<span>· {c.name}</span>{/each}
 	</div>
 	<h3 class="mt-1 font-medium text-foreground">

@@ -1,4 +1,5 @@
 import { lookupOrder } from '#lib/api/endpoints';
+import { m } from '#lib/paraglide/messages';
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
@@ -24,7 +25,7 @@ export const load: PageServerLoad = async (event) => {
 	}).catch(() => null);
 
 	if (!order) {
-		error(404, 'Užsakymas nerastas.');
+		error(404, m.err_order_nf());
 	}
 	return { order };
 };

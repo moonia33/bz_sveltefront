@@ -420,7 +420,7 @@
 				<p class="mt-10 text-sm text-muted-foreground-1">
 					<span class="inline-flex items-center gap-x-2 text-sm text-muted-foreground-1">
 						<Loader2 class="animate-spin shrink-0 size-4" />
-						Kraunama…
+						{m.ui_loading()}
 					</span>
 				</p>
 				<div class="mt-6 grid grid-cols-2 gap-y-10 gap-x-4 md:grid-cols-3 xl:grid-cols-4">

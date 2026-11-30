@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatMoney } from '#lib/money';
+	import { m } from '#lib/paraglide/messages';
 	import type { ProductListOut } from '#lib/api/types';
 
 	let { products }: { products: ProductListOut[] } = $props();
@@ -56,13 +57,13 @@
 							>
 							<span class="font-medium text-sm text-destructive">
 								{product.price_to
-									? `nuo ${formatMoney(product.price)}`
+									? m.ui_price_from({ price: formatMoney(product.price) })
 									: formatMoney(product.price)}
 							</span>
 						{:else}
 							<span class="font-medium text-sm text-foreground">
 								{product.price_to
-									? `nuo ${formatMoney(product.price)}`
+									? m.ui_price_from({ price: formatMoney(product.price) })
 									: formatMoney(product.price)}
 							</span>
 						{/if}

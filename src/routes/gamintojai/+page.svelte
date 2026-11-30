@@ -1,19 +1,20 @@
 <script lang="ts">
 	import { jsonLd } from '#lib/seo';
+	import { m } from '#lib/paraglide/messages';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
-	const title = 'Gamintojai — Baltijos Žvynas';
-	const description = 'Visi žvejybos prekių gamintojai mūsų kataloge.';
+	const title = `${m.brands_title()} — Baltijos Žvynas`;
+	const description = m.brands_desc();
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 	const breadcrumbLd = $derived(
 		jsonLd({
 			'@context': 'https://schema.org',
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Pradžia', item: `${data.origin}/` },
-				{ '@type': 'ListItem', position: 2, name: 'Gamintojai', item: canonical }
+				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
+				{ '@type': 'ListItem', position: 2, name: m.brands_title(), item: canonical }
 			]
 		})
 	);
@@ -29,9 +30,9 @@
 </svelte:head>
 
 <div class="mx-auto max-w-6xl px-4 py-8">
-	<h1 class="text-2xl font-bold text-slate-900">Gamintojai</h1>
+	<h1 class="text-2xl font-bold text-slate-900">{m.brands_title()}</h1>
 	{#if data.brands.length === 0}
-		<p class="mt-6 text-slate-500">Gamintojų nerasta.</p>
+		<p class="mt-6 text-slate-500">{m.brands_none()}</p>
 	{:else}
 		<div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
 			{#each data.brands as brand (brand.id)}

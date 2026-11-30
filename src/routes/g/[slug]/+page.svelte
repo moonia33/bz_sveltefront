@@ -1,5 +1,6 @@
 <script lang="ts">
 	import CatalogPage from '#lib/components/shop/CatalogPage.svelte';
+	import { m } from '#lib/paraglide/messages';
 	import { jsonLd } from '#lib/seo';
 	import type { Snapshot } from './$types';
 
@@ -20,7 +21,7 @@
 			'@context': 'https://schema.org',
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Pradžia', item: `${data.origin}/` },
+				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
 				{ '@type': 'ListItem', position: 2, name: 'Gamintojai', item: `${data.origin}/gamintojai` },
 				{ '@type': 'ListItem', position: 3, name: brand.name, item: canonical }
 			]
@@ -66,7 +67,7 @@
 	categoryPool={data.allCategories}
 	hiddenFacets={['brands']}
 	breadcrumbs={[
-		{ name: 'Pradžia', href: '/' },
+		{ name: m.ui_home(), href: '/' },
 		{ name: 'Gamintojai', href: '/gamintojai' },
 		{ name: brand.name }
 	]}

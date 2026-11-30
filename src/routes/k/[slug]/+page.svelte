@@ -1,5 +1,6 @@
 <script lang="ts">
 	import CatalogPage from '#lib/components/shop/CatalogPage.svelte';
+	import { m } from '#lib/paraglide/messages';
 	import { jsonLd } from '#lib/seo';
 	import type { Snapshot } from './$types';
 
@@ -14,11 +15,11 @@
 
 	const cat = $derived(data.category);
 	const title = $derived(`${cat.seo_title || cat.name} — Baltijos Žvynas`);
-	const description = $derived(cat.seo_description || cat.description || `${cat.name} — žvejybos prekės.`);
+	const description = $derived(cat.seo_description || cat.description || m.cat_fallback_desc({ name: cat.name }));
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 
 	const breadcrumbs = $derived([
-		{ name: 'Pradžia', href: '/' },
+		{ name: m.ui_home(), href: '/' },
 		{ name: 'Kategorijos', href: '/kategorijos' },
 		...data.parentChain.map((c) => ({ name: c.name, href: `/k/${c.slug}` })),
 		{ name: cat.name }

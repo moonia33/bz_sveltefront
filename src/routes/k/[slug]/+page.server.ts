@@ -1,4 +1,5 @@
 import { apiFetch } from '#lib/api/client';
+import { m } from '#lib/paraglide/messages';
 import { getProductFacets, getProducts, loadFacets } from '#lib/api/endpoints';
 import type { CategoryOut } from '#lib/api/types';
 import { error } from '@sveltejs/kit';
@@ -59,7 +60,7 @@ export const load: PageServerLoad = async (event) => {
 	// API klaida listing'e propaguojama kaip anksčiau (500), o ne
 	// nutylima tuščiu katalogu.
 	if (!listingProducts || !listingFacets) {
-		throw error(502, 'Nepavyko užkrauti katalogo');
+		throw error(502, m.err_catalog());
 	}
 	const products = listingProducts;
 	const facets = listingFacets;

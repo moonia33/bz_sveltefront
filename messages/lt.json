@@ -109,5 +109,6 @@
 	"act_index_lead": "Pasirink, kaip žvejoji ar ilsiesi, ir matysi tik tam tinkamas prekes su savais filtrais.",
 	"act_all_products": "Visos prekės ({count})",
 	"act_empty": "Veiklų kol kas nėra.",
-	"act_fallback_desc": "{name}: visos tinkamos prekės vienoje vietoje."
+	"act_fallback_desc": "{name}: visos tinkamos prekės vienoje vietoje.",
+	"lang_switch_aria": "Kalba"
 }

@@ -109,5 +109,6 @@
 	"act_index_lead": "Wybierz, jak łowisz lub odpoczywasz, a zobaczysz tylko pasujące produkty z własnymi filtrami.",
 	"act_all_products": "Wszystkie produkty ({count})",
 	"act_empty": "Brak aktywności.",
-	"act_fallback_desc": "{name}: wszystkie odpowiednie produkty w jednym miejscu."
+	"act_fallback_desc": "{name}: wszystkie odpowiednie produkty w jednym miejscu.",
+	"lang_switch_aria": "Język"
 }

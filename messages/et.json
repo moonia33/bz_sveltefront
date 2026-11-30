@@ -109,5 +109,6 @@
 	"act_index_lead": "Vali, kuidas püüad või puhkad, ja näed ainult sobivaid tooteid koos eraldi filtritega.",
 	"act_all_products": "Kõik tooted ({count})",
 	"act_empty": "Tegevusi veel pole.",
-	"act_fallback_desc": "{name}: kõik sobivad tooted ühes kohas."
+	"act_fallback_desc": "{name}: kõik sobivad tooted ühes kohas.",
+	"lang_switch_aria": "Keel"
 }

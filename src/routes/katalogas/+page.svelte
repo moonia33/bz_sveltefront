@@ -66,6 +66,8 @@
 	pathname={data.pathname}
 	categoryChips={data.categoryChips}
 	navTree={data.navTree}
+	categoryFilter={data.isSearch}
+	categoryPool={data.isSearch ? data.allCategories : undefined}
 	breadcrumbs={[
 		{ name: m.ui_home(), href: '/' },
 		{ name: data.title }

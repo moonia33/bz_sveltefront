@@ -1,4 +1,4 @@
-import { getProducts } from '#lib/api/endpoints';
+import { EMPTY_FACETS, getProductFacets, getProducts, loadFacets } from '#lib/api/endpoints';
 import { m } from '#lib/paraglide/messages';
 import type { CatalogFacetsOut } from '#lib/api/types';
 import type { PageServerLoad } from './$types';
@@ -28,11 +28,6 @@ export const load: PageServerLoad = async (event) => {
 		features: [],
 		option_types: []
 	};
-	const [products, parent] = await Promise.all([
-		getProducts(ctx, filters),
-		event.parent()
-	]);
-
 	const q = sp.get('q') ?? '';
 	const filterParams = [
 		'brand_slug',
@@ -45,17 +40,28 @@ export const load: PageServerLoad = async (event) => {
 	];
 	const nofollow = filterParams.some((k) => sp.has(k)) || !!q;
 	const noindex = nofollow || filters.page > 1;
+	// Paieška arba aktyvus filtras → filtrų sidebar'as (kitaip pasirinktas
+	// filtras liktų nematomas ir jo nebūtų kaip nuimti).
+	const filterMode = nofollow;
+	// Filtrų režime — filtrai (gamintojas, kaina, kategorija), ne kategorijų medis.
+	const [products, parent, searchFacets] = await Promise.all([
+		getProducts(ctx, filters),
+		event.parent(),
+		filterMode ? loadFacets(event, getProductFacets(ctx, filters)) : null
+	]);
 
 	return {
 		products,
-		facets,
+		facets: filterMode ? (searchFacets?.facets ?? EMPTY_FACETS) : facets,
 		params: Object.fromEntries(sp),
 		// Paieškos puslapyje kategorijų kortelės nedaro prasmės — rodoma
 		// tik prekės (chips'ai tik gryname katalogo vaizde).
-		categoryChips: q
+		categoryChips: filterMode
 			? []
 			: (parent.categories ?? []).filter((c) => !c.parent_id),
-		navTree: parent.categories ?? [],
+		navTree: filterMode ? undefined : (parent.categories ?? []),
+		allCategories: parent.categories ?? [],
+		isSearch: filterMode,
 		title: q ? m.list_search({ q }) : m.list_all(),
 		noindex,
 		nofollow,

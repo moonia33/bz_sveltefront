@@ -559,5 +559,6 @@
 	"err_product_nf": "Prekė nerasta",
 	"err_order_nf": "Užsakymas nerastas",
 	"err_return_nf": "Grąžinimas nerastas",
-	"err_activities": "Nepavyko užkrauti veiklų"
+	"err_activities": "Nepavyko užkrauti veiklų",
+	"lang_switch_aria": "Kalba"
 }

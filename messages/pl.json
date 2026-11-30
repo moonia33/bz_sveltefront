@@ -559,5 +559,6 @@
 	"err_product_nf": "Nie znaleziono produktu",
 	"err_order_nf": "Nie znaleziono zamówienia",
 	"err_return_nf": "Nie znaleziono zwrotu",
-	"err_activities": "Nie udało się wczytać aktywności"
+	"err_activities": "Nie udało się wczytać aktywności",
+	"lang_switch_aria": "Język"
 }

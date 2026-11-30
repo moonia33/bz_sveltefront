@@ -559,5 +559,6 @@
 	"err_product_nf": "Prece nav atrasta",
 	"err_order_nf": "Pasūtījums nav atrasts",
 	"err_return_nf": "Atgriešana nav atrasta",
-	"err_activities": "Neizdevās ielādēt aktivitātes"
+	"err_activities": "Neizdevās ielādēt aktivitātes",
+	"lang_switch_aria": "Valoda"
 }

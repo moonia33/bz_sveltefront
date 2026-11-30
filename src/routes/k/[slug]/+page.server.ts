@@ -1,3 +1,4 @@
+import { slugPaths } from '#lib/seo/hreflang';
 import { apiFetch } from '#lib/api/client';
 import { m } from '#lib/paraglide/messages';
 import { getProductFacets, getProducts, loadFacets } from '#lib/api/endpoints';
@@ -49,6 +50,7 @@ export const load: PageServerLoad = async (event) => {
 
 	const common = {
 		category,
+		hreflang: slugPaths('/k', category.alternates),
 		all,
 		children,
 		parentChain,

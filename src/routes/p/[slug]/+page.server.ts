@@ -1,3 +1,4 @@
+import { slugPaths } from '#lib/seo/hreflang';
 import { apiFetch, apiFetchRaw, forwardCookies } from '#lib/api/client';
 import { m } from '#lib/paraglide/messages';
 import {
@@ -47,6 +48,7 @@ export const load: PageServerLoad = async (event) => {
 		shipping_methods,
 		favorite_ids: favoriteIds.variant_ids,
 		related_posts: relatedPosts,
+		hreflang: slugPaths('/p', product.alternates),
 		origin: event.url.origin
 	};
 };

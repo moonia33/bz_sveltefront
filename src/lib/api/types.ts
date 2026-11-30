@@ -147,6 +147,7 @@ export interface CategoryImageOut {
 }
 
 export interface CategoryOut {
+	alternates?: { language_code: string; slug: string }[];
 	id: number;
 	slug: string;
 	name: string;
@@ -172,6 +173,7 @@ export interface BrandCategoryOut {
 }
 
 export interface BrandOut {
+	alternates?: { language_code: string; slug: string }[];
 	id: number;
 	slug: string;
 	name: string;
@@ -331,6 +333,7 @@ export interface ContentBlockOut {
 }
 
 export interface ProductDetailOut {
+	alternates?: { language_code: string; slug: string }[];
 	id: number;
 	sku: string;
 	slug: string;

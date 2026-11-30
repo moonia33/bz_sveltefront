@@ -7,6 +7,7 @@
 	import CookieBanner from '#lib/components/consent/CookieBanner.svelte';
 	import { consentHeadScript, trackingConfig } from '#lib/consent';
 	import LegalReconsent from '#lib/components/account/LegalReconsent.svelte';
+	import Hreflang from '#lib/components/seo/Hreflang.svelte';
 	import './layout.css';
 	import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
@@ -20,6 +21,8 @@
 	<link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin="anonymous" />
 	{@html consentHeadScript(tracking)}
 </svelte:head>
+
+<Hreflang />
 
 <div class="flex min-h-screen flex-col pb-14 md:pb-0">
 	<Header

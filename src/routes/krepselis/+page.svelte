@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
+	import { m } from '#lib/paraglide/messages';
 	import { Heart, RotateCcw, ShieldCheck, ShoppingBag, Trash2, Truck } from '@lucide/svelte';
 
 	let { data, form } = $props();
@@ -26,11 +27,11 @@
 </script>
 
 <svelte:head>
-	<title>Krepšelis — Baltijos Žvynas</title>
+	<title>{m.nav_cart()} — Baltijos Žvynas</title>
 </svelte:head>
 
 <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-	<h1 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Krepšelis</h1>
+	<h1 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">{m.nav_cart()}</h1>
 
 	{#if cart && items.length}
 		<div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
@@ -94,11 +95,11 @@
 													: 'font-medium text-gray-900 dark:text-white'}
 												>{formatMoney(item.unit_price)}</span
 											>
-											<span class="text-xs"> / vnt.</span>
+											<span class="text-xs"> {m.cart_per_unit()}</span>
 										</p>
 										{#if item.stock_available > 0 && item.stock_available <= Math.max(5, item.qty)}
 											<p class="mt-1 text-xs font-medium text-orange-600">
-												Mažas likutis — liko {item.stock_available} vnt.
+												{m.cart_low_stock({ count: item.stock_available })}
 											</p>
 										{/if}
 									</div>
@@ -107,7 +108,7 @@
 									{#if confirmRemoveId === item.id}
 										<span class="flex shrink-0 items-center gap-1.5 text-xs">
 											<span class="text-gray-500 dark:text-neutral-400"
-												>Į mėgstamas?</span
+												>{m.cart_move_to_fav()}</span
 											>
 											<form
 												method="POST"
@@ -123,7 +124,7 @@
 												<button
 													type="submit"
 													class="rounded-md bg-secondary px-2 py-1 font-medium text-secondary-foreground hover:bg-secondary-hover"
-													>Taip</button
+													>{m.ui_yes()}</button
 												>
 											</form>
 											<form method="POST" action="?/remove" use:enhance={refresh}>
@@ -131,7 +132,7 @@
 												<button
 													type="submit"
 													class="rounded-md border border-gray-200 px-2 py-1 text-gray-500 hover:bg-gray-50 dark:border-neutral-700"
-													>Ne</button
+													>{m.ui_no()}</button
 												>
 											</form>
 										</span>
@@ -140,7 +141,7 @@
 											type="button"
 											onclick={() => (confirmRemoveId = item.id)}
 											class="shrink-0 text-gray-400 hover:text-primary"
-											aria-label="Pašalinti"><Trash2 class="size-4" /></button
+											aria-label={m.ui_remove()}><Trash2 class="size-4" /></button
 										>
 									{/if}
 								</div>
@@ -149,7 +150,7 @@
 								<div class="mt-auto flex flex-wrap items-end gap-x-8 gap-y-2 pt-3">
 									{#if item.options?.length}
 										<div>
-											<p class="text-xs text-gray-400">Variantas</p>
+											<p class="text-xs text-gray-400">{m.cart_variant()}</p>
 											<p class="mt-0.5 text-sm text-gray-700 dark:text-neutral-300">
 												{#each item.options as opt, oi}
 													{opt.option_value_label}{oi < item.options.length - 1
@@ -160,7 +161,7 @@
 										</div>
 									{/if}
 									<div>
-										<p class="text-xs text-gray-400">Kiekis</p>
+										<p class="text-xs text-gray-400">{m.cart_qty()}</p>
 										<form method="POST" action="?/update" use:enhance={refresh} class="mt-0.5">
 											<input type="hidden" name="item_id" value={item.id} />
 											<select
@@ -178,7 +179,7 @@
 										</form>
 									</div>
 									<div class="ms-auto text-end">
-										<p class="text-xs text-gray-400">Suma</p>
+										<p class="text-xs text-gray-400">{m.cart_line_total()}</p>
 										<p class="mt-0.5 font-semibold text-gray-900 dark:text-white">
 											{formatMoney(item.line_total)}
 										</p>
@@ -195,34 +196,34 @@
 				class="h-fit rounded-xl border border-gray-200 bg-gray-50 p-6 dark:border-neutral-700 dark:bg-neutral-900"
 			>
 				<h2 class="text-base font-semibold text-gray-900 dark:text-white">
-					Užsakymo suvestinė
+					{m.cart_summary()}
 				</h2>
 				<dl class="mt-4 space-y-2.5 text-sm">
 					<div class="flex justify-between">
-						<dt class="text-gray-500 dark:text-neutral-400">Prekės</dt>
+						<dt class="text-gray-500 dark:text-neutral-400">{m.cart_items()}</dt>
 						<dd class="font-medium text-gray-900 dark:text-white">
 							{formatMoney(cart.items_total)}
 						</dd>
 					</div>
 					<div class="flex justify-between">
-						<dt class="text-gray-500 dark:text-neutral-400">Pristatymas</dt>
-						<dd class="text-gray-400">paskaičiuojama</dd>
+						<dt class="text-gray-500 dark:text-neutral-400">{m.cart_shipping()}</dt>
+						<dd class="text-gray-400">{m.cart_shipping_calc()}</dd>
 					</div>
 					<div>
-						<dt class="text-gray-500 dark:text-neutral-400">Nuolaidos kodas</dt>
+						<dt class="text-gray-500 dark:text-neutral-400">{m.cart_coupon()}</dt>
 						<dd class="mt-1.5">
 							<div class="flex gap-2">
 								<input
 									type="text"
 									bind:value={couponCode}
-									placeholder="Įveskite kodą"
+									placeholder={m.cart_coupon_ph()}
 									class="min-w-0 grow rounded-lg border border-gray-200 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
 								/>
 								<button
 									type="button"
 									onclick={applyCoupon}
 									class="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white dark:border-neutral-600 dark:text-neutral-200"
-									>Pritaikyti</button
+									>{m.cart_apply()}</button
 								>
 							</div>
 						</dd>
@@ -230,7 +231,7 @@
 					<div
 						class="flex justify-between border-t border-gray-200 pt-3 dark:border-neutral-700"
 					>
-						<dt class="font-semibold text-gray-900 dark:text-white">Iš viso</dt>
+						<dt class="font-semibold text-gray-900 dark:text-white">{m.cart_total()}</dt>
 						<dd class="text-lg font-bold text-gray-900 dark:text-white">
 							{formatMoney(cart.items_total)}
 						</dd>
@@ -239,14 +240,16 @@
 
 				{#if cart.delivery_window}
 					<p class="mt-3 text-xs text-gray-500 dark:text-neutral-400">
-						Numatomas pristatymas: {cart.delivery_window.min_date} – {cart
-							.delivery_window.max_date}
+						{m.cart_eta({
+							from: cart.delivery_window.min_date,
+							to: cart.delivery_window.max_date
+						})}
 					</p>
 				{/if}
 				<a
 					href="/checkout"
 					class="mt-4 block rounded-full bg-primary px-6 py-3 text-center text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
-					>Apmokėti</a
+					>{m.cart_checkout()}</a
 				>
 			</aside>
 		</div>
@@ -259,10 +262,10 @@
 				<ShieldCheck class="size-7 shrink-0 text-gray-400" />
 				<div>
 					<p class="text-sm font-medium text-gray-900 dark:text-white">
-						Saugus atsiskaitymas
+						{m.trust_secure()}
 					</p>
 					<p class="text-xs text-gray-500 dark:text-neutral-400">
-						Šifruotas ryšys, saugūs mokėjimai
+						{m.trust_secure_desc()}
 					</p>
 				</div>
 			</div>
@@ -270,10 +273,10 @@
 				<Truck class="size-7 shrink-0 text-gray-400" />
 				<div>
 					<p class="text-sm font-medium text-gray-900 dark:text-white">
-						Pristatymas visoje Lietuvoje
+						{m.trust_delivery()}
 					</p>
 					<p class="text-xs text-gray-500 dark:text-neutral-400">
-						Paštomatai, kurjeris arba atsiėmimas
+						{m.trust_delivery_desc()}
 					</p>
 				</div>
 			</div>
@@ -281,10 +284,10 @@
 				<RotateCcw class="size-7 shrink-0 text-gray-400" />
 				<div>
 					<p class="text-sm font-medium text-gray-900 dark:text-white">
-						14 d. grąžinimo garantija
+						{m.trust_returns()}
 					</p>
 					<p class="text-xs text-gray-500 dark:text-neutral-400">
-						Pirkimas be rizikos
+						{m.trust_returns_desc()}
 					</p>
 				</div>
 			</div>
@@ -294,11 +297,11 @@
 			class="rounded-xl border border-dashed border-gray-300 py-20 text-center dark:border-neutral-700"
 		>
 			<ShoppingBag class="mx-auto size-12 text-gray-300 dark:text-neutral-600" />
-			<p class="mt-4 text-gray-500 dark:text-neutral-400">Krepšelis tuščias.</p>
+			<p class="mt-4 text-gray-500 dark:text-neutral-400">{m.cart_empty()}</p>
 			<a
 				href="/katalogas"
 				class="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
-				>Tęsti apsipirkimą</a
+				>{m.cart_continue()}</a
 			>
 		</div>
 	{/if}

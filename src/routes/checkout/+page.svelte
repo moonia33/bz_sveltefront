@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
+	import { m } from '#lib/paraglide/messages';
 	import {
 		Check,
 		Gift,
@@ -71,7 +72,7 @@
 			await api('/auth/otp/request', { email: email.trim() });
 			otpSent = true;
 		} catch (e) {
-			contactError = e instanceof Error ? e.message : 'Nepavyko išsiųsti kodo.';
+			contactError = e instanceof Error ? e.message : m.co_err_send_code();
 		} finally {
 			contactBusy = false;
 		}
@@ -92,7 +93,7 @@
 			await getJson('/checkout/cart').catch(() => null);
 			await invalidateAll();
 		} catch (e) {
-			contactError = e instanceof Error ? e.message : 'Neteisingas kodas.';
+			contactError = e instanceof Error ? e.message : m.co_err_bad_code();
 		} finally {
 			contactBusy = false;
 		}
@@ -109,7 +110,7 @@
 			}, 'PATCH');
 			contactDone = true;
 		} catch (e) {
-			contactError = e instanceof Error ? e.message : 'Nepavyko išsaugoti duomenų.';
+			contactError = e instanceof Error ? e.message : m.co_err_save_details();
 		} finally {
 			contactBusy = false;
 		}
@@ -181,7 +182,7 @@
 			await refreshPreview();
 		} catch (e) {
 			selectedLocker = null;
-			shipError = e instanceof Error ? e.message : 'Nepavyko pritaikyti paštomato.';
+			shipError = e instanceof Error ? e.message : m.co_err_pickup();
 		} finally {
 			shipBusy = false;
 		}
@@ -229,7 +230,7 @@
 		shipError = null;
 		try {
 			if (addrMode === 'saved') {
-				if (!addrSelectedId) throw new Error('Pasirinkite adresą.');
+				if (!addrSelectedId) throw new Error(m.co_err_pick_address());
 				shippingAddressId = addrSelectedId;
 			} else {
 				const a = await api<AddressOut>('/auth/addresses', {
@@ -245,7 +246,7 @@
 			}
 			await refreshPreview();
 		} catch (e) {
-			shipError = e instanceof Error ? e.message : 'Nepavyko išsaugoti adreso.';
+			shipError = e instanceof Error ? e.message : m.co_err_save_address();
 		} finally {
 			shipBusy = false;
 		}
@@ -407,7 +408,7 @@
 				consents = await getJson<ConsentDefinitionOut[]>('/checkout/consents').catch(() => consents);
 				consentsChecked = false;
 				throw new Error(
-					'Pasikeitė pirkimo taisyklės arba privatumo politika. Peržiūrėkite naujas redakcijas ir pažymėkite sutikimą dar kartą.'
+					m.co_legal_changed()
 				);
 			}
 			if (!res.ok) throw new Error(d?.detail ?? `Klaida (${res.status})`);
@@ -419,7 +420,7 @@
 				await goto(`/uzsakymas?order=${confirmed.order_id}`);
 			}
 		} catch (e) {
-			confirmError = e instanceof Error ? e.message : 'Nepavyko patvirtinti užsakymo.';
+			confirmError = e instanceof Error ? e.message : m.co_err_confirm();
 		} finally {
 			confirmBusy = false;
 		}
@@ -463,7 +464,7 @@
 			gcApplied = { code: card.code, balance: Number(card.balance) };
 			gcCode = '';
 		} catch (e) {
-			gcError = e instanceof Error ? e.message : 'Kortelė nerasta arba nebegalioja.';
+			gcError = e instanceof Error ? e.message : m.co_err_gc_invalid();
 		} finally {
 			gcBusy = false;
 		}
@@ -493,16 +494,16 @@
 </script>
 
 <svelte:head>
-	<title>Atsiskaitymas — Baltijos Žvynas</title>
+	<title>{m.co_title()} — Baltijos Žvynas</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
 <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-	<h1 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Atsiskaitymas</h1>
+	<h1 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">{m.co_title()}</h1>
 
 	{#if confirmed}
 		<!-- Redirect'inama į /uzsakymas -->
-		<p class="text-sm text-gray-500">Nukreipiama…</p>
+		<p class="text-sm text-gray-500">{m.co_redirecting()}</p>
 	{:else}
 		<div class="grid grid-cols-1 gap-10 lg:grid-cols-5">
 			<!-- Žingsniai -->
@@ -513,9 +514,9 @@
 						<span class="flex size-6 items-center justify-center rounded-full {me && contactDone ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'} text-xs font-bold">
 							{#if me && contactDone}<Check class="size-3.5" />{:else}1{/if}
 						</span>
-						Kontaktas
+						{m.co_contact()}
 						{#if me && contactDone}
-							<button type="button" onclick={() => (contactDone = false)} class="ms-auto text-xs font-normal text-gray-400 underline">Keisti</button>
+							<button type="button" onclick={() => (contactDone = false)} class="ms-auto text-xs font-normal text-gray-400 underline">{m.ui_change()}</button>
 						{/if}
 					</h2>
 
@@ -529,7 +530,7 @@
 										bind:value={email}
 										required
 										autocomplete="email"
-										placeholder="El. paštas"
+										placeholder={m.form_email()}
 										class="min-w-0 grow rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800"
 									/>
 									<button
@@ -538,15 +539,15 @@
 										disabled={contactBusy || !email.trim()}
 										class="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
 									>
-										{#if contactBusy}<Loader2 class="size-4 animate-spin" />{:else}Tęsti{/if}
+										{#if contactBusy}<Loader2 class="size-4 animate-spin" />{:else}{m.ui_continue()}{/if}
 									</button>
 								</div>
 								<p class="mt-2 text-xs text-gray-400">
-									Atsiųsime vienkartinį kodą el. paštu — slaptažodžio nereikia.
+									{m.co_otp_hint()}
 								</p>
 							{:else}
 								<div class="flex items-center gap-x-2 rounded-lg bg-green-50 px-3 py-2.5 text-sm text-green-800 dark:bg-green-500/10 dark:text-green-400">
-									<MailCheck class="size-4 shrink-0" /> Kodas išsiųstas į {email}
+									<MailCheck class="size-4 shrink-0" /> {m.co_code_sent({ email })}
 								</div>
 								<div class="mt-3 flex gap-2">
 									<input
@@ -563,12 +564,12 @@
 										disabled={contactBusy || !otpCode.trim()}
 										class="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
 									>
-										{#if contactBusy}<Loader2 class="size-4 animate-spin" />{:else}Patvirtinti{/if}
+										{#if contactBusy}<Loader2 class="size-4 animate-spin" />{:else}{m.ui_confirm()}{/if}
 									</button>
 								</div>
 								<div class="mt-2 flex gap-4 text-xs">
-									<button type="button" onclick={() => { otpSent = false; otpCode = ''; }} class="text-gray-500 underline">Keisti el. paštą</button>
-									<button type="button" onclick={requestOtp} class="text-primary underline">Siųsti iš naujo</button>
+									<button type="button" onclick={() => { otpSent = false; otpCode = ''; }} class="text-gray-500 underline">{m.co_change_email()}</button>
+									<button type="button" onclick={requestOtp} class="text-primary underline">{m.co_resend()}</button>
 								</div>
 							{/if}
 						</div>
@@ -576,18 +577,18 @@
 						<div class="mt-4 space-y-3">
 							<p class="text-sm text-gray-500 dark:text-neutral-400">{me.email}</p>
 							<div class="grid grid-cols-2 gap-3">
-								<input type="text" bind:value={firstName} placeholder="Vardas" required autocomplete="given-name" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-								<input type="text" bind:value={lastName} placeholder="Pavardė" required autocomplete="family-name" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+								<input type="text" bind:value={firstName} placeholder={m.form_first_name()} required autocomplete="given-name" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+								<input type="text" bind:value={lastName} placeholder={m.form_last_name()} required autocomplete="family-name" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
 							</div>
-							<input type="tel" bind:value={phone} placeholder="Telefonas (+370...)" required autocomplete="tel" class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-							<p class="text-xs text-gray-400">Vardo ir telefono užtenka — paštomato atveju adreso neprireiks.</p>
+							<input type="tel" bind:value={phone} placeholder={m.form_phone_hint()} required autocomplete="tel" class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+							<p class="text-xs text-gray-400">{m.co_name_phone_hint()}</p>
 							<button
 								type="button"
 								onclick={saveProfile}
 								disabled={contactBusy || !profileFilled}
 								class="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
 							>
-								{#if contactBusy}<Loader2 class="size-4 animate-spin" />{:else}Tęsti{/if}
+								{#if contactBusy}<Loader2 class="size-4 animate-spin" />{:else}{m.ui_continue()}{/if}
 							</button>
 						</div>
 					{:else}
@@ -606,46 +607,45 @@
 						<span class="flex size-6 items-center justify-center rounded-full {shippingAddressId ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'} text-xs font-bold">
 							{#if shippingAddressId}<Check class="size-3.5" />{:else}2{/if}
 						</span>
-						{isDigital ? 'Sąskaitos duomenys' : 'Pristatymas'}
+						{isDigital ? m.co_billing() : m.cart_shipping()}
 					</h2>
 
 					{#if step >= 2}
 						{#if isDigital}
 							<p class="mt-4 rounded-lg bg-blue-50 px-3 py-2.5 text-sm text-blue-800 dark:bg-blue-500/10 dark:text-blue-300">
-								Skaitmeninė prekė — pristatymas nereikalingas. Dovanų kortelę
-								atsiųsime el. paštu iškart po apmokėjimo.
+								{m.co_digital_note()}
 							</p>
 							<div class="mt-3">
 								<label for="gc-recipient" class="text-sm text-gray-600 dark:text-neutral-300">
-									Kam išsiųsti kortelę? (nebūtina)
+									{m.co_gc_recipient()}
 								</label>
 								<input
 									id="gc-recipient"
 									type="email"
 									bind:value={gcRecipient}
-									placeholder="gavejas@pastas.lt — tuščią palikus atsiųsime jums"
+									placeholder={m.co_gc_recipient_ph()}
 									class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-neutral-600 dark:bg-neutral-900 dark:text-white"
 								/>
 							</div>
 						{:else}
 						<div class="mt-4 space-y-2">
-							{#each methods as m (m.code)}
-								{@const active = shippingMethod?.code === m.code}
+							{#each methods as sm (sm.code)}
+								{@const active = shippingMethod?.code === sm.code}
 								<button
 									type="button"
-									onclick={() => selectMethod(m)}
+									onclick={() => selectMethod(sm)}
 									class="flex w-full items-center gap-x-3 rounded-xl border p-3 text-left transition {active ? 'border-primary bg-primary-50 dark:bg-primary-500/10' : 'border-gray-200 hover:border-gray-300 dark:border-neutral-700'}"
 								>
-									{#if m.code === 'store_pickup'}
+									{#if sm.code === 'store_pickup'}
 										<Store class="size-5 shrink-0 text-gray-500" />
-									{:else if m.requires_pickup_point}
+									{:else if sm.requires_pickup_point}
 										<Package class="size-5 shrink-0 text-gray-500" />
 									{:else}
 										<Truck class="size-5 shrink-0 text-gray-500" />
 									{/if}
-									<span class="grow text-sm font-medium text-gray-900 dark:text-white">{m.name}</span>
+									<span class="grow text-sm font-medium text-gray-900 dark:text-white">{sm.name}</span>
 									<span class="text-sm font-semibold text-gray-900 dark:text-white">
-										{m.price?.gross > 0 ? formatMoney(m.price) : 'Nemokamai'}
+										{sm.price?.gross > 0 ? formatMoney(sm.price) : m.ui_free()}
 									</span>
 								</button>
 							{/each}
@@ -662,7 +662,7 @@
 										bind:value={lockerQuery}
 										oninput={searchLockers}
 										onfocus={() => lockerOptions.length && (lockerOpen = true)}
-										placeholder="Ieškoti paštomato (miestas, pavadinimas)…"
+										placeholder={m.co_pickup_search_ph()}
 										class="w-full rounded-lg border border-gray-200 py-2.5 pl-9 pr-3 text-sm dark:border-neutral-700 dark:bg-neutral-800"
 									/>
 									{#if lockerLoading}
@@ -690,7 +690,7 @@
 										<Check class="mt-0.5 size-4 shrink-0" />
 										<span>
 											<strong>{selectedLocker.name}</strong> — {selectedLocker.city}, {selectedLocker.street} {selectedLocker.postalCode}
-											<span class="block text-xs">Adresas ir sąskaitos duomenys užpildyti automatiškai.</span>
+											<span class="block text-xs">{m.co_pickup_autofill()}</span>
 										</span>
 									</div>
 								{/if}
@@ -700,7 +700,7 @@
 							<div class="mt-4">
 								{#if shippingMethod?.code === 'store_pickup'}
 									<p class="mb-3 text-xs text-gray-500 dark:text-neutral-400">
-										Prekes atsiimsite parduotuvėje — žemiau nurodykite tik sąskaitos duomenis.
+										{m.co_store_pickup_note()}
 									</p>
 								{/if}
 								{#if savedAddresses.length && addrMode === 'saved'}
@@ -715,18 +715,18 @@
 												</span>
 											</label>
 										{/each}
-										<button type="button" onclick={() => { addrMode = 'new'; addrModeManual = true; }} class="text-xs text-primary underline">+ Naujas adresas</button>
+										<button type="button" onclick={() => { addrMode = 'new'; addrModeManual = true; }} class="text-xs text-primary underline">{m.co_new_address()}</button>
 									</div>
 								{:else}
 									<div class="grid grid-cols-2 gap-3">
-										<input type="text" bind:value={newAddr.full_name} placeholder="Vardas, pavardė" class="col-span-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-										<input type="text" bind:value={newAddr.line1} placeholder="Gatvė, namo/ buto nr." autocomplete="street-address" class="col-span-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-										<input type="text" bind:value={newAddr.city} placeholder="Miestas" autocomplete="address-level2" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-										<input type="text" bind:value={newAddr.postal_code} placeholder="Pašto kodas" autocomplete="postal-code" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-										<input type="tel" bind:value={newAddr.phone} placeholder="Telefonas" class="col-span-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+										<input type="text" bind:value={newAddr.full_name} placeholder={m.form_full_name()} class="col-span-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+										<input type="text" bind:value={newAddr.line1} placeholder={m.form_street()} autocomplete="street-address" class="col-span-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+										<input type="text" bind:value={newAddr.city} placeholder={m.form_city()} autocomplete="address-level2" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+										<input type="text" bind:value={newAddr.postal_code} placeholder={m.form_postal()} autocomplete="postal-code" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+										<input type="tel" bind:value={newAddr.phone} placeholder={m.form_phone()} class="col-span-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
 									</div>
 									{#if savedAddresses.length}
-										<button type="button" onclick={() => { addrMode = 'saved'; addrModeManual = true; }} class="mt-2 text-xs text-primary underline">← Išsaugoti adresai</button>
+										<button type="button" onclick={() => { addrMode = 'saved'; addrModeManual = true; }} class="mt-2 text-xs text-primary underline">{m.co_saved_addresses()}</button>
 									{/if}
 								{/if}
 								<button
@@ -735,7 +735,7 @@
 									disabled={shipBusy || (addrMode === 'saved' && !addrSelectedId) || (addrMode === 'new' && (!newAddr.full_name || !newAddr.line1 || !newAddr.city || !newAddr.postal_code))}
 									class="mt-3 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
 								>
-									{#if shipBusy}<Loader2 class="size-4 animate-spin" />{:else}Tęsti{/if}
+									{#if shipBusy}<Loader2 class="size-4 animate-spin" />{:else}{m.ui_continue()}{/if}
 								</button>
 							</div>
 						{/if}
@@ -749,7 +749,7 @@
 				<section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900 {step < 3 ? 'opacity-50' : ''}">
 					<h2 class="flex items-center gap-x-2 text-base font-semibold text-gray-900 dark:text-white">
 						<span class="flex size-6 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-600">3</span>
-						Apmokėjimas
+						{m.co_payment()}
 					</h2>
 
 					{#if step >= 3}
@@ -761,7 +761,7 @@
 										<span class="flex items-center gap-x-2 text-sm text-gray-900 dark:text-white">
 											<Gift class="size-4 shrink-0 text-primary" />
 											<span>
-												Dovanų kortelė ····{gcApplied.code.slice(-4)}:
+												{m.co_gc_applied({ last4: gcApplied.code.slice(-4) })}
 												<strong>−{formatMoney({ ..._zeroMoney, gross: gcCover })}</strong>
 											</span>
 										</span>
@@ -770,12 +770,14 @@
 											onclick={removeGiftCard}
 											class="shrink-0 text-xs font-medium text-gray-500 underline hover:text-gray-700 dark:text-neutral-400"
 										>
-											Pašalinti
+											{m.ui_remove()}
 										</button>
 									</div>
 									{#if gcApplied.balance > orderTotal}
 										<p class="mt-1.5 text-xs text-gray-500 dark:text-neutral-400">
-											Kortelėje liks {formatMoney({ ..._zeroMoney, gross: gcApplied.balance - orderTotal })} — galėsite naudoti kitą kartą.
+											{m.co_gc_left({
+												amount: formatMoney({ ..._zeroMoney, gross: gcApplied.balance - orderTotal })
+											})}
 										</p>
 									{/if}
 								{:else}
@@ -784,7 +786,7 @@
 											type="text"
 											bind:value={gcCode}
 											onkeydown={(e) => e.key === 'Enter' && applyGiftCard()}
-											placeholder="Dovanų kortelės kodas"
+											placeholder={m.co_gc_code_ph()}
 											class="grow rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-sm uppercase tracking-wider dark:border-neutral-600 dark:bg-neutral-900 dark:text-white"
 										/>
 										<button
@@ -793,7 +795,7 @@
 											disabled={gcBusy || !gcCode.trim()}
 											class="shrink-0 rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-50 disabled:opacity-50"
 										>
-											{#if gcBusy}<Loader2 class="size-4 animate-spin" />{:else}Pritaikyti{/if}
+											{#if gcBusy}<Loader2 class="size-4 animate-spin" />{:else}{m.cart_apply()}{/if}
 										</button>
 									</div>
 								{/if}
@@ -813,25 +815,25 @@
 									</label>
 								{/each}
 								{#if !visiblePaymentOptions.length && !payBusy}
-									<p class="text-sm text-gray-400">Mokėjimo būdų nerasta.</p>
+									<p class="text-sm text-gray-400">{m.co_no_methods()}</p>
 								{/if}
 							{:else}
 								<p class="rounded-lg bg-green-50 px-3 py-2.5 text-sm text-green-800 dark:bg-green-500/10 dark:text-green-300">
-									Visa suma padengta dovanų kortele — mokėti nieko nereikia.
+									{m.co_gc_full()}
 								</p>
 							{/if}
 
 							{#if chosenPaymentOption?.payload?.calculator_url}
 								<div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-800">
 									<div class="flex items-center gap-x-3">
-										<label for="inbank-period" class="text-sm text-gray-600 dark:text-neutral-300">Terminas</label>
+										<label for="inbank-period" class="text-sm text-gray-600 dark:text-neutral-300">{m.co_term()}</label>
 										<select
 											id="inbank-period"
 											bind:value={inbankPeriod}
 											class="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-900"
 										>
 											{#each inbankPeriods as n (n)}
-												<option value={n}>{n} mėn.</option>
+												<option value={n}>{m.co_months({ n })}</option>
 											{/each}
 										</select>
 										{#if inbankCalcBusy}
@@ -840,9 +842,9 @@
 									</div>
 									{#if inbankCalc}
 										<p class="mt-2 text-sm text-gray-900 dark:text-white">
-											<span class="font-semibold">{formatMoney({ ..._zeroMoney, gross: inbankCalc.monthly_payment })}/mėn.</span>
+											<span class="font-semibold">{formatMoney({ ..._zeroMoney, gross: inbankCalc.monthly_payment })}{m.co_per_month()}</span>
 											{#if inbankCalc.total_cost}
-												<span class="ml-2 text-xs text-gray-500">viso {formatMoney({ ..._zeroMoney, gross: inbankCalc.total_cost })}</span>
+												<span class="ml-2 text-xs text-gray-500">{m.co_total_cost({ amount: formatMoney({ ..._zeroMoney, gross: inbankCalc.total_cost }) })}</span>
 											{/if}
 										</p>
 									{/if}
@@ -853,9 +855,9 @@
 						<label class="mt-4 flex cursor-pointer items-start gap-x-2 text-sm text-gray-600 dark:text-neutral-300">
 							<input type="checkbox" bind:checked={consentsChecked} class="mt-0.5" />
 							<span>
-								Sutinku su
+								{m.co_agree()}
 								{#each consents.filter((c) => c.required) as c, i}
-									<a href={c.url || '#'} target="_blank" rel="noopener" class="text-primary underline">{c.name}</a>{i < consents.filter((c) => c.required).length - 1 ? ' ir ' : ''}
+									<a href={c.url || '#'} target="_blank" rel="noopener" class="text-primary underline">{c.name}</a>{i < consents.filter((c) => c.required).length - 1 ? m.co_and() : ''}
 								{/each}
 							</span>
 						</label>
@@ -869,7 +871,7 @@
 							{#if confirmBusy}
 								<Loader2 class="mx-auto size-4 animate-spin" />
 							{:else}
-								Patvirtinti užsakymą
+								{m.co_place_order()}
 							{/if}
 						</button>
 						{#if confirmError}
@@ -881,7 +883,7 @@
 
 			<!-- Suvestinė -->
 			<aside class="h-fit rounded-xl border border-gray-200 bg-gray-50 p-6 lg:col-span-2 dark:border-neutral-700 dark:bg-neutral-900">
-				<h2 class="text-base font-semibold text-gray-900 dark:text-white">Užsakymo suvestinė</h2>
+				<h2 class="text-base font-semibold text-gray-900 dark:text-white">{m.cart_summary()}</h2>
 
 				<ul class="mt-4 space-y-4">
 					{#each (preview?.items ?? data.cart?.items ?? []) as item (item.id)}
@@ -906,7 +908,7 @@
 					<input
 						type="text"
 						bind:value={couponCode}
-						placeholder="Nuolaidos kodas"
+						placeholder={m.cart_coupon()}
 						class="min-w-0 grow rounded-lg border border-gray-200 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
 					/>
 					<button
@@ -914,29 +916,29 @@
 						onclick={refreshPreview}
 						disabled={previewBusy || !shippingAddressId}
 						class="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white disabled:opacity-50 dark:border-neutral-600 dark:text-neutral-200"
-						>Pritaikyti</button
+						>{m.cart_apply()}</button
 					>
 				</div>
 				{#if couponError}
 					<p class="mt-1.5 text-xs text-red-600">{couponError}</p>
 				{:else if couponApplied && preview?.discount_total && preview.discount_total.gross > 0}
-					<p class="mt-1.5 text-xs text-green-600">Kodas „{couponApplied}” pritaikytas.</p>
+					<p class="mt-1.5 text-xs text-green-600">{m.co_coupon_applied({ code: couponApplied })}</p>
 				{/if}
 
 				<dl class="mt-5 space-y-2.5 border-t border-gray-200 pt-4 text-sm dark:border-neutral-700">
 					<div class="flex justify-between">
-						<dt class="text-gray-500 dark:text-neutral-400">Prekės</dt>
+						<dt class="text-gray-500 dark:text-neutral-400">{m.cart_items()}</dt>
 						<dd class="font-medium text-gray-900 dark:text-white">
 							{formatMoney(preview?.items_total ?? data.cart?.items_total)}
 						</dd>
 					</div>
 					<div class="flex justify-between">
-						<dt class="text-gray-500 dark:text-neutral-400">Pristatymas</dt>
+						<dt class="text-gray-500 dark:text-neutral-400">{m.cart_shipping()}</dt>
 						<dd class="font-medium text-gray-900 dark:text-white">
 							{#if preview}
-								{preview.shipping_total.gross > 0 ? formatMoney(preview.shipping_total) : 'Nemokamai'}
+								{preview.shipping_total.gross > 0 ? formatMoney(preview.shipping_total) : m.ui_free()}
 							{:else if shippingMethod}
-								{shippingMethod.price?.gross > 0 ? formatMoney(shippingMethod.price) : 'Nemokamai'}
+								{shippingMethod.price?.gross > 0 ? formatMoney(shippingMethod.price) : m.ui_free()}
 							{:else}
 								—
 							{/if}
@@ -944,7 +946,7 @@
 					</div>
 					{#if preview?.discount_total && preview.discount_total.gross > 0}
 						<div class="flex justify-between text-green-600">
-							<dt>Nuolaida</dt>
+							<dt>{m.co_discount()}</dt>
 							<dd>−{formatMoney(preview.discount_total)}</dd>
 						</div>
 					{/if}
@@ -955,18 +957,18 @@
 						</div>
 					{/each}
 					<div class="flex justify-between border-t border-gray-200 pt-2.5 dark:border-neutral-700">
-						<dt class="font-semibold text-gray-900 dark:text-white">Iš viso</dt>
+						<dt class="font-semibold text-gray-900 dark:text-white">{m.cart_total()}</dt>
 						<dd class="text-lg font-bold text-gray-900 dark:text-white">
 							{formatMoney(preview?.order_total ?? data.cart?.items_total)}
 						</dd>
 					</div>
 					{#if gcApplied}
 						<div class="flex justify-between text-green-600">
-							<dt>Dovanų kortelė</dt>
+							<dt>{m.co_gift_card()}</dt>
 							<dd>−{formatMoney({ ..._zeroMoney, gross: gcCover })}</dd>
 						</div>
 						<div class="flex justify-between border-t border-gray-200 pt-2.5 dark:border-neutral-700">
-							<dt class="font-semibold text-gray-900 dark:text-white">Liko apmokėti</dt>
+							<dt class="font-semibold text-gray-900 dark:text-white">{m.co_left_to_pay()}</dt>
 							<dd class="text-lg font-bold text-gray-900 dark:text-white">
 								{formatMoney({ ..._zeroMoney, gross: gcRemaining })}
 							</dd>
@@ -975,7 +977,7 @@
 				</dl>
 				{#if previewBusy}
 					<p class="mt-2 flex items-center gap-1.5 text-xs text-gray-400">
-						<Loader2 class="size-3 animate-spin" /> Perskaičiuojama…
+						<Loader2 class="size-3 animate-spin" /> {m.co_recalc()}
 					</p>
 				{/if}
 			</aside>

@@ -109,5 +109,6 @@
 	"act_index_lead": "Choose how you fish or relax and see only the products that fit, with their own filters.",
 	"act_all_products": "All products ({count})",
 	"act_empty": "No activities yet.",
-	"act_fallback_desc": "{name}: all the right products in one place."
+	"act_fallback_desc": "{name}: all the right products in one place.",
+	"lang_switch_aria": "Language"
 }

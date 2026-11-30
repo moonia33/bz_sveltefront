@@ -109,5 +109,6 @@
 	"act_index_lead": "Izvēlieties, kā zvejojat vai atpūšaties, un redzēsiet tikai tam piemērotas preces ar saviem filtriem.",
 	"act_all_products": "Visas preces ({count})",
 	"act_empty": "Aktivitāšu pagaidām nav.",
-	"act_fallback_desc": "{name}: visas piemērotās preces vienā vietā."
+	"act_fallback_desc": "{name}: visas piemērotās preces vienā vietā.",
+	"lang_switch_aria": "Valoda"
 }

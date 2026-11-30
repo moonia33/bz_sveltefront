@@ -109,5 +109,6 @@
 	"act_index_lead": "Wählen Sie, wie Sie angeln oder sich erholen, und sehen Sie nur die passenden Produkte mit eigenen Filtern.",
 	"act_all_products": "Alle Produkte ({count})",
 	"act_empty": "Noch keine Aktivitäten.",
-	"act_fallback_desc": "{name}: alle passenden Produkte an einem Ort."
+	"act_fallback_desc": "{name}: alle passenden Produkte an einem Ort.",
+	"lang_switch_aria": "Sprache"
 }

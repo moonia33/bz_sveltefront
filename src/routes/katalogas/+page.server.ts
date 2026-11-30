@@ -1,4 +1,4 @@
-import { getProducts } from '#lib/api/endpoints';
+import { EMPTY_FACETS, getProductFacets, getProducts, loadFacets } from '#lib/api/endpoints';
 import type { CatalogFacetsOut } from '#lib/api/types';
 import type { PageServerLoad } from './$types';
 
@@ -27,12 +27,13 @@ export const load: PageServerLoad = async (event) => {
 		features: [],
 		option_types: []
 	};
-	const [products, parent] = await Promise.all([
-		getProducts(ctx, filters),
-		event.parent()
-	]);
-
 	const q = sp.get('q') ?? '';
+	// Paieškoje — filtrai (gamintojas, kaina, kategorija), ne kategorijų medis.
+	const [products, parent, searchFacets] = await Promise.all([
+		getProducts(ctx, filters),
+		event.parent(),
+		q ? loadFacets(event, getProductFacets(ctx, filters)) : null
+	]);
 	const filterParams = [
 		'brand_slug',
 		'group_code',
@@ -47,14 +48,16 @@ export const load: PageServerLoad = async (event) => {
 
 	return {
 		products,
-		facets,
+		facets: q ? (searchFacets?.facets ?? EMPTY_FACETS) : facets,
 		params: Object.fromEntries(sp),
 		// Paieškos puslapyje kategorijų kortelės nedaro prasmės — rodoma
 		// tik prekės (chips'ai tik gryname katalogo vaizde).
 		categoryChips: q
 			? []
 			: (parent.categories ?? []).filter((c) => !c.parent_id),
-		navTree: parent.categories ?? [],
+		navTree: q ? undefined : (parent.categories ?? []),
+		allCategories: parent.categories ?? [],
+		isSearch: !!q,
 		title: q ? `Paieška: „${q}“` : 'Visos prekės',
 		noindex,
 		nofollow,

@@ -251,5 +251,6 @@
 	"pdp_fav_added": "Zu Favoriten hinzugefügt",
 	"pdp_added_to_cart": "Artikel in den Warenkorb gelegt",
 	"pdp_available": "Verfügbar",
-	"pdp_until": "bis {date}"
+	"pdp_until": "bis {date}",
+	"lang_switch_aria": "Sprache"
 }

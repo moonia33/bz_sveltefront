@@ -251,5 +251,6 @@
 	"pdp_fav_added": "Lisatud lemmikutesse",
 	"pdp_added_to_cart": "Toode lisati ostukorvi",
 	"pdp_available": "Saadaval",
-	"pdp_until": "hiljemalt {date}"
+	"pdp_until": "hiljemalt {date}",
+	"lang_switch_aria": "Keel"
 }

@@ -251,5 +251,6 @@
 	"pdp_fav_added": "Pievienots izlasei",
 	"pdp_added_to_cart": "Prece pievienota grozam",
 	"pdp_available": "Pieejams",
-	"pdp_until": "līdz {date}"
+	"pdp_until": "līdz {date}",
+	"lang_switch_aria": "Valoda"
 }

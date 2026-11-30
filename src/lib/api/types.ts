@@ -106,6 +106,14 @@ export interface ShopConfigOut {
 	ga4_measurement_id?: string;
 	meta_pixel_id?: string;
 	cookie_consent_version?: number;
+	// Kalba → aktyvaus shop'o domenas; tuščias kai yra tik viena kalba.
+	locales?: ShopLocaleOut[];
+}
+
+export interface ShopLocaleOut {
+	language_code: string;
+	url: string;
+	current: boolean;
 }
 
 export interface ActivityOut {

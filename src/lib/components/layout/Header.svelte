@@ -126,6 +126,15 @@
 		navigation?.promo?.label || m.promo_free_shipping({ amount: '50 €' })
 	);
 	const promoUrl = $derived(navigation?.promo?.url || '');
+	const locales = $derived(shopConfig?.locales ?? []);
+	const LANG_NAMES: Record<string, string> = {
+		lt: 'Lietuvių',
+		en: 'English',
+		pl: 'Polski',
+		lv: 'Latviešu',
+		et: 'Eesti',
+		de: 'Deutsch'
+	};
 
 	const ICONS: Record<string, typeof Percent> = {
 		percent: Percent,
@@ -170,12 +179,30 @@
 	<div
 		class="mx-auto flex max-w-340 items-center justify-center gap-x-2 px-4 py-1.5 text-center text-xs sm:px-6 lg:px-8"
 	>
-		{#if promoUrl}
-			<a href={promoUrl} class="hover:underline">{promoText}</a>
-		{:else}
-			{promoText}
+		<div class="min-w-0 grow">
+			{#if promoUrl}
+				<a href={promoUrl} class="hover:underline">{promoText}</a>
+			{:else}
+				{promoText}
+			{/if}
+			{#if !navigation}<MissingFeature compact feature="Meniu/promo juosta iš CMS (/cms/navigation)" />{/if}
+		</div>
+		{#if locales.length > 1}
+			<nav aria-label={m.lang_switch_aria()} class="flex shrink-0 items-center gap-x-1">
+				{#each locales as l (l.language_code)}
+					<a
+						href={l.url}
+						hreflang={l.language_code}
+						lang={l.language_code}
+						title={LANG_NAMES[l.language_code] ?? l.language_code}
+						aria-current={l.current ? 'true' : undefined}
+						class="rounded-sm px-1.5 py-0.5 uppercase tracking-wide {l.current
+							? 'font-semibold'
+							: 'opacity-70 hover:opacity-100'}">{l.language_code}</a
+					>
+				{/each}
+			</nav>
 		{/if}
-		{#if !navigation}<MissingFeature compact feature="Meniu/promo juosta iš CMS (/cms/navigation)" />{/if}
 	</div>
 </div>
 

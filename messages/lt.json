@@ -251,5 +251,6 @@
 	"pdp_fav_added": "Pridėta prie mėgstamų",
 	"pdp_added_to_cart": "Prekė įdėta į krepšelį",
 	"pdp_available": "Turima",
-	"pdp_until": "iki {date}"
+	"pdp_until": "iki {date}",
+	"lang_switch_aria": "Kalba"
 }

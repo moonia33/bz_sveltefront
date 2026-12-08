@@ -672,6 +672,40 @@ export interface OrderOut {
 	created_at: string;
 	supplier_reservation_status?: string;
 	supplier_reservation_status_label?: string;
+	// Kliento sekimas: etapas, progresas, siuntos, vėlavimas (BE customer_tracking).
+	customer_stage?: string;
+	customer_stage_label?: string;
+	progress?: OrderProgressOut | null;
+	timeline?: OrderTimelineStepOut[];
+	shipments?: CustomerShipmentOut[];
+	delayed?: boolean;
+	eta_date?: string;
+}
+
+export interface OrderProgressOut {
+	items_total: number;
+	items_ready: number;
+	items_shipped: number;
+}
+
+export interface OrderTimelineStepOut {
+	code: string;
+	label: string;
+	done: boolean;
+	at: string;
+}
+
+export interface CustomerShipmentOut {
+	id: number;
+	status: string;
+	status_label: string;
+	source: 'own' | 'partner' | string;
+	source_label: string;
+	carrier: string;
+	tracking_number: string;
+	pickup_point_name: string;
+	dispatched_at: string;
+	items: { name: string; qty: number }[];
 }
 
 // RMA — customer-facing return request (checkout/api/returns.py).

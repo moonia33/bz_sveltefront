@@ -225,11 +225,11 @@ export function deleteAddress(ctx: Ctx, id: number) {
 }
 
 export function getOrders(ctx: Ctx, limit = 20) {
-	return apiFetch<OrderOut[]>(ctx, `/checkout/orders${qs({ limit })}`);
+	return apiFetch<OrderOut[]>(ctx, `/checkout/orders${qs({ limit, lang: instanceLocale() })}`);
 }
 
 export function getOrder(ctx: Ctx, id: number) {
-	return apiFetch<OrderOut>(ctx, `/checkout/orders/${id}`);
+	return apiFetch<OrderOut>(ctx, `/checkout/orders/${id}${qs({ lang: instanceLocale() })}`);
 }
 
 // RMA — customer returns (list/detail/create/cancel).
@@ -307,7 +307,8 @@ export function lookupOrder(
 		`/checkout/orders/lookup${qs({
 			order_token: params.order_token || undefined,
 			order_id: params.order_id || undefined,
-			session_uuid: params.session_uuid || undefined
+			session_uuid: params.session_uuid || undefined,
+			lang: instanceLocale()
 		})}`
 	);
 }

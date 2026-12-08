@@ -9,7 +9,10 @@
 
 	function fmtDate(iso: string): string {
 		if (!iso) return '';
-		return new Intl.DateTimeFormat(instanceLocale(), { dateStyle: 'medium' }).format(new Date(iso));
+		return new Intl.DateTimeFormat(instanceLocale(), {
+			dateStyle: 'medium',
+			timeZone: 'Europe/Vilnius'
+		}).format(new Date(iso));
 	}
 
 	const statusColor: Record<string, string> = {
@@ -73,7 +76,7 @@
 							</span>
 						</td>
 						<td class="px-4 py-3 text-sm text-muted-foreground-1">
-							{o.delivery_status_label || o.delivery_status || '—'}
+							{o.customer_stage_label || o.delivery_status_label || o.delivery_status || '—'}
 							{#if o.tracking_number}
 								<span class="block text-xs text-muted-foreground">Nr. {o.tracking_number}</span>
 							{/if}

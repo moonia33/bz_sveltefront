@@ -3,6 +3,7 @@
 	import { instanceLocale } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
+	import OrderTracking from '#lib/components/account/OrderTracking.svelte';
 	import {
 		ArrowLeft,
 		CalendarClock,
@@ -18,7 +19,10 @@
 
 	function fmtDate(iso: string): string {
 		if (!iso) return '';
-		return new Intl.DateTimeFormat(instanceLocale(), { dateStyle: 'medium' }).format(new Date(iso));
+		return new Intl.DateTimeFormat(instanceLocale(), {
+			dateStyle: 'medium',
+			timeZone: 'Europe/Vilnius'
+		}).format(new Date(iso));
 	}
 
 	const statusColor: Record<string, string> = {
@@ -104,6 +108,8 @@
 
 <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
 	<div class="space-y-6">
+		<OrderTracking order={o} />
+
 		<!-- Eilutės -->
 		<div class="overflow-hidden rounded-xl border border-card-line bg-card">
 			<div class="border-b border-card-line bg-card-header px-5 py-3">
@@ -159,15 +165,18 @@
 				</div>
 				<div class="flex justify-between">
 					<dt class="text-muted-foreground-1">{m.ord_status()}</dt>
-					<dd class="text-foreground">{o.delivery_status_label || o.delivery_status || '—'}</dd>
+					<dd class="text-foreground">
+						{o.customer_stage_label || o.delivery_status_label || o.delivery_status || '—'}
+					</dd>
 				</div>
-				{#if o.tracking_number}
+				{#if o.tracking_number && !o.shipments?.length}
 					<div class="flex justify-between">
 						<dt class="text-muted-foreground-1">{m.acc_tracking_no()}</dt>
 						<dd class="font-mono text-foreground">{o.tracking_number}</dd>
 					</div>
 				{/if}
-				{#if o.delivery_window}
+				<!-- Vėluojant nauja data rodoma eigos bloke. -->
+				{#if o.delivery_window && !o.delivered_at && !o.delayed}
 					<div class="flex justify-between">
 						<dt class="text-muted-foreground-1">{m.acc_est_delivery()}</dt>
 						<dd class="text-foreground">
@@ -179,18 +188,6 @@
 					<div class="flex justify-between">
 						<dt class="text-muted-foreground-1">{m.acc_delivered()}</dt>
 						<dd class="text-foreground">{fmtDate(o.delivered_at)}</dd>
-					</div>
-				{/if}
-				{#if o.fulfillment_mode_label}
-					<div class="flex justify-between">
-						<dt class="text-muted-foreground-1">{m.acc_ships_from()}</dt>
-						<dd class="text-foreground">{o.fulfillment_mode_label}</dd>
-					</div>
-				{/if}
-				{#if o.supplier_reservation_status_label}
-					<div class="flex justify-between">
-						<dt class="text-muted-foreground-1">{m.acc_supplier_reservation()}</dt>
-						<dd class="text-foreground">{o.supplier_reservation_status_label}</dd>
 					</div>
 				{/if}
 			</dl>

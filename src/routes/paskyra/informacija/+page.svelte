@@ -168,11 +168,11 @@
 						<p class="mt-0.5 text-xs text-muted-foreground-1">
 							{#if c.accepted}
 								{c.accepted_at
-									? m.acc_accepted_on({ date: new Date(c.accepted_at).toLocaleDateString(instanceLocale()) })
+									? m.acc_accepted_on({ date: new Date(c.accepted_at).toLocaleDateString(instanceLocale(), { timeZone: 'Europe/Vilnius' }) })
 									: m.acc_accepted()}
 							{:else}
 								{c.revoked_at
-									? m.acc_revoked_on({ date: new Date(c.revoked_at).toLocaleDateString(instanceLocale()) })
+									? m.acc_revoked_on({ date: new Date(c.revoked_at).toLocaleDateString(instanceLocale(), { timeZone: 'Europe/Vilnius' }) })
 									: m.acc_not_accepted()}
 							{/if}
 						</p>

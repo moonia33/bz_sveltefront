@@ -10,7 +10,10 @@
 
 	function fmtDate(iso: string | null): string {
 		if (!iso) return '';
-		return new Intl.DateTimeFormat(instanceLocale(), { dateStyle: 'medium' }).format(new Date(iso));
+		return new Intl.DateTimeFormat(instanceLocale(), {
+			dateStyle: 'medium',
+			timeZone: 'Europe/Vilnius'
+		}).format(new Date(iso));
 	}
 
 	const statusLabel: Record<string, string> = {

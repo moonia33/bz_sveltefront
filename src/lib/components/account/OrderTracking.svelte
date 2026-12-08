@@ -152,11 +152,11 @@
 						{/if}
 					</div>
 					{#if sh.tracking_number}
-						<div class="mt-2 flex items-center gap-x-2 text-sm">
+						<div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
 							<span class="text-muted-foreground-1"
 								>{m.acc_tracking_no()}{sh.carrier ? ` (${sh.carrier})` : ''}:</span
 							>
-							<span class="font-mono text-foreground">{sh.tracking_number}</span>
+							<span class="min-w-0 font-mono break-all text-foreground">{sh.tracking_number}</span>
 							<button
 								type="button"
 								class="inline-flex items-center gap-x-1 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground-1 hover:bg-layer-hover hover:text-foreground"

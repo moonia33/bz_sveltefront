@@ -17,6 +17,7 @@
 		CheckoutConfirmOut,
 		CheckoutPreviewOut,
 		ConsentDefinitionOut,
+		FeeOut,
 		GiftCardOut,
 		MeOut,
 		PaymentOptionOut,
@@ -188,6 +189,36 @@
 		}
 	}
 
+	// Išsaugotas pagrindinis paštomatas greitam pasirinkimui
+	const savedPickup = $derived(me?.primary_pickup_point ?? null);
+	const savedPickupMethod = $derived(
+		savedPickup ? (methods.find((sm) => sm.code === savedPickup.shipping_method_code) ?? null) : null
+	);
+	const savedPickupLoc = $derived.by<PickupPointLocation | null>(() => {
+		if (!savedPickup) return null;
+		const raw = (savedPickup.pickup_point_raw ?? {}) as Record<string, unknown>;
+		return {
+			id: savedPickup.pickup_point_id,
+			name: savedPickup.pickup_point_name,
+			city: String(raw.city ?? ''),
+			street: String(raw.street ?? raw.address ?? ''),
+			postalCode: String(raw.postalCode ?? raw.postal_code ?? ''),
+			countryCode: savedPickup.country_code || 'LT',
+			latitude: Number(raw.latitude ?? 0),
+			longitude: Number(raw.longitude ?? 0)
+		};
+	});
+
+	async function quickPickSavedLocker() {
+		if (!savedPickupMethod || !savedPickupLoc) return;
+		shippingMethod = savedPickupMethod;
+		shippingAddressId = null;
+		pickupPointId = null;
+		lockerOptions = [];
+		preview = null;
+		await chooseLocker(savedPickupLoc);
+	}
+
 	// Adresai (kurjeris / atsiėmimas su sąskaitos adresu)
 	const savedAddresses = $derived<AddressOut[]>(me?.addresses ?? []);
 
@@ -252,25 +283,68 @@
 		}
 	}
 
-	function selectMethod(m: ShippingMethodOut) {
-		if (shippingMethod?.code === m.code) return;
-		shippingMethod = m;
+	function selectMethod(sm: ShippingMethodOut) {
+		if (shippingMethod?.code === sm.code) return;
+		shippingMethod = sm;
 		shippingAddressId = null;
 		pickupPointId = null;
 		selectedLocker = null;
 		lockerQuery = '';
 		lockerOptions = [];
 		preview = null;
-		if (m.requires_pickup_point) searchLockers();
+		if (sm.requires_pickup_point) searchLockers();
 	}
 
 	// ---------- Preview (suvestinė) ----------
 	let preview = $state<CheckoutPreviewOut | null>(null);
+	let earlyFees = $state<FeeOut[]>([]);
+	let earlyFeesLoaded = $state(false);
 	let previewBusy = $state(false);
 	let previewTimer: ReturnType<typeof setTimeout> | null = null;
 	let couponCode = $state(data.coupon ?? '');
 	let couponApplied = $state<string | null>(null);
 	let couponError = $state<string | null>(null);
+
+	// Ankstyvas mokesčių (pvz. mažo užsakymo / pakavimo) užkrovimas įžengus į 2 žingsnį,
+	// kad pirkėjas matytų juos prieš pasirenkant konkretų vežėją.
+	$effect(() => {
+		if (preview || earlyFeesLoaded || !me || !contactDone || isDigital) return;
+		const refAddr = savedAddresses[0];
+		const refMethod =
+			methods.find((sm) => !sm.requires_pickup_point) ??
+			(savedPickupMethod && savedPickupLoc ? savedPickupMethod : null);
+		if (!refAddr || !refMethod) return;
+		earlyFeesLoaded = true;
+		api<CheckoutPreviewOut>('/checkout/preview', {
+			shipping_address_id: refAddr.id,
+			shipping_method: refMethod.code,
+			pickup_point_id: refMethod.requires_pickup_point ? (savedPickupLoc?.id ?? null) : null,
+			payment_method: 'bank_transfer',
+			coupon_code: couponCode.trim() || null
+		})
+			.then((p) => {
+				if (!preview) earlyFees = p.fees ?? [];
+			})
+			.catch(() => {
+				/* preview gali reikalauti pilno adreso — nutylime */
+			});
+	});
+
+	const summaryFees = $derived(preview ? preview.fees : earlyFees);
+	const earlyFeesGross = $derived(
+		earlyFees.reduce((sum, f) => sum + (Number(f.amount?.gross) || 0), 0)
+	);
+	const summaryTotal = $derived.by(() => {
+		if (preview?.order_total) return preview.order_total;
+		const base = data.cart?.items_total;
+		if (!base) return null;
+		const shipGross = Number(shippingMethod?.price?.gross) || 0;
+		if (!shipGross && !earlyFeesGross) return base;
+		return {
+			...base,
+			gross: Number(base.gross) + shipGross + earlyFeesGross
+		};
+	});
 
 	async function refreshPreview() {
 		if (isDigital ? !shippingAddressId : !shippingAddressId || !shippingMethod) return;
@@ -495,28 +569,28 @@
 
 <svelte:head>
 	<title>{m.co_title()} — Baltijos Žvynas</title>
-	<meta name="robots" content="noindex" />
+	<meta name="robots" content="noindex,nofollow" />
 </svelte:head>
 
-<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-	<h1 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">{m.co_title()}</h1>
+<div class="mx-auto max-w-340 px-4 py-8 sm:px-6 lg:px-8">
+	<h1 class="mb-6 text-2xl font-semibold tracking-tight text-foreground">{m.co_title()}</h1>
 
 	{#if confirmed}
 		<!-- Redirect'inama į /uzsakymas -->
-		<p class="text-sm text-gray-500">{m.co_redirecting()}</p>
+		<p class="text-sm text-muted-foreground-1">{m.co_redirecting()}</p>
 	{:else}
 		<div class="grid grid-cols-1 gap-10 lg:grid-cols-5">
 			<!-- Žingsniai -->
-			<div class="space-y-8 lg:col-span-3">
+			<div class="space-y-6 lg:col-span-3">
 				<!-- 1. Kontaktas -->
-				<section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900">
-					<h2 class="flex items-center gap-x-2 text-base font-semibold text-gray-900 dark:text-white">
-						<span class="flex size-6 items-center justify-center rounded-full {me && contactDone ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'} text-xs font-bold">
+				<section class="rounded-xl border border-card-line bg-card p-5 sm:p-6">
+					<h2 class="flex items-center gap-x-2.5 text-base font-semibold text-foreground">
+						<span class="flex size-6 items-center justify-center rounded-full text-xs font-semibold {me && contactDone ? 'bg-teal-600/15 text-teal-700 dark:text-teal-400' : 'bg-surface text-muted-foreground-1'}">
 							{#if me && contactDone}<Check class="size-3.5" />{:else}1{/if}
 						</span>
 						{m.co_contact()}
 						{#if me && contactDone}
-							<button type="button" onclick={() => (contactDone = false)} class="ms-auto text-xs font-normal text-gray-400 underline">{m.ui_change()}</button>
+							<button type="button" onclick={() => (contactDone = false)} class="ms-auto text-xs font-normal text-muted-foreground-1 underline underline-offset-4 hover:text-foreground">{m.ui_change()}</button>
 						{/if}
 					</h2>
 
@@ -530,24 +604,25 @@
 										bind:value={email}
 										required
 										autocomplete="email"
+										aria-label={m.form_email()}
 										placeholder={m.form_email()}
-										class="min-w-0 grow rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800"
+										class="min-w-0 grow rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground"
 									/>
 									<button
 										type="button"
 										onclick={requestOtp}
 										disabled={contactBusy || !email.trim()}
-										class="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+										class="shrink-0 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
 									>
 										{#if contactBusy}<Loader2 class="size-4 animate-spin" />{:else}{m.ui_continue()}{/if}
 									</button>
 								</div>
-								<p class="mt-2 text-xs text-gray-400">
+								<p class="mt-2 text-xs text-muted-foreground-1">
 									{m.co_otp_hint()}
 								</p>
 							{:else}
-								<div class="flex items-center gap-x-2 rounded-lg bg-green-50 px-3 py-2.5 text-sm text-green-800 dark:bg-green-500/10 dark:text-green-400">
-									<MailCheck class="size-4 shrink-0" /> {m.co_code_sent({ email })}
+								<div class="flex items-center gap-x-2 rounded-lg border border-line-2 bg-surface px-3 py-2.5 text-sm text-foreground">
+									<MailCheck class="size-4 shrink-0 text-primary" /> {m.co_code_sent({ email })}
 								</div>
 								<div class="mt-3 flex gap-2">
 									<input
@@ -555,56 +630,57 @@
 										inputmode="numeric"
 										bind:value={otpCode}
 										autocomplete="one-time-code"
+										aria-label={m.login_code()}
 										placeholder="••••••"
-										class="w-36 rounded-lg border border-gray-200 px-3 py-2.5 text-center text-lg font-semibold tracking-[0.3em] dark:border-neutral-700 dark:bg-neutral-800"
+										class="w-36 rounded-lg border border-layer-line bg-layer px-3 py-2.5 text-center text-lg font-semibold tracking-[0.3em] text-foreground placeholder:text-muted-foreground"
 									/>
 									<button
 										type="button"
 										onclick={verifyOtp}
 										disabled={contactBusy || !otpCode.trim()}
-										class="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+										class="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
 									>
 										{#if contactBusy}<Loader2 class="size-4 animate-spin" />{:else}{m.ui_confirm()}{/if}
 									</button>
 								</div>
 								<div class="mt-2 flex gap-4 text-xs">
-									<button type="button" onclick={() => { otpSent = false; otpCode = ''; }} class="text-gray-500 underline">{m.co_change_email()}</button>
-									<button type="button" onclick={requestOtp} class="text-primary underline">{m.co_resend()}</button>
+									<button type="button" onclick={() => { otpSent = false; otpCode = ''; }} class="text-muted-foreground-1 underline underline-offset-4 hover:text-foreground">{m.co_change_email()}</button>
+									<button type="button" onclick={requestOtp} class="font-medium text-foreground underline underline-offset-4 hover:text-primary-hover">{m.co_resend()}</button>
 								</div>
 							{/if}
 						</div>
 					{:else if !contactDone}
 						<div class="mt-4 space-y-3">
-							<p class="text-sm text-gray-500 dark:text-neutral-400">{me.email}</p>
+							<p class="text-sm text-muted-foreground-1">{me.email}</p>
 							<div class="grid grid-cols-2 gap-3">
-								<input type="text" bind:value={firstName} placeholder={m.form_first_name()} required autocomplete="given-name" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-								<input type="text" bind:value={lastName} placeholder={m.form_last_name()} required autocomplete="family-name" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+								<input type="text" bind:value={firstName} aria-label={m.form_first_name()} placeholder={m.form_first_name()} required autocomplete="given-name" class="rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+								<input type="text" bind:value={lastName} aria-label={m.form_last_name()} placeholder={m.form_last_name()} required autocomplete="family-name" class="rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
 							</div>
-							<input type="tel" bind:value={phone} placeholder={m.form_phone_hint()} required autocomplete="tel" class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-							<p class="text-xs text-gray-400">{m.co_name_phone_hint()}</p>
+							<input type="tel" bind:value={phone} aria-label={m.form_phone()} placeholder={m.form_phone_hint()} required autocomplete="tel" class="w-full rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+							<p class="text-xs text-muted-foreground-1">{m.co_name_phone_hint()}</p>
 							<button
 								type="button"
 								onclick={saveProfile}
 								disabled={contactBusy || !profileFilled}
-								class="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+								class="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
 							>
 								{#if contactBusy}<Loader2 class="size-4 animate-spin" />{:else}{m.ui_continue()}{/if}
 							</button>
 						</div>
 					{:else}
-						<p class="mt-3 text-sm text-gray-600 dark:text-neutral-300">
+						<p class="mt-3 text-sm text-muted-foreground-1">
 							{firstName} {lastName} · {me.email} · {phone}
 						</p>
 					{/if}
 					{#if contactError}
-						<p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-400">{contactError}</p>
+						<p role="alert" class="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{contactError}</p>
 					{/if}
 				</section>
 
 				<!-- 2. Pristatymas / Sąskaitos duomenys -->
-				<section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900 {step < 2 ? 'opacity-50' : ''}">
-					<h2 class="flex items-center gap-x-2 text-base font-semibold text-gray-900 dark:text-white">
-						<span class="flex size-6 items-center justify-center rounded-full {shippingAddressId ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'} text-xs font-bold">
+				<section class="rounded-xl border border-card-line bg-card p-5 sm:p-6 {step < 2 ? 'opacity-50' : ''}">
+					<h2 class="flex items-center gap-x-2.5 text-base font-semibold text-foreground">
+						<span class="flex size-6 items-center justify-center rounded-full text-xs font-semibold {shippingAddressId ? 'bg-teal-600/15 text-teal-700 dark:text-teal-400' : 'bg-surface text-muted-foreground-1'}">
 							{#if shippingAddressId}<Check class="size-3.5" />{:else}2{/if}
 						</span>
 						{isDigital ? m.co_billing() : m.cart_shipping()}
@@ -612,11 +688,11 @@
 
 					{#if step >= 2}
 						{#if isDigital}
-							<p class="mt-4 rounded-lg bg-blue-50 px-3 py-2.5 text-sm text-blue-800 dark:bg-blue-500/10 dark:text-blue-300">
+							<p class="mt-4 rounded-lg border border-line-2 bg-surface px-3.5 py-2.5 text-sm text-foreground">
 								{m.co_digital_note()}
 							</p>
 							<div class="mt-3">
-								<label for="gc-recipient" class="text-sm text-gray-600 dark:text-neutral-300">
+								<label for="gc-recipient" class="text-sm text-muted-foreground-1">
 									{m.co_gc_recipient()}
 								</label>
 								<input
@@ -624,141 +700,232 @@
 									type="email"
 									bind:value={gcRecipient}
 									placeholder={m.co_gc_recipient_ph()}
-									class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-neutral-600 dark:bg-neutral-900 dark:text-white"
+									class="mt-1 w-full rounded-lg border border-layer-line bg-layer px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground"
 								/>
 							</div>
-						{:else}
-						<div class="mt-4 space-y-2">
-							{#each methods as sm (sm.code)}
-								{@const active = shippingMethod?.code === sm.code}
-								<button
-									type="button"
-									onclick={() => selectMethod(sm)}
-									class="flex w-full items-center gap-x-3 rounded-xl border p-3 text-left transition {active ? 'border-primary bg-primary-50 dark:bg-primary-500/10' : 'border-gray-200 hover:border-gray-300 dark:border-neutral-700'}"
-								>
-									{#if sm.code === 'store_pickup'}
-										<Store class="size-5 shrink-0 text-gray-500" />
-									{:else if sm.requires_pickup_point}
-										<Package class="size-5 shrink-0 text-gray-500" />
-									{:else}
-										<Truck class="size-5 shrink-0 text-gray-500" />
-									{/if}
-									<span class="grow text-sm font-medium text-gray-900 dark:text-white">{sm.name}</span>
-									<span class="text-sm font-semibold text-gray-900 dark:text-white">
-										{sm.price?.gross > 0 ? formatMoney(sm.price) : m.ui_free()}
-									</span>
-								</button>
-							{/each}
-						</div>
-						{/if}
-
-						{#if shippingMethod && isPickupMethod}
-							<!-- Paštomato pasirinkimas — adresas užpildomas automatiškai -->
-							<div class="relative mt-4">
-								<div class="relative">
-									<MapPin class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
-									<input
-										type="text"
-										bind:value={lockerQuery}
-										oninput={searchLockers}
-										onfocus={() => lockerOptions.length && (lockerOpen = true)}
-										placeholder={m.co_pickup_search_ph()}
-										class="w-full rounded-lg border border-gray-200 py-2.5 pl-9 pr-3 text-sm dark:border-neutral-700 dark:bg-neutral-800"
-									/>
-									{#if lockerLoading}
-										<Loader2 class="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-gray-400" />
-									{/if}
-								</div>
-								{#if lockerOpen && lockerOptions.length}
-									<ul class="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
-										{#each lockerOptions as loc (loc.id)}
-											<li>
-												<button
-													type="button"
-													onclick={() => chooseLocker(loc)}
-													class="flex w-full flex-col px-3 py-2 text-left hover:bg-gray-50 dark:hover:bg-neutral-800"
-												>
-													<span class="text-sm font-medium text-gray-900 dark:text-white">{loc.name}</span>
-													<span class="text-xs text-gray-500">{loc.city}, {loc.street} {loc.postalCode}</span>
-												</button>
-											</li>
-										{/each}
-									</ul>
-								{/if}
-								{#if selectedLocker && shippingAddressId}
-									<div class="mt-3 flex items-start gap-x-2 rounded-lg bg-green-50 px-3 py-2.5 text-sm text-green-800 dark:bg-green-500/10 dark:text-green-400">
-										<Check class="mt-0.5 size-4 shrink-0" />
-										<span>
-											<strong>{selectedLocker.name}</strong> — {selectedLocker.city}, {selectedLocker.street} {selectedLocker.postalCode}
-											<span class="block text-xs">{m.co_pickup_autofill()}</span>
-										</span>
-									</div>
-								{/if}
-							</div>
-						{:else if shippingMethod || isDigital}
-							<!-- Kurjeris / atsiėmimas / sąskaitos duomenys — adreso pasirinkimas -->
 							<div class="mt-4">
-								{#if shippingMethod?.code === 'store_pickup'}
-									<p class="mb-3 text-xs text-gray-500 dark:text-neutral-400">
-										{m.co_store_pickup_note()}
-									</p>
-								{/if}
 								{#if savedAddresses.length && addrMode === 'saved'}
 									<div class="space-y-2">
 										{#each savedAddresses as a (a.id)}
-											<label class="flex cursor-pointer items-start gap-x-3 rounded-xl border p-3 {addrSelectedId === a.id ? 'border-primary bg-primary-50 dark:bg-primary-500/10' : 'border-gray-200 dark:border-neutral-700'}">
-												<input type="radio" name="addr" value={a.id} bind:group={addrSelectedId} class="mt-1" />
+											<label class="flex cursor-pointer items-start gap-x-3 rounded-xl border p-3 transition-colors {addrSelectedId === a.id ? 'border-primary bg-surface/80' : 'border-layer-line hover:border-line-3'}">
+												<input type="radio" name="addr" value={a.id} bind:group={addrSelectedId} class="mt-1 accent-primary" />
 												<span class="text-sm">
-													<span class="font-medium text-gray-900 dark:text-white">{a.full_name}</span>
-													{#if a.label}<span class="text-xs text-gray-400"> ({a.label})</span>{/if}
-													<span class="block text-gray-500">{a.line1}, {a.city} {a.postal_code}</span>
+													<span class="font-medium text-foreground">{a.full_name}</span>
+													{#if a.label}<span class="text-xs text-muted-foreground-1"> ({a.label})</span>{/if}
+													<span class="block text-muted-foreground-1">{a.line1}, {a.city} {a.postal_code}</span>
 												</span>
 											</label>
 										{/each}
-										<button type="button" onclick={() => { addrMode = 'new'; addrModeManual = true; }} class="text-xs text-primary underline">{m.co_new_address()}</button>
+										<button type="button" onclick={() => { addrMode = 'new'; addrModeManual = true; }} class="text-xs font-medium text-foreground underline underline-offset-4 hover:text-primary-hover">{m.co_new_address()}</button>
 									</div>
 								{:else}
 									<div class="grid grid-cols-2 gap-3">
-										<input type="text" bind:value={newAddr.full_name} placeholder={m.form_full_name()} class="col-span-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-										<input type="text" bind:value={newAddr.line1} placeholder={m.form_street()} autocomplete="street-address" class="col-span-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-										<input type="text" bind:value={newAddr.city} placeholder={m.form_city()} autocomplete="address-level2" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-										<input type="text" bind:value={newAddr.postal_code} placeholder={m.form_postal()} autocomplete="postal-code" class="rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
-										<input type="tel" bind:value={newAddr.phone} placeholder={m.form_phone()} class="col-span-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
+										<input type="text" bind:value={newAddr.full_name} aria-label={m.form_full_name()} placeholder={m.form_full_name()} class="col-span-2 rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+										<input type="text" bind:value={newAddr.line1} aria-label={m.form_street()} placeholder={m.form_street()} autocomplete="street-address" class="col-span-2 rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+										<input type="text" bind:value={newAddr.city} aria-label={m.form_city()} placeholder={m.form_city()} autocomplete="address-level2" class="rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+										<input type="text" bind:value={newAddr.postal_code} aria-label={m.form_postal()} placeholder={m.form_postal()} autocomplete="postal-code" class="rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+										<input type="tel" bind:value={newAddr.phone} aria-label={m.form_phone()} placeholder={m.form_phone()} class="col-span-2 rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
 									</div>
 									{#if savedAddresses.length}
-										<button type="button" onclick={() => { addrMode = 'saved'; addrModeManual = true; }} class="mt-2 text-xs text-primary underline">{m.co_saved_addresses()}</button>
+										<button type="button" onclick={() => { addrMode = 'saved'; addrModeManual = true; }} class="mt-2 text-xs font-medium text-foreground underline underline-offset-4 hover:text-primary-hover">{m.co_saved_addresses()}</button>
 									{/if}
 								{/if}
 								<button
 									type="button"
 									onclick={chooseAddress}
 									disabled={shipBusy || (addrMode === 'saved' && !addrSelectedId) || (addrMode === 'new' && (!newAddr.full_name || !newAddr.line1 || !newAddr.city || !newAddr.postal_code))}
-									class="mt-3 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+									class="mt-3 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
 								>
 									{#if shipBusy}<Loader2 class="size-4 animate-spin" />{:else}{m.ui_continue()}{/if}
 								</button>
 							</div>
+						{:else}
+							<!-- Greitas išsaugoto paštomato pasirinkimas 1 paspaudimu -->
+							{#if savedPickupMethod && savedPickupLoc && pickupPointId !== savedPickupLoc.id}
+								<button
+									type="button"
+									disabled={shipBusy}
+									onclick={quickPickSavedLocker}
+									class="mt-4 flex w-full items-center gap-x-3 rounded-xl border border-primary/40 bg-surface/80 p-3.5 text-left transition-colors hover:border-primary hover:bg-surface disabled:opacity-50"
+								>
+									<MapPin class="size-5 shrink-0 text-primary" />
+									<span class="min-w-0 grow">
+										<span class="block text-xs font-medium uppercase tracking-wide text-muted-foreground-1">{m.acc_default_locker()}</span>
+										<span class="mt-0.5 block truncate text-sm font-medium text-foreground">{savedPickupLoc.name}</span>
+										{#if savedPickupLoc.city || savedPickupLoc.street}
+											<span class="block truncate text-xs text-muted-foreground-1">
+												{[savedPickupLoc.city, savedPickupLoc.street].filter(Boolean).join(', ')} · {savedPickupMethod.name}
+											</span>
+										{/if}
+									</span>
+									<span class="shrink-0 text-sm font-semibold text-foreground">
+										{savedPickupMethod.price?.gross > 0 ? formatMoney(savedPickupMethod.price) : m.ui_free()}
+									</span>
+								</button>
+							{/if}
+
+							<div class="mt-4 space-y-2.5">
+								{#each methods as sm (sm.code)}
+									{@const active = shippingMethod?.code === sm.code}
+									<div class="rounded-xl border transition-colors {active ? 'border-primary bg-surface/50' : 'border-layer-line hover:border-line-3'}">
+										<button
+											type="button"
+											onclick={() => selectMethod(sm)}
+											aria-expanded={active}
+											class="flex w-full items-center gap-x-3 p-3.5 text-left"
+										>
+											{#if sm.code === 'store_pickup'}
+												<Store class="size-5 shrink-0 text-muted-foreground-1" />
+											{:else if sm.requires_pickup_point}
+												<Package class="size-5 shrink-0 text-muted-foreground-1" />
+											{:else}
+												<Truck class="size-5 shrink-0 text-muted-foreground-1" />
+											{/if}
+											<span class="grow text-sm font-medium text-foreground">{sm.name}</span>
+											<span class="text-sm font-semibold text-foreground">
+												{sm.price?.gross > 0 ? formatMoney(sm.price) : m.ui_free()}
+											</span>
+										</button>
+
+										{#if active}
+											<div class="border-t border-line-2 px-3.5 py-3.5">
+												{#if sm.requires_pickup_point}
+													<!-- Paštomato pasirinkimas inline -->
+													{#if savedPickupLoc && savedPickup?.shipping_method_code === sm.code && pickupPointId !== savedPickupLoc.id}
+														<button
+															type="button"
+															disabled={shipBusy}
+															onclick={() => chooseLocker(savedPickupLoc)}
+															class="mb-3 flex w-full items-center gap-x-2.5 rounded-lg border border-layer-line bg-layer px-3 py-2 text-left text-xs transition-colors hover:border-primary hover:bg-layer-hover disabled:opacity-50"
+														>
+															<MapPin class="size-4 shrink-0 text-primary" />
+															<span class="min-w-0 grow">
+																<span class="font-medium text-foreground">{savedPickupLoc.name}</span>
+																{#if savedPickupLoc.city || savedPickupLoc.street}
+																	<span class="block truncate text-muted-foreground-1">
+																		{[savedPickupLoc.city, savedPickupLoc.street].filter(Boolean).join(', ')}
+																	</span>
+																{/if}
+															</span>
+															<span class="shrink-0 font-medium text-primary">{m.acc_default_locker()}</span>
+														</button>
+													{/if}
+													<div
+														class="relative"
+														role="presentation"
+														onkeydown={(e) => e.key === 'Escape' && (lockerOpen = false)}
+													>
+														<div class="relative">
+															<MapPin class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground-1" />
+															<input
+																type="text"
+																bind:value={lockerQuery}
+																oninput={searchLockers}
+																onfocus={() => lockerOptions.length && (lockerOpen = true)}
+																aria-label={m.co_pickup_search_ph()}
+																placeholder={m.co_pickup_search_ph()}
+																class="w-full rounded-lg border border-layer-line bg-layer py-2.5 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground"
+															/>
+															{#if lockerLoading}
+																<Loader2 class="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground-1" />
+															{/if}
+														</div>
+														{#if lockerOpen && lockerOptions.length}
+															<ul class="mt-2 max-h-60 w-full overflow-y-auto rounded-lg border border-card-line bg-card divide-y divide-line-1">
+																{#each lockerOptions as loc (loc.id)}
+																	<li>
+																		<button
+																			type="button"
+																			onclick={() => chooseLocker(loc)}
+																			class="flex w-full flex-col px-3 py-2 text-left transition-colors hover:bg-layer-hover"
+																		>
+																			<span class="text-sm font-medium text-foreground">{loc.name}</span>
+																			<span class="text-xs text-muted-foreground-1">{loc.city}, {loc.street} {loc.postalCode}</span>
+																		</button>
+																	</li>
+																{/each}
+															</ul>
+														{/if}
+														{#if selectedLocker && shippingAddressId}
+															<div class="mt-3 flex items-start gap-x-2 rounded-lg border border-line-2 bg-layer px-3 py-2.5 text-sm text-foreground">
+																<Check class="mt-0.5 size-4 shrink-0 text-teal-600 dark:text-teal-400" />
+																<span>
+																	<strong>{selectedLocker.name}</strong> — {selectedLocker.city}, {selectedLocker.street} {selectedLocker.postalCode}
+																	<span class="block text-xs text-muted-foreground-1">{m.co_pickup_autofill()}</span>
+																</span>
+															</div>
+														{/if}
+													</div>
+												{:else}
+													<!-- Kurjeris / atsiėmimas — adreso pasirinkimas inline -->
+													<div>
+														{#if sm.code === 'store_pickup'}
+															<p class="mb-3 text-xs text-muted-foreground-1">
+																{m.co_store_pickup_note()}
+															</p>
+														{/if}
+														{#if savedAddresses.length && addrMode === 'saved'}
+															<div class="space-y-2">
+																{#each savedAddresses as a (a.id)}
+																	<label class="flex cursor-pointer items-start gap-x-3 rounded-lg border bg-layer p-3 transition-colors {addrSelectedId === a.id ? 'border-primary' : 'border-layer-line hover:border-line-3'}">
+																		<input type="radio" name="addr" value={a.id} bind:group={addrSelectedId} class="mt-1 accent-primary" />
+																		<span class="text-sm">
+																			<span class="font-medium text-foreground">{a.full_name}</span>
+																			{#if a.label}<span class="text-xs text-muted-foreground-1"> ({a.label})</span>{/if}
+																			<span class="block text-muted-foreground-1">{a.line1}, {a.city} {a.postal_code}</span>
+																		</span>
+																	</label>
+																{/each}
+																<button type="button" onclick={() => { addrMode = 'new'; addrModeManual = true; }} class="text-xs font-medium text-foreground underline underline-offset-4 hover:text-primary-hover">{m.co_new_address()}</button>
+															</div>
+														{:else}
+															<div class="grid grid-cols-2 gap-3">
+																<input type="text" bind:value={newAddr.full_name} aria-label={m.form_full_name()} placeholder={m.form_full_name()} class="col-span-2 rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+																<input type="text" bind:value={newAddr.line1} aria-label={m.form_street()} placeholder={m.form_street()} autocomplete="street-address" class="col-span-2 rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+																<input type="text" bind:value={newAddr.city} aria-label={m.form_city()} placeholder={m.form_city()} autocomplete="address-level2" class="rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+																<input type="text" bind:value={newAddr.postal_code} aria-label={m.form_postal()} placeholder={m.form_postal()} autocomplete="postal-code" class="rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+																<input type="tel" bind:value={newAddr.phone} aria-label={m.form_phone()} placeholder={m.form_phone()} class="col-span-2 rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+															</div>
+															{#if savedAddresses.length}
+																<button type="button" onclick={() => { addrMode = 'saved'; addrModeManual = true; }} class="mt-2 text-xs font-medium text-foreground underline underline-offset-4 hover:text-primary-hover">{m.co_saved_addresses()}</button>
+															{/if}
+														{/if}
+														<button
+															type="button"
+															onclick={chooseAddress}
+															disabled={shipBusy || (addrMode === 'saved' && !addrSelectedId) || (addrMode === 'new' && (!newAddr.full_name || !newAddr.line1 || !newAddr.city || !newAddr.postal_code))}
+															class="mt-3 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
+														>
+															{#if shipBusy}<Loader2 class="size-4 animate-spin" />{:else}{m.ui_continue()}{/if}
+														</button>
+													</div>
+												{/if}
+											</div>
+										{/if}
+									</div>
+								{/each}
+							</div>
 						{/if}
 						{#if shipError}
-							<p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-400">{shipError}</p>
+							<p role="alert" class="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{shipError}</p>
 						{/if}
 					{/if}
 				</section>
 
 				<!-- 3. Apmokėjimas -->
-				<section class="rounded-xl border border-gray-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900 {step < 3 ? 'opacity-50' : ''}">
-					<h2 class="flex items-center gap-x-2 text-base font-semibold text-gray-900 dark:text-white">
-						<span class="flex size-6 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-600">3</span>
+				<section class="rounded-xl border border-card-line bg-card p-5 sm:p-6 {step < 3 ? 'opacity-50' : ''}">
+					<h2 class="flex items-center gap-x-2.5 text-base font-semibold text-foreground">
+						<span class="flex size-6 items-center justify-center rounded-full bg-surface text-xs font-semibold text-muted-foreground-1">3</span>
 						{m.co_payment()}
 					</h2>
 
 					{#if step >= 3}
-						<div class="mt-4 space-y-2">
+						<div class="mt-4 space-y-2.5">
 							<!-- Dovanų kortelė — stored-value, gali padengti viską arba dalį -->
-							<div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-800">
+							<div class="rounded-xl border border-line-2 bg-surface p-4">
 								{#if gcApplied}
 									<div class="flex items-center justify-between gap-x-3">
-										<span class="flex items-center gap-x-2 text-sm text-gray-900 dark:text-white">
+										<span class="flex items-center gap-x-2 text-sm text-foreground">
 											<Gift class="size-4 shrink-0 text-primary" />
 											<span>
 												{m.co_gc_applied({ last4: gcApplied.code.slice(-4) })}
@@ -768,13 +935,13 @@
 										<button
 											type="button"
 											onclick={removeGiftCard}
-											class="shrink-0 text-xs font-medium text-gray-500 underline hover:text-gray-700 dark:text-neutral-400"
+											class="shrink-0 text-xs font-medium text-muted-foreground-1 underline underline-offset-4 hover:text-foreground"
 										>
 											{m.ui_remove()}
 										</button>
 									</div>
 									{#if gcApplied.balance > orderTotal}
-										<p class="mt-1.5 text-xs text-gray-500 dark:text-neutral-400">
+										<p class="mt-1.5 text-xs text-muted-foreground-1">
 											{m.co_gc_left({
 												amount: formatMoney({ ..._zeroMoney, gross: gcApplied.balance - orderTotal })
 											})}
@@ -786,78 +953,82 @@
 											type="text"
 											bind:value={gcCode}
 											onkeydown={(e) => e.key === 'Enter' && applyGiftCard()}
+											aria-label={m.co_gc_code_ph()}
 											placeholder={m.co_gc_code_ph()}
-											class="grow rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-sm uppercase tracking-wider dark:border-neutral-600 dark:bg-neutral-900 dark:text-white"
+											class="grow rounded-lg border border-layer-line bg-layer px-3.5 py-2 font-mono text-sm uppercase tracking-wider text-foreground placeholder:text-muted-foreground"
 										/>
 										<button
 											type="button"
 											onclick={applyGiftCard}
 											disabled={gcBusy || !gcCode.trim()}
-											class="shrink-0 rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-50 disabled:opacity-50"
+											class="shrink-0 rounded-lg border border-layer-line bg-layer px-4 py-2 text-sm font-medium text-layer-foreground transition-colors hover:bg-layer-hover disabled:opacity-50"
 										>
 											{#if gcBusy}<Loader2 class="size-4 animate-spin" />{:else}{m.cart_apply()}{/if}
 										</button>
 									</div>
 								{/if}
 								{#if gcError}
-									<p class="mt-1.5 text-xs text-red-600 dark:text-red-400">{gcError}</p>
+									<p role="alert" class="mt-1.5 text-xs text-destructive">{gcError}</p>
 								{/if}
 							</div>
 
 							{#if gcRemaining > 0}
 								{#each visiblePaymentOptions as opt (opt.id)}
-									<label class="flex cursor-pointer items-center gap-x-3 rounded-xl border p-3 {paymentOptionId === opt.id ? 'border-primary bg-primary-50 dark:bg-primary-500/10' : 'border-gray-200 dark:border-neutral-700'}">
-										<input type="radio" name="pm" value={opt.id} bind:group={paymentOptionId} onchange={() => refreshPreview()} />
-										{#if opt.logo_url}
-											<img src={opt.logo_url} alt="" class="h-6 w-auto shrink-0" loading="lazy" />
+									{@const active = paymentOptionId === opt.id}
+									<div class="rounded-xl border transition-colors {active ? 'border-primary bg-surface/50' : 'border-layer-line hover:border-line-3'}">
+										<label class="flex cursor-pointer items-center gap-x-3 p-3.5">
+											<input type="radio" name="pm" value={opt.id} bind:group={paymentOptionId} onchange={() => refreshPreview()} class="accent-primary" />
+											{#if opt.logo_url}
+												<img src={opt.logo_url} alt="" class="h-6 w-auto shrink-0" loading="lazy" />
+											{/if}
+											<span class="grow text-sm font-medium text-foreground">{opt.title}</span>
+										</label>
+
+										{#if active && opt.payload?.calculator_url}
+											<div class="border-t border-line-2 px-3.5 py-3.5">
+												<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+													<label for="inbank-period" class="text-sm text-muted-foreground-1">{m.co_term()}</label>
+													<select
+														id="inbank-period"
+														bind:value={inbankPeriod}
+														class="rounded-lg border border-layer-line bg-layer px-2.5 py-1.5 text-sm text-foreground"
+													>
+														{#each inbankPeriods as n (n)}
+															<option value={n}>{m.co_months({ n })}</option>
+														{/each}
+													</select>
+													{#if inbankCalcBusy}
+														<Loader2 class="size-4 animate-spin text-muted-foreground-1" />
+													{/if}
+												</div>
+												{#if inbankCalc}
+													<p class="mt-2 text-sm text-foreground">
+														<span class="font-semibold">{formatMoney({ ..._zeroMoney, gross: inbankCalc.monthly_payment })}{m.co_per_month()}</span>
+														{#if inbankCalc.total_cost}
+															<span class="ml-2 text-xs text-muted-foreground-1">{m.co_total_cost({ amount: formatMoney({ ..._zeroMoney, gross: inbankCalc.total_cost }) })}</span>
+														{/if}
+													</p>
+												{/if}
+											</div>
 										{/if}
-										<span class="grow text-sm font-medium text-gray-900 dark:text-white">{opt.title}</span>
-									</label>
+									</div>
 								{/each}
 								{#if !visiblePaymentOptions.length && !payBusy}
-									<p class="text-sm text-gray-400">{m.co_no_methods()}</p>
+									<p class="text-sm text-muted-foreground-1">{m.co_no_methods()}</p>
 								{/if}
 							{:else}
-								<p class="rounded-lg bg-green-50 px-3 py-2.5 text-sm text-green-800 dark:bg-green-500/10 dark:text-green-300">
+								<p class="rounded-lg border border-line-2 bg-surface px-3.5 py-2.5 text-sm text-foreground">
 									{m.co_gc_full()}
 								</p>
 							{/if}
-
-							{#if chosenPaymentOption?.payload?.calculator_url}
-								<div class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-800">
-									<div class="flex items-center gap-x-3">
-										<label for="inbank-period" class="text-sm text-gray-600 dark:text-neutral-300">{m.co_term()}</label>
-										<select
-											id="inbank-period"
-											bind:value={inbankPeriod}
-											class="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-900"
-										>
-											{#each inbankPeriods as n (n)}
-												<option value={n}>{m.co_months({ n })}</option>
-											{/each}
-										</select>
-										{#if inbankCalcBusy}
-											<Loader2 class="size-4 animate-spin text-gray-400" />
-										{/if}
-									</div>
-									{#if inbankCalc}
-										<p class="mt-2 text-sm text-gray-900 dark:text-white">
-											<span class="font-semibold">{formatMoney({ ..._zeroMoney, gross: inbankCalc.monthly_payment })}{m.co_per_month()}</span>
-											{#if inbankCalc.total_cost}
-												<span class="ml-2 text-xs text-gray-500">{m.co_total_cost({ amount: formatMoney({ ..._zeroMoney, gross: inbankCalc.total_cost }) })}</span>
-											{/if}
-										</p>
-									{/if}
-								</div>
-							{/if}
 						</div>
 
-						<label class="mt-4 flex cursor-pointer items-start gap-x-2 text-sm text-gray-600 dark:text-neutral-300">
-							<input type="checkbox" bind:checked={consentsChecked} class="mt-0.5" />
+						<label class="mt-4 flex cursor-pointer items-start gap-x-2 text-sm text-muted-foreground-1">
+							<input type="checkbox" bind:checked={consentsChecked} class="mt-0.5 accent-primary" />
 							<span>
 								{m.co_agree()}
 								{#each consents.filter((c) => c.required) as c, i}
-									<a href={c.url || '#'} target="_blank" rel="noopener" class="text-primary underline">{c.name}</a>{i < consents.filter((c) => c.required).length - 1 ? m.co_and() : ''}
+									<a href={c.url || '#'} target="_blank" rel="noopener" class="font-medium text-foreground underline underline-offset-4 hover:text-primary-hover">{c.name}</a>{i < consents.filter((c) => c.required).length - 1 ? m.co_and() : ''}
 								{/each}
 							</span>
 						</label>
@@ -866,7 +1037,7 @@
 							type="button"
 							onclick={confirmOrder}
 							disabled={!canConfirm}
-							class="mt-4 w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+							class="mt-4 w-full rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
 						>
 							{#if confirmBusy}
 								<Loader2 class="mx-auto size-4 animate-spin" />
@@ -875,30 +1046,32 @@
 							{/if}
 						</button>
 						{#if confirmError}
-							<p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-400">{confirmError}</p>
+							<p role="alert" class="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{confirmError}</p>
 						{/if}
 					{/if}
 				</section>
 			</div>
 
 			<!-- Suvestinė -->
-			<aside class="h-fit rounded-xl border border-gray-200 bg-gray-50 p-6 lg:col-span-2 dark:border-neutral-700 dark:bg-neutral-900">
-				<h2 class="text-base font-semibold text-gray-900 dark:text-white">{m.cart_summary()}</h2>
+			<aside class="h-fit rounded-xl border border-card-line bg-surface p-6 lg:sticky lg:top-24 lg:col-span-2">
+				<h2 class="text-base font-semibold text-foreground">{m.cart_summary()}</h2>
 
 				<ul class="mt-4 space-y-4">
 					{#each (preview?.items ?? data.cart?.items ?? []) as item (item.id)}
 						<li class="flex gap-x-3">
 							{#if item.image}
-								<img src={item.image.url} alt={item.name} class="size-14 rounded-lg bg-white object-cover" />
+								<div class="size-14 shrink-0 overflow-hidden rounded-lg border border-card-line bg-layer p-1 dark:bg-white/95">
+									<img src={item.image.url} alt={item.name} class="size-full object-contain mix-blend-multiply dark:mix-blend-normal" />
+								</div>
 							{/if}
 							<div class="min-w-0 grow">
-								<p class="text-sm text-gray-900 dark:text-white">{item.name}</p>
+								<p class="text-sm font-medium text-foreground">{item.name}</p>
 								{#if item.variant_name && item.variant_name !== item.name}
-									<p class="text-xs text-gray-500">{item.variant_name}</p>
+									<p class="text-xs text-muted-foreground-1">{item.variant_name}</p>
 								{/if}
-								<p class="text-xs text-gray-400">{item.qty} × {formatMoney(item.unit_price)}</p>
+								<p class="text-xs text-muted-foreground-1">{item.qty} × {formatMoney(item.unit_price)}</p>
 							</div>
-							<span class="text-sm font-medium text-gray-900 dark:text-white">{formatMoney(item.line_total)}</span>
+							<span class="text-sm font-medium text-foreground">{formatMoney(item.line_total)}</span>
 						</li>
 					{/each}
 				</ul>
@@ -908,33 +1081,34 @@
 					<input
 						type="text"
 						bind:value={couponCode}
+						aria-label={m.cart_coupon()}
 						placeholder={m.cart_coupon()}
-						class="min-w-0 grow rounded-lg border border-gray-200 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
+						class="min-w-0 grow rounded-lg border border-layer-line bg-layer px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
 					/>
 					<button
 						type="button"
 						onclick={refreshPreview}
 						disabled={previewBusy || !shippingAddressId}
-						class="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white disabled:opacity-50 dark:border-neutral-600 dark:text-neutral-200"
+						class="shrink-0 rounded-lg border border-layer-line bg-layer px-3 py-2 text-sm font-medium text-layer-foreground transition-colors hover:bg-layer-hover disabled:opacity-50"
 						>{m.cart_apply()}</button
 					>
 				</div>
 				{#if couponError}
-					<p class="mt-1.5 text-xs text-red-600">{couponError}</p>
+					<p role="alert" class="mt-1.5 text-xs text-destructive">{couponError}</p>
 				{:else if couponApplied && preview?.discount_total && preview.discount_total.gross > 0}
-					<p class="mt-1.5 text-xs text-green-600">{m.co_coupon_applied({ code: couponApplied })}</p>
+					<p class="mt-1.5 text-xs text-teal-700 dark:text-teal-400">{m.co_coupon_applied({ code: couponApplied })}</p>
 				{/if}
 
-				<dl class="mt-5 space-y-2.5 border-t border-gray-200 pt-4 text-sm dark:border-neutral-700">
+				<dl class="mt-5 space-y-2.5 border-t border-line-2 pt-4 text-sm">
 					<div class="flex justify-between">
-						<dt class="text-gray-500 dark:text-neutral-400">{m.cart_items()}</dt>
-						<dd class="font-medium text-gray-900 dark:text-white">
+						<dt class="text-muted-foreground-1">{m.cart_items()}</dt>
+						<dd class="font-medium text-foreground">
 							{formatMoney(preview?.items_total ?? data.cart?.items_total)}
 						</dd>
 					</div>
 					<div class="flex justify-between">
-						<dt class="text-gray-500 dark:text-neutral-400">{m.cart_shipping()}</dt>
-						<dd class="font-medium text-gray-900 dark:text-white">
+						<dt class="text-muted-foreground-1">{m.cart_shipping()}</dt>
+						<dd class="font-medium text-foreground">
 							{#if preview}
 								{preview.shipping_total.gross > 0 ? formatMoney(preview.shipping_total) : m.ui_free()}
 							{:else if shippingMethod}
@@ -945,38 +1119,38 @@
 						</dd>
 					</div>
 					{#if preview?.discount_total && preview.discount_total.gross > 0}
-						<div class="flex justify-between text-green-600">
+						<div class="flex justify-between text-teal-700 dark:text-teal-400">
 							<dt>{m.co_discount()}</dt>
 							<dd>−{formatMoney(preview.discount_total)}</dd>
 						</div>
 					{/if}
-					{#each preview?.fees ?? [] as f (f.code)}
+					{#each summaryFees as f (f.code)}
 						<div class="flex justify-between">
-							<dt class="text-gray-500 dark:text-neutral-400">{f.name}</dt>
-							<dd class="font-medium text-gray-900 dark:text-white">{formatMoney(f.amount)}</dd>
+							<dt class="text-muted-foreground-1">{f.name}</dt>
+							<dd class="font-medium text-foreground">{formatMoney(f.amount)}</dd>
 						</div>
 					{/each}
-					<div class="flex justify-between border-t border-gray-200 pt-2.5 dark:border-neutral-700">
-						<dt class="font-semibold text-gray-900 dark:text-white">{m.cart_total()}</dt>
-						<dd class="text-lg font-bold text-gray-900 dark:text-white">
-							{formatMoney(preview?.order_total ?? data.cart?.items_total)}
+					<div class="flex justify-between border-t border-line-2 pt-2.5">
+						<dt class="font-semibold text-foreground">{m.cart_total()}</dt>
+						<dd class="text-lg font-semibold text-foreground">
+							{formatMoney(summaryTotal)}
 						</dd>
 					</div>
 					{#if gcApplied}
-						<div class="flex justify-between text-green-600">
+						<div class="flex justify-between text-teal-700 dark:text-teal-400">
 							<dt>{m.co_gift_card()}</dt>
 							<dd>−{formatMoney({ ..._zeroMoney, gross: gcCover })}</dd>
 						</div>
-						<div class="flex justify-between border-t border-gray-200 pt-2.5 dark:border-neutral-700">
-							<dt class="font-semibold text-gray-900 dark:text-white">{m.co_left_to_pay()}</dt>
-							<dd class="text-lg font-bold text-gray-900 dark:text-white">
+						<div class="flex justify-between border-t border-line-2 pt-2.5">
+							<dt class="font-semibold text-foreground">{m.co_left_to_pay()}</dt>
+							<dd class="text-lg font-semibold text-foreground">
 								{formatMoney({ ..._zeroMoney, gross: gcRemaining })}
 							</dd>
 						</div>
 					{/if}
 				</dl>
 				{#if previewBusy}
-					<p class="mt-2 flex items-center gap-1.5 text-xs text-gray-400">
+					<p class="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground-1">
 						<Loader2 class="size-3 animate-spin" /> {m.co_recalc()}
 					</p>
 				{/if}

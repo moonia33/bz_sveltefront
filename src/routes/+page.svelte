@@ -9,6 +9,7 @@
 	import type { CategoryOut, ProductListOut } from '#lib/api/types';
 	import { lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
+	import { jsonLd } from '#lib/seo';
 
 	let { data } = $props();
 
@@ -20,6 +21,68 @@
 			m.home_desc()
 	);
 	const canonical = $derived(`${data.origin}/`);
+
+	const heroSlides = $derived(
+		sections
+			.filter((s) => s.type === 'hero')
+			.flatMap((s) => (s.payload?.slides ?? []) as HomeSlide[])
+	);
+	const hasHeroH1 = $derived(Boolean(heroSlides[0]?.title));
+	const ogImage = $derived(heroSlides[0]?.image?.src || '');
+	const hasProductGrid = $derived(
+		sections.some((s) => s.type === 'product_grid' && (s.items?.length ?? 0) > 0)
+	);
+
+	const homeJsonLd = $derived({
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'Organization',
+				name: 'Baltijos Žvynas',
+				url: canonical
+			},
+			{
+				'@type': 'WebSite',
+				name: 'Baltijos Žvynas',
+				url: canonical,
+				potentialAction: {
+					'@type': 'SearchAction',
+					target: `${data.origin}${lh('/katalogas')}?q={search_term_string}`,
+					'query-input': 'required name=search_term_string'
+				}
+			}
+		]
+	});
+
+	let nlEmail = $state('');
+	let nlState = $state<'idle' | 'busy' | 'ok' | 'err'>('idle');
+	let nlMsg = $state('');
+
+	async function subscribeHome(e: SubmitEvent) {
+		e.preventDefault();
+		if (nlState === 'busy' || !nlEmail.trim()) return;
+		nlState = 'busy';
+		nlMsg = '';
+		try {
+			const res = await fetch('/api/v1/newsletter/subscribe', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ email: nlEmail.trim(), source: 'home' })
+			});
+			const body = await res.json().catch(() => null);
+			if (!res.ok) {
+				nlState = 'err';
+				nlMsg = body?.detail || m.newsletter_fail();
+			} else {
+				nlState = 'ok';
+				nlEmail = '';
+				nlMsg = m.newsletter_ok();
+			}
+		} catch {
+			nlState = 'err';
+			nlMsg = m.newsletter_fail();
+		}
+	}
 
 	function productGridHref(payload: Record<string, unknown>): string {
 		const source = payload?.source;
@@ -59,9 +122,16 @@
 	<meta property="og:description" content={description} />
 	<meta property="og:type" content="website" />
 	<meta property="og:url" content={canonical} />
+	{#if ogImage}
+		<meta property="og:image" content={ogImage} />
+	{/if}
+	{@html jsonLd(homeJsonLd)}
 </svelte:head>
 
 {#if sections.length}
+	{#if !hasHeroH1}
+		<h1 class="sr-only">{title}</h1>
+	{/if}
 	{#each sections as section, i (i)}
 		{#if section.type === 'hero'}
 			<div class="pt-4 sm:pt-6 w-full max-w-340 px-4 sm:px-6 lg:px-8 mx-auto">
@@ -129,31 +199,34 @@
 						<label for="home-newsletter" class="font-medium text-foreground"
 							>{String(section.payload?.title ?? m.nl_subscribe_title())}</label
 						>
-						<MissingFeature
-							compact
-							feature="Naujienlaiškio prenumerata"
-							endpoint="POST /newsletter/subscribe"
-						/>
 					</div>
-					<form
-						class="flex items-center gap-2"
-						onsubmit={(e) => {
-							e.preventDefault();
-						}}
-					>
+					<form class="flex items-center gap-2" onsubmit={subscribeHome}>
 						<input
 							id="home-newsletter"
 							type="email"
 							required
+							bind:value={nlEmail}
+							disabled={nlState === 'busy'}
 							placeholder={String(section.payload?.placeholder ?? m.nl_email_ph())}
-							class="py-3 px-4 block w-full bg-transparent border border-layer-line rounded-lg sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-line-3"
+							class="py-3 px-4 block w-full bg-layer border border-layer-line rounded-lg sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary-focus focus-visible:ring-2 focus-visible:ring-primary-focus/25"
 						/>
 						<button
 							type="submit"
-							class="py-3 px-4 whitespace-nowrap inline-flex justify-center items-center gap-x-2 sm:text-sm font-medium rounded-lg bg-secondary border border-secondary-line text-secondary-foreground hover:bg-secondary-hover focus:outline-hidden focus:bg-secondary-focus"
+							disabled={nlState === 'busy'}
+							class="py-3 px-4 whitespace-nowrap inline-flex justify-center items-center gap-x-2 sm:text-sm font-medium rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
 							>{m.nl_subscribe()}</button
 						>
 					</form>
+					{#if nlMsg}
+						<p
+							role={nlState === 'err' ? 'alert' : 'status'}
+							class="mt-2 text-center text-xs {nlState === 'err'
+								? 'text-destructive'
+								: 'text-muted-foreground-1'}"
+						>
+							{nlMsg}
+						</p>
+					{/if}
 				</div>
 			</div>
 		{:else}
@@ -162,6 +235,15 @@
 			</div>
 		{/if}
 	{/each}
+	{#if !hasProductGrid && data.newest?.items?.length}
+		<div class="pt-14 lg:pt-20 w-full max-w-340 px-4 sm:px-6 lg:px-8 mx-auto">
+			<ProductRow
+				products={data.newest.items}
+				title={m.home_newest()}
+				href={lh('/katalogas?sort=-created')}
+			/>
+		</div>
+	{/if}
 {:else}
 	<!-- Fallback: homebuilder page not configured -->
 	<div class="pt-4 sm:pt-6 w-full max-w-340 px-4 sm:px-6 lg:px-8 mx-auto">

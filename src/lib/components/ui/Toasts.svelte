@@ -10,7 +10,7 @@
 	{#each $toasts as t (t.id)}
 		<div
 			transition:fly={{ x: 24, duration: 200 }}
-			class="pointer-events-auto w-full max-w-xs rounded-xl border border-gray-200 bg-white p-4 shadow-lg dark:border-neutral-700 dark:bg-neutral-800"
+			class="pointer-events-auto w-full max-w-xs rounded-xl border border-card-line bg-card p-4 shadow-lg"
 			role="alert"
 			tabindex="-1"
 		>
@@ -30,7 +30,7 @@
 					</svg>
 				{:else if t.kind === 'error'}
 					<svg
-						class="mt-0.5 size-4 shrink-0 text-red-500"
+						class="mt-0.5 size-4 shrink-0 text-destructive"
 						xmlns="http://www.w3.org/2000/svg"
 						width="16"
 						height="16"
@@ -56,7 +56,7 @@
 					</svg>
 				{/if}
 				<div class="grow">
-					<p class="text-sm text-gray-800 dark:text-white">{t.message}</p>
+					<p class="text-sm text-foreground">{t.message}</p>
 				</div>
 			</div>
 		</div>

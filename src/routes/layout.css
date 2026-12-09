@@ -24,3 +24,11 @@
 		'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+/* Matomas klaviatūros fokusas (WCAG 2.2 AA), kai komponentas nenustato savo ring'o. */
+@layer base {
+	:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+		outline: 2px solid var(--primary-focus);
+		outline-offset: 2px;
+	}
+}
+

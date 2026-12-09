@@ -309,13 +309,15 @@
 	$effect(() => {
 		if (preview || earlyFeesLoaded || !me || !contactDone || isDigital) return;
 		const refAddr = savedAddresses[0];
-		const refMethod = shippingMethod ?? methods[0];
+		const refMethod =
+			methods.find((sm) => !sm.requires_pickup_point) ??
+			(savedPickupMethod && savedPickupLoc ? savedPickupMethod : null);
 		if (!refAddr || !refMethod) return;
 		earlyFeesLoaded = true;
 		api<CheckoutPreviewOut>('/checkout/preview', {
 			shipping_address_id: refAddr.id,
 			shipping_method: refMethod.code,
-			pickup_point_id: null,
+			pickup_point_id: refMethod.requires_pickup_point ? (savedPickupLoc?.id ?? null) : null,
 			payment_method: 'bank_transfer',
 			coupon_code: couponCode.trim() || null
 		})

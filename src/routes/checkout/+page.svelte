@@ -810,7 +810,11 @@
 															<span class="shrink-0 font-medium text-primary">{m.acc_default_locker()}</span>
 														</button>
 													{/if}
-													<div class="relative">
+													<div
+														class="relative"
+														role="presentation"
+														onkeydown={(e) => e.key === 'Escape' && (lockerOpen = false)}
+													>
 														<div class="relative">
 															<MapPin class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground-1" />
 															<input
@@ -818,7 +822,6 @@
 																bind:value={lockerQuery}
 																oninput={searchLockers}
 																onfocus={() => lockerOptions.length && (lockerOpen = true)}
-																onkeydown={(e) => e.key === 'Escape' && (lockerOpen = false)}
 																aria-label={m.co_pickup_search_ph()}
 																placeholder={m.co_pickup_search_ph()}
 																class="w-full rounded-lg border border-layer-line bg-layer py-2.5 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground"

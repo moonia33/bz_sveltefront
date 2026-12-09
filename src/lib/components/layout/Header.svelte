@@ -168,9 +168,9 @@
 	};
 
 	const navPill =
-		'py-2 px-3 flex items-center gap-x-1.5 text-sm whitespace-nowrap text-navbar-nav-foreground rounded-full hover:bg-navbar-nav-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus';
+		'py-2 px-3 flex items-center gap-x-1.5 text-sm whitespace-nowrap text-navbar-nav-foreground rounded-full hover:bg-navbar-nav-hover focus-visible:outline-2 focus-visible:outline-transparent focus-visible:ring-2 focus-visible:ring-primary-focus';
 	const widgetBtn =
-		'flex flex-col justify-center items-center gap-1 min-w-10 sm:min-w-14 min-h-8 text-xs rounded-full text-foreground hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus';
+		'flex flex-col justify-center items-center gap-1 min-w-10 sm:min-w-14 min-h-8 text-xs rounded-full text-foreground hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-transparent focus-visible:ring-2 focus-visible:ring-primary-focus';
 
 	function toggleTheme() {
 		const dark = document.documentElement.classList.toggle('dark');
@@ -224,7 +224,7 @@
 			<div class="order-1 md:w-auto flex items-center gap-x-1">
 				<a
 					href="/"
-					class="flex items-center rounded-md font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus"
+					class="flex items-center rounded-md font-semibold focus-visible:outline-2 focus-visible:outline-transparent focus-visible:ring-2 focus-visible:ring-primary-focus"
 					aria-label={shopName}
 				>
 					<img

@@ -57,7 +57,7 @@
 	] as const);
 
 	const btn =
-		'py-2.5 px-4 inline-flex justify-center items-center text-sm font-medium rounded-lg focus:outline-hidden';
+		'py-2 px-3.5 sm:py-2.5 sm:px-4 inline-flex justify-center items-center text-xs sm:text-sm font-medium rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus focus-visible:ring-offset-2 focus-visible:ring-offset-card';
 </script>
 
 {#if visible}
@@ -65,15 +65,15 @@
 		role="dialog"
 		aria-modal="false"
 		aria-labelledby="cookie-banner-title"
-		class="fixed inset-x-0 bottom-0 z-[80] p-3 md:p-4 mb-14 md:mb-0"
+		class="fixed inset-x-0 bottom-0 z-[60] p-2.5 sm:p-4 mb-14 md:mb-0"
 	>
 		<div
-			class="mx-auto max-w-3xl max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-xl border border-card-line bg-card p-4 md:p-5 shadow-xl text-sm"
+			class="mx-auto max-w-3xl max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-xl border border-card-line bg-card p-3.5 sm:p-5 shadow-xl text-xs sm:text-sm"
 		>
-			<h2 id="cookie-banner-title" class="font-medium text-base text-foreground">{m.cookie_title()}</h2>
-			<p class="mt-1 text-muted-foreground-1">
+			<h2 id="cookie-banner-title" class="font-medium text-sm sm:text-base text-foreground">{m.cookie_title()}</h2>
+			<p class="mt-1 leading-relaxed text-muted-foreground-1">
 				{m.cookie_text()}
-				<a class="underline hover:text-foreground" href={lh(privacyUrl)}>{m.cookie_policy()}</a>
+				<a class="underline underline-offset-2 hover:text-foreground" href={lh(privacyUrl)}>{m.cookie_policy()}</a>
 			</p>
 
 			{#if detailed}
@@ -102,19 +102,19 @@
 				</ul>
 			{/if}
 
-			<div class="mt-4 flex flex-wrap gap-2">
+			<div class="mt-3 sm:mt-4 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2">
 				<button type="button" class="{btn} bg-primary text-primary-foreground hover:bg-primary-hover" onclick={() => save(all(true), 'accept_all')}>
 					{m.cookie_accept_all()}
 				</button>
-				<button type="button" class="{btn} bg-primary text-primary-foreground hover:bg-primary-hover" onclick={() => save(all(false), 'reject_all')}>
+				<button type="button" class="{btn} border border-layer-line bg-layer text-layer-foreground hover:bg-layer-hover" onclick={() => save(all(false), 'reject_all')}>
 					{m.cookie_reject_all()}
 				</button>
 				{#if detailed}
-					<button type="button" class="{btn} border border-layer-line bg-layer text-layer-foreground hover:bg-layer-hover" onclick={() => save({ ...choice }, 'custom')}>
+					<button type="button" class="{btn} col-span-2 sm:col-span-1 border border-layer-line bg-layer text-layer-foreground hover:bg-layer-hover" onclick={() => save({ ...choice }, 'custom')}>
 						{m.cookie_save()}
 					</button>
 				{:else}
-					<button type="button" class="{btn} border border-layer-line bg-layer text-layer-foreground hover:bg-layer-hover" onclick={() => (detailed = true)}>
+					<button type="button" class="col-span-2 sm:col-span-1 py-1.5 sm:py-2.5 sm:px-3 text-center text-xs sm:text-sm font-medium text-muted-foreground-1 underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus rounded-lg" onclick={() => (detailed = true)}>
 						{m.cookie_settings()}
 					</button>
 				{/if}

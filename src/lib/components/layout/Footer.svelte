@@ -50,7 +50,6 @@
 			id: -4, kind: 'link', label: m.footer_contacts(), url: '', icon: '',
 			badge: '', highlight: false, new_tab: false, show_in: 'all',
 			children: [
-				{ id: -41, kind: 'link', label: '+370 600 00000', url: 'tel:+37060000000', icon: '', badge: '', highlight: false, new_tab: false, show_in: 'all', children: [] },
 				{ id: -42, kind: 'link', label: 'info@baltijoszvynas.lt', url: 'mailto:info@baltijoszvynas.lt', icon: '', badge: '', highlight: false, new_tab: false, show_in: 'all', children: [] },
 				{ id: -43, kind: 'link', label: m.footer_store_contacts(), url: '/parduotuves', icon: '', badge: '', highlight: false, new_tab: false, show_in: 'all', children: [] }
 			]

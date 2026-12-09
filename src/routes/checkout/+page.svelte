@@ -215,6 +215,7 @@
 		shippingAddressId = null;
 		pickupPointId = null;
 		lockerOptions = [];
+		preview = null;
 		await chooseLocker(savedPickupLoc);
 	}
 

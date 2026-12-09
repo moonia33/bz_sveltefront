@@ -18,6 +18,7 @@
 	import { shopLogoUrl } from '#lib/shop';
 	import { jsonLd } from '#lib/seo';
 	import { browser } from '$app/env';
+	import { lh } from '#lib/i18n/instance';
 	import 'photoswipe/dist/photoswipe.css';
 	import {
 		Check,
@@ -30,7 +31,7 @@
 		Package,
 		Play,
 		ShieldCheck,
-		Shirt,
+		Layers,
 		ShoppingCart,
 		Store,
 		Undo2,
@@ -650,7 +651,7 @@
 
 						<!-- Preview -->
 						<div
-							class="relative grow overflow-hidden h-137.5 sm:h-175 order-1 sm:order-2 bg-surface rounded-lg"
+							class="relative grow overflow-hidden aspect-square max-h-[360px] sm:aspect-auto sm:max-h-none sm:h-140 lg:h-160 order-1 sm:order-2 rounded-xl border border-card-line bg-surface/70 p-3 sm:p-4 dark:bg-white/95"
 						>
 							{#key activeSlide}
 								{#if slide?.kind === 'image'}
@@ -755,7 +756,7 @@
 								class="py-1.5 px-2 flex items-center gap-x-1.5 bg-layer font-medium text-xs text-layer-foreground rounded-full shadow-2xs"
 								href="#rekomendacijos"
 							>
-								<Shirt class="shrink-0 size-4" />
+								<Layers class="shrink-0 size-4" />
 								{m.pdp_pair_with()}
 								<ChevronDown class="shrink-0 size-4" />
 							</a>
@@ -911,7 +912,7 @@
 
 		<!-- Dešinė: sticky sidebar -->
 		<div class="order-2 lg:col-span-1">
-			<div class="pt-14 lg:pt-0 lg:pb-20 lg:ps-10 lg:sticky lg:top-20">
+			<div class="pt-6 lg:pt-0 lg:pb-20 lg:ps-10 lg:sticky lg:top-20">
 				<!-- Product Details -->
 				{#if product.category}
 					<p class="mb-1 text-sm text-muted-foreground-1">
@@ -931,7 +932,7 @@
 
 				{#if product.brand}
 					<a
-						href="/g/{product.brand.slug}"
+						href={lh(`/g/${product.brand.slug}`)}
 						class="mt-2 inline-flex items-center gap-x-2 text-sm text-muted-foreground-1 hover:text-foreground focus:outline-hidden focus:text-foreground"
 					>
 						{#if product.brand.logo_thumb_url || product.brand.logo_url}
@@ -984,9 +985,11 @@
 					</p>
 				{/if}
 
-				<p class="mt-1 text-xs text-muted-foreground-1">
-					{m.pdp_code({ sku: selectedVariant?.sku ?? product.sku })}
-				</p>
+				{#if (selectionComplete && selectedVariant?.sku) || (variants.length <= 1 && product.sku)}
+					<p class="mt-1 text-xs text-muted-foreground-1">
+						{m.pdp_code({ sku: selectedVariant?.sku ?? product.sku })}
+					</p>
+				{/if}
 
 				<!-- Purchase card: variantai + likučiai + krepšelis atskirti nuo
 				informacinės dalies -->
@@ -1029,11 +1032,11 @@
 				>
 					{#if optionGroups.length > 0 && !selectionComplete}
 						<div
-							class="mt-5 rounded-lg border border-teal-200 bg-teal-100 p-4 text-sm text-teal-800 dark:border-teal-900 dark:bg-teal-500/20 dark:text-teal-400"
-							role="alert"
+							class="mt-1 rounded-lg border border-line-2 bg-surface px-3.5 py-2.5 text-sm text-foreground"
+							role="status"
 						>
-							<span class="font-bold">{m.pdp_choose()}</span>
-							{missingGroups.map((g) => g.name).join(', ')}
+							<span class="font-medium text-muted-foreground-1">{m.pdp_choose()}</span>
+							<span class="font-medium">{missingGroups.map((g) => g.name).join(', ')}</span>
 						</div>
 					{/if}
 					{#each optionGroups as group, gi (group.code)}

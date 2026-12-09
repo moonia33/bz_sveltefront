@@ -428,7 +428,8 @@
 						<input
 							type="search"
 							bind:value={brandQuery}
-							placeholder={m.nav_search_placeholder()}
+							aria-label={m.flt_brand()}
+							placeholder={m.flt_brand()}
 							class="w-full py-1.5 ps-3 pe-8 text-sm rounded-lg border border-layer-line bg-transparent text-foreground placeholder:text-muted-foreground-2 focus:outline-hidden focus:border-line-3"
 						/>
 						{#if brandQuery}

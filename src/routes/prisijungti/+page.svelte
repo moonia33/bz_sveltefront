@@ -61,21 +61,22 @@
 
 <svelte:head>
 	<title>{m.nav_login()} — Baltijos Žvynas</title>
+	<meta name="robots" content="noindex,nofollow" />
 </svelte:head>
 
-<div class="mx-auto max-w-md px-4 py-16 sm:px-6">
+<div class="mx-auto max-w-md px-4 py-12 sm:px-6 sm:py-16">
 	<div
-		class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8 dark:border-neutral-700 dark:bg-neutral-900"
+		class="rounded-2xl border border-card-line bg-card p-6 shadow-xs sm:p-8"
 	>
-		<h1 class="text-xl font-bold text-gray-900 dark:text-white">{m.nav_login()}</h1>
-		<p class="mt-1 text-sm text-gray-500 dark:text-neutral-400">
+		<h1 class="text-xl font-semibold tracking-tight text-foreground">{m.nav_login()}</h1>
+		<p class="mt-1.5 text-sm text-muted-foreground-1">
 			{m.login_intro()}
 		</p>
 
 		{#if step === 'request'}
 			<form class="mt-6 space-y-4" onsubmit={requestOtp}>
 				<div>
-					<label for="email" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-neutral-300"
+					<label for="email" class="mb-1.5 block text-sm font-medium text-foreground"
 						>{m.form_email()}</label
 					>
 					<input
@@ -85,13 +86,13 @@
 						required
 						autocomplete="email"
 						placeholder={m.login_email_ph()}
-						class="block w-full rounded-lg border-gray-200 px-3 py-2.5 text-sm focus:border-primary-focus focus:ring-primary-focus dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+						class="block w-full rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus/25"
 					/>
 				</div>
 				<button
 					type="submit"
 					disabled={busy || !email.trim()}
-					class="flex w-full items-center justify-center gap-x-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+					class="flex w-full items-center justify-center gap-x-2 rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
 				>
 					{#if busy}<Loader2 class="size-4 animate-spin" />{/if}
 					{m.login_get_code()}
@@ -100,12 +101,12 @@
 		{:else}
 			<form class="mt-6 space-y-4" onsubmit={verifyOtp}>
 				<div
-					class="flex items-center gap-x-2 rounded-lg bg-green-50 px-3 py-2.5 text-sm text-green-800 dark:bg-green-500/10 dark:text-green-400"
+					class="flex items-center gap-x-2 rounded-lg border border-line-2 bg-surface px-3 py-2.5 text-sm text-foreground"
 				>
-					<MailCheck class="size-4 shrink-0" /> {message}
+					<MailCheck class="size-4 shrink-0 text-primary" /> {message}
 				</div>
 				<div>
-					<label for="email2" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-neutral-300"
+					<label for="email2" class="mb-1.5 block text-sm font-medium text-foreground"
 						>{m.form_email()}</label
 					>
 					<input
@@ -114,11 +115,11 @@
 						bind:value={email}
 						required
 						autocomplete="email"
-						class="block w-full rounded-lg border-gray-200 px-3 py-2.5 text-sm focus:border-primary-focus focus:ring-primary-focus dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+						class="block w-full rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus/25"
 					/>
 				</div>
 				<div>
-					<label for="code" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-neutral-300"
+					<label for="code" class="mb-1.5 block text-sm font-medium text-foreground"
 						>{m.login_code()}</label
 					>
 					<input
@@ -129,13 +130,13 @@
 						required
 						autocomplete="one-time-code"
 						placeholder="••••••"
-						class="block w-full rounded-lg border-gray-200 px-3 py-2.5 text-center text-lg font-semibold tracking-[0.3em] focus:border-primary-focus focus:ring-primary-focus dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+						class="block w-full rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-center text-lg font-semibold tracking-[0.3em] text-foreground placeholder:text-muted-foreground focus-visible:border-primary-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus/25"
 					/>
 				</div>
 				<button
 					type="submit"
 					disabled={busy || !code.trim()}
-					class="flex w-full items-center justify-center gap-x-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+					class="flex w-full items-center justify-center gap-x-2 rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
 				>
 					{#if busy}<Loader2 class="size-4 animate-spin" />{/if}
 					{m.nav_login()}
@@ -148,7 +149,7 @@
 							code = '';
 							error = null;
 						}}
-						class="text-gray-500 underline hover:text-gray-700 dark:text-neutral-400"
+						class="text-muted-foreground-1 underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus"
 						>{m.co_change_email()}</button
 					>
 					<button
@@ -162,14 +163,18 @@
 								error = m.co_err_send_code();
 							}
 						}}
-						class="text-primary underline">{m.login_resend()}</button
+						class="font-medium text-foreground underline underline-offset-4 hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus"
+						>{m.login_resend()}</button
 					>
 				</div>
 			</form>
 		{/if}
 
 		{#if error}
-			<p class="mt-4 rounded-lg bg-primary-100 px-3 py-2.5 text-sm text-primary dark:bg-primary-100/10 dark:text-primary">
+			<p
+				role="alert"
+				class="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
+			>
 				{error}
 			</p>
 		{/if}

@@ -218,7 +218,7 @@
 
 <header class="sticky top-0 z-50 flex flex-col bg-navbar border-b border-navbar-line">
 	<!-- Main row -->
-	<div class="max-w-340 basis-full w-full mx-auto py-3 px-4 sm:px-6 lg:px-8">
+	<div class="max-w-340 basis-full w-full mx-auto py-2 sm:py-2.5 px-4 sm:px-6 lg:px-8">
 		<div class="w-full flex md:flex-nowrap md:items-center gap-2 lg:gap-6">
 			<!-- Logo -->
 			<div class="order-1 md:w-auto flex items-center gap-x-1">
@@ -230,9 +230,9 @@
 					<img
 						src={logoUrl}
 						alt={shopName}
-						width="72"
-						height="72"
-						class="h-18 w-auto rounded-md bg-white/95 p-0.5 object-contain dark:ring-1 dark:ring-line-2"
+						width="48"
+						height="48"
+						class="h-11 sm:h-12 w-auto rounded-md bg-white/95 p-0.5 object-contain dark:ring-1 dark:ring-line-2"
 					/>
 				</a>
 			</div>

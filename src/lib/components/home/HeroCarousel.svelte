@@ -36,14 +36,14 @@
 		onmouseenter={() => (paused = true)}
 		onmouseleave={() => (paused = false)}
 	>
-		<div class="relative overflow-hidden w-full h-120 md:h-160 bg-surface rounded-xl">
+		<div class="relative overflow-hidden w-full h-96 sm:h-120 md:h-144 bg-surface rounded-xl">
 			<div
 				class="absolute top-0 bottom-0 inset-s-0 w-full flex flex-nowrap transition-transform duration-700"
 				style:transform="translateX(-{i * 100}%)"
 			>
 				{#each slides as slide, idx (idx)}
 					<div class="w-full shrink-0">
-						<div class="h-120 md:h-160 relative">
+						<div class="h-96 sm:h-120 md:h-144 relative">
 							{#if slide.image?.src}
 								<img
 									class="absolute inset-0 size-full object-cover rounded-xl"
@@ -54,30 +54,38 @@
 									decoding="async"
 								/>
 							{/if}
-							<div class="absolute inset-0 bg-black/25 rounded-xl"></div>
 							<div
-								class="relative z-10 text-center size-full max-w-lg mx-auto px-12 flex flex-col justify-center items-center"
+								class="absolute inset-0 rounded-xl bg-gradient-to-t from-black/55 via-black/25 to-black/10"
+							></div>
+							<div
+								class="relative z-10 text-center size-full max-w-xl mx-auto px-8 sm:px-12 flex flex-col justify-center items-center"
 							>
 								{#if slide.title}
-									<h2
-										class="font-semibold text-3xl sm:text-4xl lg:text-5xl text-white"
-									>
-										{slide.title}
-									</h2>
+									{#if idx === 0}
+										<h1
+											class="font-semibold tracking-tight text-3xl sm:text-4xl lg:text-5xl text-white drop-shadow-xs"
+										>
+											{slide.title}
+										</h1>
+									{:else}
+										<h2
+											class="font-semibold tracking-tight text-3xl sm:text-4xl lg:text-5xl text-white drop-shadow-xs"
+										>
+											{slide.title}
+										</h2>
+									{/if}
 								{/if}
 								{#if slide.subtitle}
-									<p class="mt-3 text-sm md:text-base text-white">{slide.subtitle}</p>
+									<p class="mt-3 text-sm md:text-base text-white/90">{slide.subtitle}</p>
 								{/if}
 								{#if slide.cta?.url}
-									<div class="mt-5 md:mt-10">
-										<div class="flex flex-wrap justify-center gap-5 lg:gap-10">
-											<a
-												class="text-sm md:text-base text-white underline underline-offset-4 hover:text-white/80 focus:outline-hidden focus:text-white/80"
-												href={slide.cta.url}
-											>
-												{slide.cta.label || m.hero_cta()}
-											</a>
-										</div>
+									<div class="mt-6 md:mt-8">
+										<a
+											class="inline-flex items-center justify-center rounded-lg bg-white/95 px-6 py-3 text-sm font-medium text-gray-900 shadow-xs backdrop-blur-xs transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/40"
+											href={slide.cta.url}
+										>
+											{slide.cta.label || m.hero_cta()}
+										</a>
 									</div>
 								{/if}
 							</div>

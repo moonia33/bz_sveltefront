@@ -191,7 +191,7 @@
 	>
 		<div class="min-w-0 grow">
 			{#if promoUrl}
-				<a href={promoUrl} class="hover:underline">{promoText}</a>
+				<a href={promoUrl} class="rounded-sm hover:underline focus-visible:outline-white dark:focus-visible:outline-primary-focus">{promoText}</a>
 			{:else}
 				{promoText}
 			{/if}
@@ -206,7 +206,7 @@
 						lang={l.language_code}
 						title={LANG_NAMES[l.language_code] ?? l.language_code}
 						aria-current={l.current ? 'true' : undefined}
-						class="rounded-sm px-1.5 py-0.5 uppercase tracking-wide {l.current
+						class="rounded-sm px-1.5 py-0.5 uppercase tracking-wide focus-visible:outline-white dark:focus-visible:outline-primary-focus {l.current
 							? 'font-semibold'
 							: 'opacity-70 hover:opacity-100'}">{l.language_code}</a
 					>

@@ -5,6 +5,7 @@
 	import { Heart } from '@lucide/svelte';
 	import { formatMoney } from '#lib/money';
 	import { shopLogoUrl } from '#lib/shop';
+	import { lh } from '#lib/i18n/instance';
 	import type { ProductListOut, ShopConfigOut } from '#lib/api/types';
 	import { m } from '#lib/paraglide/messages';
 
@@ -15,7 +16,7 @@
 	}: { product: ProductListOut; priority?: boolean; lcp?: boolean } = $props();
 
 	const img = $derived(product.images?.[0]);
-	const href = $derived(`/p/${product.slug}`);
+	const href = $derived(lh(`/p/${product.slug}`));
 	const logoUrl = $derived(
 		shopLogoUrl(page.data.shopConfig as ShopConfigOut | undefined)
 	);
@@ -49,62 +50,62 @@
 	}
 </script>
 
-<div class="group relative">
-	<div class="relative">
-		<a class="block rounded-xl focus:outline-hidden" {href} tabindex="-1" aria-hidden="true">
-			{#if img}
-				<picture>
-					{#if img.avif_srcset?.length}<source srcset={srcset(img.avif_srcset)} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" type="image/avif" />{:else if img.avif_url}<source srcset={img.avif_url} type="image/avif" />{/if}
-					{#if img.webp_srcset?.length}<source srcset={srcset(img.webp_srcset)} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" type="image/webp" />{:else if img.webp_url}<source srcset={img.webp_url} type="image/webp" />{/if}
-					<img
-						src={img.url}
-						alt={img.alt_text || product.name}
-						width="560"
-						height="560"
-						decoding="async"
-						loading={priority ? 'eager' : 'lazy'}
-						fetchpriority={lcp ? 'high' : 'auto'}
-						class="aspect-square w-full rounded-xl bg-surface object-cover"
-					/>
-				</picture>
-			{:else}
-				<div
-					class="flex aspect-square w-full items-center justify-center rounded-xl bg-surface p-8"
-				>
-					<img
-						src={logoUrl}
-						alt={product.name}
-						width="240"
-						height="120"
-						loading="lazy"
-						decoding="async"
-						class="max-h-full max-w-full object-contain opacity-80"
-					/>
-				</div>
-			{/if}
-		</a>
+<div
+	class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-card-line bg-card transition-all duration-200 hover:border-line-3 hover:shadow-xs"
+>
+	<div
+		class="relative aspect-square w-full overflow-hidden border-b border-line-1 bg-surface/70 p-3 sm:p-4 dark:bg-white/95"
+	>
+		{#if img}
+			<picture class="block size-full">
+				{#if img.avif_srcset?.length}<source srcset={srcset(img.avif_srcset)} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" type="image/avif" />{:else if img.avif_url}<source srcset={img.avif_url} type="image/avif" />{/if}
+				{#if img.webp_srcset?.length}<source srcset={srcset(img.webp_srcset)} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" type="image/webp" />{:else if img.webp_url}<source srcset={img.webp_url} type="image/webp" />{/if}
+				<img
+					src={img.url}
+					alt={img.alt_text || product.name}
+					width="560"
+					height="560"
+					decoding="async"
+					loading={priority ? 'eager' : 'lazy'}
+					fetchpriority={lcp ? 'high' : 'auto'}
+					class="size-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.03] dark:mix-blend-normal"
+				/>
+			</picture>
+		{:else}
+			<div class="flex size-full items-center justify-center p-4">
+				<img
+					src={logoUrl}
+					alt={product.name}
+					width="240"
+					height="120"
+					loading="lazy"
+					decoding="async"
+					class="max-h-full max-w-full object-contain opacity-75"
+				/>
+			</div>
+		{/if}
 
 		<!-- Mėgstamų toggle (produkto lygmuo — default variantas sprendžiamas BE) -->
-		<div class="absolute top-0 inset-e-0 z-10 pt-2 pe-2">
+		<div class="absolute top-2 inset-e-2 z-10">
 			<button
 				type="button"
 				onclick={toggleFav}
 				disabled={favBusy}
 				aria-pressed={isFav}
 				title={isFav ? m.fav_remove() : m.fav_add()}
-				class="size-6 flex justify-center items-center gap-x-1 rounded-full text-xs bg-layer text-layer-foreground hover:bg-layer-hover disabled:opacity-50 disabled:pointer-events-none"
+				class="flex size-9 items-center justify-center rounded-full border border-layer-line/70 bg-layer/90 text-layer-foreground shadow-2xs backdrop-blur-xs transition-colors hover:bg-layer-hover disabled:pointer-events-none disabled:opacity-50"
 			>
-				<Heart class="shrink-0 size-3.5 {isFav ? 'fill-current text-destructive' : ''}" />
+				<Heart class="shrink-0 size-4 {isFav ? 'fill-current text-destructive' : ''}" />
 				<span class="sr-only">{m.nav_favorites()}</span>
 			</button>
 		</div>
 
 		{#if product.has_video}
-			<div class="absolute bottom-2 start-2 pointer-events-none" title="Video">
+			<div class="pointer-events-none absolute bottom-2 start-2" title="Video">
 				<span
-					class="size-7 inline-flex items-center justify-center rounded-lg bg-[#FF0000] text-white shadow-sm"
+					class="inline-flex size-7 items-center justify-center rounded-full bg-neutral-900/80 text-white shadow-xs backdrop-blur-xs"
 				>
-					<svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+					<svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 						<path d="M8 5.5v13l11-6.5z" />
 					</svg>
 					<span class="sr-only">Video</span>
@@ -113,13 +114,13 @@
 		{/if}
 
 		{#if product.discount_percent || product.labels?.length || product.badges?.length}
-			<div class="absolute top-0 inset-s-0 pt-2 ps-2 pointer-events-none">
+			<div class="pointer-events-none absolute top-2 inset-s-2">
 				<div class="flex flex-col items-start gap-y-1">
 					<ProductBadges badges={product.badges} />
 					{#if product.labels?.includes('new') && !product.badges?.length}
 						<p>
 							<span
-								class="py-0.5 px-2 inline-flex items-center gap-x-1.5 text-xs font-medium bg-primary-100 text-primary-800 rounded-full dark:bg-primary-600 dark:text-white"
+								class="inline-flex items-center gap-x-1.5 rounded-full bg-primary-100 px-2 py-0.5 text-xs font-medium text-primary-800 dark:bg-primary-600 dark:text-white"
 							>
 								{m.badge_new()}
 							</span>
@@ -128,41 +129,42 @@
 					{#if product.discount_percent}
 						<p>
 							<span
-								class="py-1 ps-1.5 pe-2 bg-layer font-medium text-xs text-layer-foreground rounded-full shadow-2xs"
+								class="rounded-full bg-layer/95 px-2 py-0.5 text-xs font-medium text-destructive shadow-2xs backdrop-blur-xs"
 							>
 								-{product.discount_percent}%
 							</span>
 						</p>
 					{/if}
-
 				</div>
 			</div>
 		{/if}
 	</div>
 
-	<a class="after:z-1 after:absolute after:inset-0" {href} aria-label={product.name}></a>
-
-	<div class="pt-3">
+	<div class="flex flex-1 flex-col p-3 sm:p-3.5">
 		{#if product.brand}
-			<p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+			<p class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
 				{product.brand.name}
 			</p>
 		{/if}
-		<a {href} class="block text-sm md:text-base text-foreground line-clamp-2">{product.name}</a>
+		<a
+			{href}
+			class="mt-0.5 block text-sm font-medium leading-snug text-foreground line-clamp-2 after:absolute after:inset-0 after:z-[1] group-hover:text-primary-hover"
+			>{product.name}</a
+		>
 		{#if product.category}
-			<p class="mt-2 text-sm text-muted-foreground-1">{product.category.name}</p>
+			<p class="mt-1 text-xs text-muted-foreground-1 line-clamp-1">{product.category.name}</p>
 		{/if}
 
-		<p class="mt-1 text-sm">
+		<p class="mt-auto pt-2.5 text-sm">
 			{#if product.compare_at_price}
-				<span class="text-sm text-muted-foreground-1">
+				<span class="me-1.5 text-xs text-muted-foreground-1">
 					<s>{formatMoney(product.compare_at_price)}</s>
 				</span>
-				<span class="text-sm text-destructive">
+				<span class="font-semibold text-destructive">
 					{product.price_to ? m.ui_price_from({ price: formatMoney(product.price) }) : formatMoney(product.price)}
 				</span>
 			{:else}
-				<span class="font-medium text-sm text-foreground">
+				<span class="font-semibold text-foreground">
 					{product.price_to ? m.ui_price_from({ price: formatMoney(product.price) }) : formatMoney(product.price)}
 				</span>
 			{/if}

@@ -8,6 +8,7 @@
 	} from '@lucide/svelte';
 	import { page } from '$app/state';
 	import type { MeOut } from '#lib/api/types';
+	import { lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 
 	let {
@@ -38,7 +39,7 @@
 	class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-navbar-line bg-navbar pb-[env(safe-area-inset-bottom)] md:hidden"
 	aria-label={m.ui_main_nav()}
 >
-	<a href="/" class="{tab} {isActive('/') ? activeCls : ''}">
+	<a href={lh('/')} class="{tab} {isActive(lh('/')) ? activeCls : ''}">
 		<House class="size-5" />
 		{m.ui_home()}
 	</a>
@@ -62,7 +63,7 @@
 		{m.nav_cart()}
 	</button>
 
-	<a href="/megstamos" class="relative {tab} {isActive('/megstamos') ? activeCls : ''}">
+	<a href={lh('/megstamos')} class="relative {tab} {isActive(lh('/megstamos')) ? activeCls : ''}">
 		<span class="relative">
 			<Heart class="size-5" />
 			{#if favoriteCount > 0}
@@ -77,8 +78,8 @@
 	</a>
 
 	<a
-		href={me ? '/paskyra' : '/prisijungti'}
-		class="{tab} {isActive('/paskyra') ? activeCls : ''}"
+		href={lh(me ? '/paskyra' : '/prisijungti')}
+		class="{tab} {isActive(lh('/paskyra')) ? activeCls : ''}"
 	>
 		<User class="size-5" />
 		{me ? m.nav_account() : m.nav_login()}

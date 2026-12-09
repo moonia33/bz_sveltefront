@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { X } from '@lucide/svelte';
+	import { invalidateAll } from '$app/navigation';
+	import { Minus, Plus, Trash2, X } from '@lucide/svelte';
 	import { formatMoney } from '#lib/money';
 	import type { CartOut } from '#lib/api/types';
 	import Overlay from '#lib/components/ui/Overlay.svelte';
@@ -15,6 +16,25 @@
 	} = $props();
 
 	const count = $derived(cart?.items?.reduce((s, i) => s + i.qty, 0) ?? 0);
+	let busyId = $state<number | null>(null);
+
+	async function updateQty(itemId: number, qty: number) {
+		if (busyId !== null) return;
+		busyId = itemId;
+		try {
+			const res =
+				qty <= 0
+					? await fetch(`/api/v1/checkout/cart/items/${itemId}`, { method: 'DELETE' })
+					: await fetch(`/api/v1/checkout/cart/items/${itemId}`, {
+							method: 'PATCH',
+							headers: { 'Content-Type': 'application/json' },
+							body: JSON.stringify({ qty })
+						});
+			if (res.ok) await invalidateAll();
+		} finally {
+			busyId = null;
+		}
+	}
 </script>
 
 <Overlay bind:open side="end" label={m.nav_cart()}>
@@ -33,11 +53,20 @@
 
 	<div class="h-full overflow-y-auto">
 		{#if cart?.items?.length}
-			<div class="p-6 space-y-7">
+			<div class="p-6 divide-y divide-line-1">
 				{#each cart.items as item (item.id)}
-					<div class="flex gap-x-4">
+					{@const optSummary = item.options?.map((o) => o.option_value_label).join(' · ') ?? ''}
+					{@const showVariantName =
+						Boolean(item.variant_name) &&
+						item.variant_name !== item.name &&
+						item.variant_name !== optSummary}
+					<div class="flex gap-x-4 py-5 first:pt-0 last:pb-0">
 						{#if item.image}
-							<a href="/p/{item.product_slug}" onclick={() => (open = false)} class="shrink-0">
+							<a
+								href={lh(`/p/${item.product_slug}`)}
+								onclick={() => (open = false)}
+								class="shrink-0 rounded-lg border border-card-line bg-surface/70 p-1.5 dark:bg-white/95"
+							>
 								<picture>
 									{#if item.image.avif_url}<source srcset={item.image.avif_url} type="image/avif" />{/if}
 									{#if item.image.webp_url}<source srcset={item.image.webp_url} type="image/webp" />{/if}
@@ -48,21 +77,36 @@
 										height="64"
 										loading="lazy"
 										decoding="async"
-										class="size-16 rounded-lg bg-surface object-cover"
+										class="size-14 object-contain mix-blend-multiply dark:mix-blend-normal"
 									/>
 								</picture>
 							</a>
 						{/if}
 						<div class="grow flex flex-col min-w-0">
-							<p class="text-sm text-foreground">
-								{#if item.product_slug}
-									<a href="/p/{item.product_slug}" onclick={() => (open = false)} class="hover:underline">{item.name}</a>
-								{:else}
-									{item.name}
-								{/if}
-							</p>
-							{#if item.variant_name && item.variant_name !== item.name}
-								<p class="mt-0.5 text-xs text-foreground">{item.variant_name}</p>
+							<div class="flex items-start justify-between gap-2">
+								<p class="text-sm font-medium text-foreground">
+									{#if item.product_slug}
+										<a
+											href={lh(`/p/${item.product_slug}`)}
+											onclick={() => (open = false)}
+											class="hover:underline underline-offset-4">{item.name}</a
+										>
+									{:else}
+										{item.name}
+									{/if}
+								</p>
+								<button
+									type="button"
+									disabled={busyId === item.id}
+									onclick={() => updateQty(item.id, 0)}
+									aria-label={m.ui_remove()}
+									class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground-1 transition-colors hover:bg-layer-hover hover:text-destructive disabled:opacity-50"
+								>
+									<Trash2 class="size-3.5" />
+								</button>
+							</div>
+							{#if showVariantName}
+								<p class="mt-0.5 text-xs text-muted-foreground-2">{item.variant_name}</p>
 							{/if}
 							{#if item.options?.length}
 								<p class="mt-0.5 text-xs text-muted-foreground-1">
@@ -71,11 +115,34 @@
 									{/each}
 								</p>
 							{/if}
-							<p class="mt-1.5 text-xs text-muted-foreground-1">{item.sku}</p>
-							<p class="mt-1.5 text-xs text-muted-foreground-1">
-								{item.qty} × {formatMoney(item.unit_price)}
-							</p>
-							<span class="mt-1.5 text-sm text-foreground">{formatMoney(item.line_total)}</span>
+							<div class="mt-2.5 flex items-center justify-between gap-2">
+								<div class="inline-flex items-center rounded-lg border border-layer-line bg-layer">
+									<button
+										type="button"
+										disabled={busyId === item.id}
+										onclick={() => updateQty(item.id, item.qty - 1)}
+										aria-label="−"
+										class="inline-flex size-7 items-center justify-center text-muted-foreground-1 hover:text-foreground disabled:opacity-50"
+									>
+										<Minus class="size-3.5" />
+									</button>
+									<span class="min-w-6 text-center text-xs font-medium text-foreground"
+										>{item.qty}</span
+									>
+									<button
+										type="button"
+										disabled={busyId === item.id}
+										onclick={() => updateQty(item.id, item.qty + 1)}
+										aria-label="+"
+										class="inline-flex size-7 items-center justify-center text-muted-foreground-1 hover:text-foreground disabled:opacity-50"
+									>
+										<Plus class="size-3.5" />
+									</button>
+								</div>
+								<span class="text-sm font-semibold text-foreground"
+									>{formatMoney(item.line_total)}</span
+								>
+							</div>
 						</div>
 					</div>
 				{/each}
@@ -94,15 +161,21 @@
 	</div>
 
 	{#if cart?.items?.length}
-		<div class="py-4 px-6 border-t border-overlay-divider">
+		<div class="py-4 px-6 border-t border-overlay-divider space-y-2.5">
 			<div class="flex justify-between items-center text-sm">
 				<span class="text-muted-foreground-1">{m.cart_subtotal()}</span>
-				<span class="font-medium text-foreground">{formatMoney(cart.items_total)}</span>
+				<span class="text-base font-semibold text-foreground">{formatMoney(cart.items_total)}</span>
 			</div>
+			<a
+				href={lh('/checkout')}
+				onclick={() => (open = false)}
+				class="w-full py-3 px-4 inline-flex justify-center items-center gap-x-2 text-sm font-medium rounded-lg bg-primary text-primary-foreground transition-colors hover:bg-primary-hover"
+				>{m.cart_checkout()}</a
+			>
 			<a
 				href={lh('/krepselis')}
 				onclick={() => (open = false)}
-				class="mt-3 w-full py-3 px-4 inline-flex justify-center items-center gap-x-2 text-sm font-medium rounded-lg bg-secondary border border-secondary-line text-secondary-foreground hover:bg-secondary-hover focus:outline-hidden focus:bg-secondary-focus"
+				class="w-full py-2.5 px-4 inline-flex justify-center items-center gap-x-2 text-sm font-medium rounded-lg border border-layer-line bg-layer text-layer-foreground transition-colors hover:bg-layer-hover"
 				>{m.cart_view()}</a
 			>
 		</div>

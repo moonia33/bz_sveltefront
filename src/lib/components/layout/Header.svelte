@@ -168,9 +168,9 @@
 	};
 
 	const navPill =
-		'py-2 px-3 flex items-center gap-x-1.5 text-sm whitespace-nowrap text-navbar-nav-foreground rounded-full hover:bg-navbar-nav-hover focus:outline-hidden focus:bg-navbar-nav-focus';
+		'py-2 px-3 flex items-center gap-x-1.5 text-sm whitespace-nowrap text-navbar-nav-foreground rounded-full hover:bg-navbar-nav-hover focus-visible:outline-2 focus-visible:outline-transparent focus-visible:ring-2 focus-visible:ring-primary-focus';
 	const widgetBtn =
-		'flex flex-col justify-center items-center gap-1 min-w-10 sm:min-w-14 min-h-8 text-xs rounded-full text-foreground hover:text-primary-hover focus:outline-hidden focus:text-primary-focus';
+		'flex flex-col justify-center items-center gap-1 min-w-10 sm:min-w-14 min-h-8 text-xs rounded-full text-foreground hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-transparent focus-visible:ring-2 focus-visible:ring-primary-focus';
 
 	function toggleTheme() {
 		const dark = document.documentElement.classList.toggle('dark');
@@ -185,13 +185,13 @@
 
 <svelte:window onclick={onWindowClick} />
 
-<div class="bg-primary text-primary-foreground">
+<div class="bg-navbar-inverse text-white dark:bg-surface dark:text-foreground dark:border-b dark:border-line-2">
 	<div
 		class="mx-auto flex max-w-340 items-center justify-center gap-x-2 px-4 py-1.5 text-center text-xs sm:px-6 lg:px-8"
 	>
 		<div class="min-w-0 grow">
 			{#if promoUrl}
-				<a href={promoUrl} class="hover:underline">{promoText}</a>
+				<a href={promoUrl} class="rounded-sm hover:underline focus-visible:outline-white dark:focus-visible:outline-primary-focus">{promoText}</a>
 			{:else}
 				{promoText}
 			{/if}
@@ -206,7 +206,7 @@
 						lang={l.language_code}
 						title={LANG_NAMES[l.language_code] ?? l.language_code}
 						aria-current={l.current ? 'true' : undefined}
-						class="rounded-sm px-1.5 py-0.5 uppercase tracking-wide {l.current
+						class="rounded-sm px-1.5 py-0.5 uppercase tracking-wide focus-visible:outline-white dark:focus-visible:outline-primary-focus {l.current
 							? 'font-semibold'
 							: 'opacity-70 hover:opacity-100'}">{l.language_code}</a
 					>
@@ -224,7 +224,7 @@
 			<div class="order-1 md:w-auto flex items-center gap-x-1">
 				<a
 					href="/"
-					class="flex items-center rounded-md font-semibold focus:outline-hidden focus:opacity-80"
+					class="flex items-center rounded-md font-semibold focus-visible:outline-2 focus-visible:outline-transparent focus-visible:ring-2 focus-visible:ring-primary-focus"
 					aria-label={shopName}
 				>
 					<img
@@ -232,7 +232,7 @@
 						alt={shopName}
 						width="72"
 						height="72"
-						class="h-18 w-auto rounded-sm bg-white object-contain"
+						class="h-18 w-auto rounded-md bg-white/95 p-0.5 object-contain dark:ring-1 dark:ring-line-2"
 					/>
 				</a>
 			</div>

@@ -817,6 +817,7 @@
 																bind:value={lockerQuery}
 																oninput={searchLockers}
 																onfocus={() => lockerOptions.length && (lockerOpen = true)}
+																onkeydown={(e) => e.key === 'Escape' && (lockerOpen = false)}
 																aria-label={m.co_pickup_search_ph()}
 																placeholder={m.co_pickup_search_ph()}
 																class="w-full rounded-lg border border-layer-line bg-layer py-2.5 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground"
@@ -826,7 +827,7 @@
 															{/if}
 														</div>
 														{#if lockerOpen && lockerOptions.length}
-															<ul class="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-card-line bg-card shadow-lg">
+															<ul class="mt-2 max-h-60 w-full overflow-y-auto rounded-lg border border-card-line bg-card divide-y divide-line-1">
 																{#each lockerOptions as loc (loc.id)}
 																	<li>
 																		<button

@@ -115,7 +115,19 @@
 
 	const example = $derived(calc?.representative_example ?? null);
 	const monthlyVal = $derived(example?.monthly_payment ?? calc?.monthly_payment ?? 0);
-	const aprVal = $derived(example?.apr_pct ?? calc?.credit_cost_rate_annual ?? 0);
+	const aprVal = $derived.by<number | null>(() => {
+		if (example?.apr_pct != null && Number.isFinite(Number(example.apr_pct))) {
+			return Number(example.apr_pct);
+		}
+		if (
+			calc?.credit_cost_rate_annual != null &&
+			Number.isFinite(Number(calc.credit_cost_rate_annual))
+		) {
+			const raw = Number(calc.credit_cost_rate_annual);
+			return raw <= 1 ? raw * 100 : raw;
+		}
+		return null;
+	});
 	const totalVal = $derived(example?.total_repayable ?? calc?.total_cost ?? 0);
 	const effectivePeriod = $derived(calc?.period ?? period);
 </script>
@@ -137,11 +149,15 @@
 							<span>{m.pdp_inbank_from({ amount: fmtEur(monthlyVal) })}</span>
 						</p>
 						<p class="mt-0.5 ps-6 text-xs text-muted-foreground-1">
-							{m.pdp_inbank_summary({
-								period: effectivePeriod,
-								apr: fmtPct(aprVal),
-								total: fmtEur(totalVal)
-							})}
+							{#if aprVal !== null}
+								{m.pdp_inbank_summary({
+									period: effectivePeriod,
+									apr: fmtPct(aprVal),
+									total: fmtEur(totalVal)
+								})}
+							{:else}
+								{m.pdp_inbank_months({ n: effectivePeriod })} · {fmtEur(totalVal)}
+							{/if}
 						</p>
 					</div>
 					<span
@@ -204,10 +220,12 @@
 									<dd class="font-medium text-foreground">{fmtEur(example.contract_fee)}</dd>
 								</div>
 							{/if}
-							<div class="flex justify-between gap-3">
-								<dt class="text-muted-foreground-1">{m.pdp_inbank_apr()}</dt>
-								<dd class="font-medium text-foreground">{fmtPct(aprVal)} %</dd>
-							</div>
+							{#if aprVal !== null}
+								<div class="flex justify-between gap-3">
+									<dt class="text-muted-foreground-1">{m.pdp_inbank_apr()}</dt>
+									<dd class="font-medium text-foreground">{fmtPct(aprVal)} %</dd>
+								</div>
+							{/if}
 							<div class="flex justify-between gap-3 border-t border-line-1 pt-1.5">
 								<dt class="font-medium text-foreground">{m.pdp_inbank_total()}</dt>
 								<dd class="font-semibold text-foreground">{fmtEur(totalVal)}</dd>

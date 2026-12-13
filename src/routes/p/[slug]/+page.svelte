@@ -8,6 +8,7 @@
 	import { fade } from 'svelte/transition';
 	import { marked } from 'marked';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
+	import InbankInstallment from '#lib/components/shop/InbankInstallment.svelte';
 	import ProductRow from '#lib/components/ui/ProductRow.svelte';
 	import RelatedPosts from '#lib/components/blog/RelatedPosts.svelte';
 	import AnimatedShop from '#lib/components/icons/AnimatedShop.svelte';
@@ -288,6 +289,7 @@
 	const cheapestGross = $derived(
 		variants.length ? Math.min(...variants.map((v) => v.price?.gross ?? Infinity)) : 0
 	);
+	const inbankAmount = $derived(Number((priceRange?.min ?? price)?.gross ?? 0));
 
 	// Sandėlio likučiai: parduotuvė + nuotolinis sandėlys (stock_local/stock_remote
 	// pagal Warehouse.kind; senesnėms BE versijoms — fallback į stock_available).
@@ -1327,12 +1329,7 @@
 				<!-- End Purchase card -->
 
 				<!-- Interest Info -->
-				<div class="mt-7 text-center">
-					<MissingFeature
-						feature="Išsimokėtinis pirkimas"
-						endpoint="GET /payments/inbank/calculation (auth)"
-					/>
-				</div>
+				<InbankInstallment amount={inbankAmount} />
 				<!-- End Interest Info -->
 
 				<!-- Shipping: realūs metodai iš GET /shipping/methods -->

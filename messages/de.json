@@ -573,5 +573,19 @@
 	"err_return_nf": "Rücksendung nicht gefunden",
 	"err_activities": "Aktivitäten konnten nicht geladen werden",
 	"list_deals": "Angebote",
-	"lang_switch_aria": "Sprache"
+	"lang_switch_aria": "Sprache",
+	"pdp_inbank_from": "Ratenzahlung ab {amount}/Mon.",
+	"pdp_inbank_more": "Details",
+	"pdp_inbank_summary": "{period} Mon. · Eff. Jahreszins {apr}% · gesamt {total}",
+	"pdp_inbank_example_title": "Repräsentatives Beispiel (Inbank)",
+	"pdp_inbank_term": "Laufzeit",
+	"pdp_inbank_months": "{n} Mon.",
+	"pdp_inbank_amount": "Finanzierungsbetrag",
+	"pdp_inbank_monthly": "Monatliche Rate",
+	"pdp_inbank_interest": "Sollzinssatz p.a.",
+	"pdp_inbank_admin_fee": "Monatliche Verwaltungsgebühr",
+	"pdp_inbank_contract_fee": "Vertragsgebühr",
+	"pdp_inbank_apr": "Eff. Jahreszins",
+	"pdp_inbank_total": "Gesamtbetrag",
+	"pdp_inbank_note": "Unverbindliche Berechnung. Die endgültigen Konditionen stellt Inbank bei Vertragsabschluss."
 }

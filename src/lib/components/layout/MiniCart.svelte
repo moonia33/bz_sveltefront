@@ -6,6 +6,7 @@
 	import Overlay from '#lib/components/ui/Overlay.svelte';
 	import { m } from '#lib/paraglide/messages';
 	import { lh } from '#lib/i18n/instance';
+	import { pushToast } from '#lib/toast';
 
 	let {
 		open = $bindable(false),
@@ -24,13 +25,27 @@
 		try {
 			const res =
 				qty <= 0
-					? await fetch(`/api/v1/checkout/cart/items/${itemId}`, { method: 'DELETE' })
+					? await fetch(`/api/v1/checkout/cart/items/${itemId}`, {
+							method: 'DELETE',
+							credentials: 'include'
+						})
 					: await fetch(`/api/v1/checkout/cart/items/${itemId}`, {
 							method: 'PATCH',
+							credentials: 'include',
 							headers: { 'Content-Type': 'application/json' },
 							body: JSON.stringify({ qty })
 						});
-			if (res.ok) await invalidateAll();
+			if (res.ok) {
+				await invalidateAll();
+			} else {
+				const err = await res.json().catch(() => null);
+				pushToast(err?.detail || 'Nepavyko atnaujinti krepšelio.', 'error');
+				if (res.status === 404 || res.status === 401) {
+					await invalidateAll();
+				}
+			}
+		} catch {
+			pushToast('Nepavyko atnaujinti krepšelio.', 'error');
 		} finally {
 			busyId = null;
 		}

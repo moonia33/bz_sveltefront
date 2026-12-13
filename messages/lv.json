@@ -573,5 +573,19 @@
 	"err_return_nf": "Atgriešana nav atrasta",
 	"err_activities": "Neizdevās ielādēt aktivitātes",
 	"list_deals": "Atlaides",
-	"lang_switch_aria": "Valoda"
+	"lang_switch_aria": "Valoda",
+	"pdp_inbank_from": "Līzingā no {amount}/mēn.",
+	"pdp_inbank_more": "Vairāk",
+	"pdp_inbank_summary": "{period} mēn. · GPL {apr}% · kopā {total}",
+	"pdp_inbank_example_title": "Reprezentatīvs piemērs (Inbank)",
+	"pdp_inbank_term": "Termiņš",
+	"pdp_inbank_months": "{n} mēn.",
+	"pdp_inbank_amount": "Finansējamā summa",
+	"pdp_inbank_monthly": "Ikmēneša maksājums",
+	"pdp_inbank_interest": "Gada procentu likme",
+	"pdp_inbank_admin_fee": "Ikmēneša administrēšanas maksa",
+	"pdp_inbank_contract_fee": "Līguma maksa",
+	"pdp_inbank_apr": "GPL",
+	"pdp_inbank_total": "Kopējā atmaksājamā summa",
+	"pdp_inbank_note": "Aprēķins ir informatīvs. Galīgos nosacījumus sniedz Inbank, slēdzot līgumu."
 }

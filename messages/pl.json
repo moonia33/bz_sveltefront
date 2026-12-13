@@ -573,5 +573,19 @@
 	"err_return_nf": "Nie znaleziono zwrotu",
 	"err_activities": "Nie udało się wczytać aktywności",
 	"list_deals": "Okazje",
-	"lang_switch_aria": "Język"
+	"lang_switch_aria": "Język",
+	"pdp_inbank_from": "Na raty od {amount}/mies.",
+	"pdp_inbank_more": "Więcej",
+	"pdp_inbank_summary": "{period} mies. · RRSO {apr}% · łącznie {total}",
+	"pdp_inbank_example_title": "Przykład reprezentatywny (Inbank)",
+	"pdp_inbank_term": "Okres",
+	"pdp_inbank_months": "{n} mies.",
+	"pdp_inbank_amount": "Kwota finansowania",
+	"pdp_inbank_monthly": "Rata miesięczna",
+	"pdp_inbank_interest": "Oprocentowanie roczne",
+	"pdp_inbank_admin_fee": "Miesięczna opłata administracyjna",
+	"pdp_inbank_contract_fee": "Opłata za umowę",
+	"pdp_inbank_apr": "RRSO",
+	"pdp_inbank_total": "Całkowita kwota do spłaty",
+	"pdp_inbank_note": "Kalkulacja ma charakter orientacyjny. Ostateczne warunki przedstawia Inbank przy zawarciu umowy."
 }

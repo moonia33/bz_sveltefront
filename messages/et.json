@@ -573,5 +573,19 @@
 	"err_return_nf": "Tagastust ei leitud",
 	"err_activities": "Tegevuste laadimine ebaõnnestus",
 	"list_deals": "Soodustused",
-	"lang_switch_aria": "Keel"
+	"lang_switch_aria": "Keel",
+	"pdp_inbank_from": "Järelmaksuga alates {amount}/kuu",
+	"pdp_inbank_more": "Lähemalt",
+	"pdp_inbank_summary": "{period} kuud · KKM {apr}% · kokku {total}",
+	"pdp_inbank_example_title": "Tüüpnäide (Inbank)",
+	"pdp_inbank_term": "Periood",
+	"pdp_inbank_months": "{n} kuud",
+	"pdp_inbank_amount": "Finantseeritav summa",
+	"pdp_inbank_monthly": "Kuumakse",
+	"pdp_inbank_interest": "Aastane intressimäär",
+	"pdp_inbank_admin_fee": "Igakuine haldustasu",
+	"pdp_inbank_contract_fee": "Lepingutasu",
+	"pdp_inbank_apr": "KKM",
+	"pdp_inbank_total": "Tagasimakstav kogusumma",
+	"pdp_inbank_note": "Arvutus on ligikaudne. Lõplikud tingimused esitab Inbank lepingu sõlmimisel."
 }

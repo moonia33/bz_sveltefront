@@ -573,5 +573,19 @@
 	"err_return_nf": "Grąžinimas nerastas",
 	"err_activities": "Nepavyko užkrauti veiklų",
 	"list_deals": "Nuolaidos",
-	"lang_switch_aria": "Kalba"
+	"lang_switch_aria": "Kalba",
+	"pdp_inbank_from": "Išsimokėtinai nuo {amount}/mėn.",
+	"pdp_inbank_more": "Plačiau",
+	"pdp_inbank_summary": "{period} mėn. · BVKKMN {apr} % · iš viso {total}",
+	"pdp_inbank_example_title": "Reprezentatyvus pavyzdys (Inbank)",
+	"pdp_inbank_term": "Terminas",
+	"pdp_inbank_months": "{n} mėn.",
+	"pdp_inbank_amount": "Finansuojama suma",
+	"pdp_inbank_monthly": "Mėnesio įmoka",
+	"pdp_inbank_interest": "Metinė palūkanų norma",
+	"pdp_inbank_admin_fee": "Mėnesinis administravimo mokestis",
+	"pdp_inbank_contract_fee": "Sutarties mokestis",
+	"pdp_inbank_apr": "BVKKMN",
+	"pdp_inbank_total": "Bendra mokėtina suma",
+	"pdp_inbank_note": "Pasiūlymas yra orientacinis. Galutines sąlygas pateikia „Inbank“ sudarant sutartį."
 }

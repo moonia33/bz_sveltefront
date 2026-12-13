@@ -859,3 +859,22 @@ export interface BlogPostPageOut {
 	total_count: number;
 	results: BlogPostListOut[];
 }
+
+export interface InbankRepresentativeExampleOut {
+	apr_pct: number | string;
+	interest_rate_annual_pct: number | string;
+	admin_fee_monthly: number | string;
+	admin_fee_pct: number | string;
+	contract_fee: number | string;
+	total_repayable: number | string;
+	monthly_payment: number | string;
+}
+
+export interface InbankCalculationOut {
+	monthly_payment: number | string;
+	period: number;
+	amount: number | string;
+	credit_cost_rate_annual?: number | string | null;
+	total_cost: number | string;
+	representative_example?: InbankRepresentativeExampleOut | null;
+}

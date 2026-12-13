@@ -573,5 +573,19 @@
 	"err_return_nf": "Return not found",
 	"err_activities": "Could not load activities",
 	"list_deals": "Deals",
-	"lang_switch_aria": "Language"
+	"lang_switch_aria": "Language",
+	"pdp_inbank_from": "Pay in installments from {amount}/mo",
+	"pdp_inbank_more": "Details",
+	"pdp_inbank_summary": "{period} mo · APR {apr}% · total {total}",
+	"pdp_inbank_example_title": "Representative example (Inbank)",
+	"pdp_inbank_term": "Term",
+	"pdp_inbank_months": "{n} mo",
+	"pdp_inbank_amount": "Financed amount",
+	"pdp_inbank_monthly": "Monthly payment",
+	"pdp_inbank_interest": "Annual interest rate",
+	"pdp_inbank_admin_fee": "Monthly administration fee",
+	"pdp_inbank_contract_fee": "Contract fee",
+	"pdp_inbank_apr": "APR",
+	"pdp_inbank_total": "Total repayable",
+	"pdp_inbank_note": "This calculation is indicative. Final terms are provided by Inbank upon agreement."
 }

@@ -104,7 +104,7 @@
 							class="flex flex-col gap-y-1"
 							role="tablist"
 							aria-orientation="vertical"
-							aria-label="Kategorijos"
+							aria-label={m.flt_categories()}
 						>
 							{#each topCategories as cat (cat.id)}
 								{@const isActive = activeCat?.id === cat.id}

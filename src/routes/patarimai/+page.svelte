@@ -32,7 +32,7 @@
 			'@type': 'BreadcrumbList',
 			itemListElement: [
 				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
-				{ '@type': 'ListItem', position: 2, name: 'Patarimai', item: `${data.origin}${data.pathname}` }
+				{ '@type': 'ListItem', position: 2, name: m.blog_title(), item: `${data.origin}${data.pathname}` }
 			]
 		})
 	);
@@ -59,7 +59,7 @@
 		</ol>
 	</nav>
 
-	<h1 class="font-medium text-2xl md:text-3xl text-foreground">{activeCategory?.name ?? 'Patarimai'}</h1>
+	<h1 class="font-medium text-2xl md:text-3xl text-foreground">{activeCategory?.name ?? m.blog_title()}</h1>
 	{#if activeCategory?.description}
 		<p class="mt-2 max-w-2xl text-muted-foreground-1">{activeCategory.description}</p>
 	{/if}

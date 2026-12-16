@@ -71,7 +71,7 @@
 			line1: a.line1,
 			city: a.city,
 			postal_code: a.postal_code,
-			country_code: a.country_code || shopCountry,
+			country_code: allowCountrySelection ? a.country_code || shopCountry : shopCountry,
 			phone: a.phone,
 			company: a.company,
 			company_vat_no: a.company_vat_no,

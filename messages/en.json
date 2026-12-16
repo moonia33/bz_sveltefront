@@ -163,6 +163,7 @@
 	"co_pickup_search_ph": "Search parcel lockers (city, name)…",
 	"co_pickup_autofill": "Address and billing details filled in automatically.",
 	"co_store_pickup_note": "You will collect the items in store — just enter your billing details below.",
+	"co_shipping_country_only": "Delivery only to {country}. For delivery to another country:",
 	"co_new_address": "+ New address",
 	"co_saved_addresses": "← Saved addresses",
 	"co_payment": "Payment",

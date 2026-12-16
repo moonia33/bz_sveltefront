@@ -40,6 +40,16 @@
 		shopAllowsCountrySelection(data.shopConfig, instanceLocale())
 	);
 	const shopCountryDisplay = $derived(shopCountryLabel(shopCountry, instanceLocale()));
+	const otherShops = $derived(
+		(data.shopConfig?.locales ?? []).filter((l) => !l.current && l.url)
+	);
+	function shopHost(url: string): string {
+		try {
+			return new URL(url).hostname;
+		} catch {
+			return url;
+		}
+	}
 
 	// ---------- Bendras API helperis per /api/v1 proxy ----------
 	async function api<T>(path: string, body?: Record<string, unknown>, method = 'POST') {
@@ -915,6 +925,17 @@
 															{#if savedAddresses.length}
 																<button type="button" onclick={() => { addrMode = 'saved'; addrModeManual = true; }} class="mt-2 text-xs font-medium text-foreground underline underline-offset-4 hover:text-primary-hover">{m.co_saved_addresses()}</button>
 															{/if}
+														{/if}
+														{#if !allowCountrySelection && otherShops.length > 0 && sm.code !== 'store_pickup'}
+															<p class="mt-3 text-xs text-muted-foreground-1">
+																{m.co_shipping_country_only({ country: shopCountryDisplay })}
+																{#each otherShops as loc, i (loc.language_code)}
+																	{#if i > 0} · {/if}
+																	<a href={loc.url} class="font-medium text-foreground underline underline-offset-4 hover:text-primary-hover">
+																		{loc.language_code.toUpperCase()} ({shopHost(loc.url)})
+																	</a>
+																{/each}
+															</p>
 														{/if}
 														<button
 															type="button"

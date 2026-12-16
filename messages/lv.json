@@ -163,6 +163,7 @@
 	"co_pickup_search_ph": "Meklēt pakomātu (pilsēta, nosaukums)…",
 	"co_pickup_autofill": "Adrese un rēķina dati aizpildīti automātiski.",
 	"co_store_pickup_note": "Preces saņemsiet veikalā — zemāk norādiet tikai rēķina datus.",
+	"co_shipping_country_only": "Piegāde tikai valstī {country}. Piegādei uz citu valsti:",
 	"co_new_address": "+ Jauna adrese",
 	"co_saved_addresses": "← Saglabātās adreses",
 	"co_payment": "Apmaksa",

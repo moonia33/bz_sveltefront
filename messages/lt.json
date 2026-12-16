@@ -163,6 +163,7 @@
 	"co_pickup_search_ph": "Ieškoti paštomato (miestas, pavadinimas)…",
 	"co_pickup_autofill": "Adresas ir sąskaitos duomenys užpildyti automatiškai.",
 	"co_store_pickup_note": "Prekes atsiimsite parduotuvėje — žemiau nurodykite tik sąskaitos duomenis.",
+	"co_shipping_country_only": "Pristatymas tik šalyje {country}. Pristatymui į kitą šalį:",
 	"co_new_address": "+ Naujas adresas",
 	"co_saved_addresses": "← Išsaugoti adresai",
 	"co_payment": "Apmokėjimas",

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { lh } from '#lib/i18n/instance';
-	import { shopName } from '#lib/shop';
+	import { instanceLocale, lh } from '#lib/i18n/instance';
+	import { shopDefaultCountry, shopName } from '#lib/shop';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
 	import { m } from '#lib/paraglide/messages';
@@ -28,6 +28,7 @@
 	} from '#lib/api/types';
 
 	let { data } = $props();
+	const shopCountry = $derived(shopDefaultCountry(data.shopConfig, instanceLocale()));
 
 	// ---------- Bendras API helperis per /api/v1 proxy ----------
 	async function api<T>(path: string, body?: Record<string, unknown>, method = 'POST') {
@@ -154,7 +155,7 @@
 			try {
 				const q = lockerQuery.trim();
 				lockerOptions = await getJson<PickupPointLocation[]>(
-					`${lockerEndpoint}?country_code=LT&limit=25${q ? `&search=${encodeURIComponent(q)}` : ''}`
+					`${lockerEndpoint}?country_code=${encodeURIComponent(shopCountry)}&limit=25${q ? `&search=${encodeURIComponent(q)}` : ''}`
 				);
 				lockerOpen = true;
 			} catch {
@@ -205,7 +206,7 @@
 			city: String(raw.city ?? ''),
 			street: String(raw.street ?? raw.address ?? ''),
 			postalCode: String(raw.postalCode ?? raw.postal_code ?? ''),
-			countryCode: savedPickup.country_code || 'LT',
+			countryCode: savedPickup.country_code || shopCountry,
 			latitude: Number(raw.latitude ?? 0),
 			longitude: Number(raw.longitude ?? 0)
 		};
@@ -268,7 +269,7 @@
 			} else {
 				const a = await api<AddressOut>('/auth/addresses', {
 					...newAddr,
-					country_code: 'LT',
+					country_code: shopCountry,
 					is_default_shipping: !isDigital,
 					is_default_billing: true
 				});
@@ -426,7 +427,7 @@
 			payBusy = true;
 			Promise.all([
 				getJson<PaymentOptionOut[]>(
-					`/checkout/payment-options?country_code=LT&shipping_method=${methodCode}`
+					`/checkout/payment-options?country_code=${encodeURIComponent(shopCountry)}&shipping_method=${methodCode}`
 				).catch(() => []),
 				consentsLoaded
 					? Promise.resolve(consents)

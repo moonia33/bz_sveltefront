@@ -102,6 +102,10 @@ export interface ShopConfigOut {
 	privacy_url: string;
 	enable_checkout: boolean;
 	enable_catalog: boolean;
+	default_country_code?: string;
+	default_language_code?: string;
+	currency?: string;
+	allow_country_selection?: boolean;
 	gtm_container_id?: string;
 	ga4_measurement_id?: string;
 	meta_pixel_id?: string;

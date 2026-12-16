@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import CategoryImg from '#lib/components/shop/CategoryImg.svelte';
 	import { lh } from '#lib/i18n/instance';
 	import { jsonLd } from '#lib/seo';
@@ -7,7 +8,7 @@
 
 	let { data }: { data: PageData } = $props();
 
-	const title = `${m.coll_title()} — Baltijos Žvynas`;
+	const title = `${m.coll_title()} — ${shopName(data.shopConfig)}`;
 	const description = m.coll_desc();
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 	const breadcrumbLd = $derived(

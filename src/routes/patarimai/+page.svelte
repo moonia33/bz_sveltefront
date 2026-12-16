@@ -3,16 +3,18 @@
 	import { m } from '#lib/paraglide/messages';
 	import BlogPostCard from '#lib/components/blog/BlogPostCard.svelte';
 	import { jsonLd } from '#lib/seo';
+	import { shopName } from '#lib/shop';
 
 	let { data } = $props();
 
+	const brand = $derived(shopName(data.shopConfig));
 	const totalPages = $derived(Math.max(1, Math.ceil(data.posts.total_count / data.posts.page_size)));
 	const activeCategory = $derived(data.categories.find((c) => c.slug === data.category) ?? null);
 	const title = $derived(
-		`${activeCategory ? `${activeCategory.name} — ` : ''}${m.blog_title()} — Baltijos Žvynas`
+		`${activeCategory ? `${activeCategory.name} — ` : ''}${m.blog_title()} — ${brand}`
 	);
 	const description = $derived(
-		activeCategory?.description || m.blog_desc()
+		activeCategory?.description || m.blog_desc({ shop: brand })
 	);
 	function pageHref(p: number) {
 		const sp = new URLSearchParams();

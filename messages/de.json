@@ -458,7 +458,7 @@
 	"blog_related": "Ähnliche Artikel",
 	"nav_shortcuts": "Schnellzugriff",
 	"badge_new": "Neu",
-	"home_title": "Baltijos Žvynas – Angelbedarf",
+	"home_title": "{shop} – Angelbedarf",
 	"home_desc": "Angelbedarf: Haken, Ruten, Rollen und mehr – mit Lieferung in der ganzen Region.",
 	"home_tagline": "Angelbedarf mit Lieferung in der ganzen Region.",
 	"nl_email_ph": "E-Mail-Adresse",
@@ -522,7 +522,7 @@
 	"rp_c3": "Ein Umtausch in eine andere Größe oder Variante erfolgt als Rücksendung plus neue Bestellung.",
 	"rp_start": "Rücksendung starten",
 	"blog_title": "Ratgeber",
-	"blog_desc": "Angeltipps, Ratgeber und Neuigkeiten von Baltijos Žvynas.",
+	"blog_desc": "Angeltipps, Ratgeber und Neuigkeiten – {shop}.",
 	"blog_empty": "Noch keine Artikel.",
 	"blog_read_min": "{n} Min. Lesezeit",
 	"blog_min": "{n} Min.",
@@ -587,5 +587,10 @@
 	"pdp_inbank_contract_fee": "Vertragsgebühr",
 	"pdp_inbank_apr": "Eff. Jahreszins",
 	"pdp_inbank_total": "Gesamtbetrag",
-	"pdp_inbank_note": "Unverbindliche Berechnung. Die endgültigen Konditionen stellt Inbank bei Vertragsabschluss."
+	"pdp_inbank_note": "Unverbindliche Berechnung. Die endgültigen Konditionen stellt Inbank bei Vertragsabschluss.",
+	"cart_update_failed": "Warenkorb konnte nicht aktualisiert werden.",
+	"help_cat_empty": "In dieser Kategorie gibt es noch keine Artikel.",
+	"help_updated_on": "aktualisiert am {date}",
+	"brand_all_products": "Alle {brand}-Produkte.",
+	"store_pickup_label": "Abholung im Geschäft"
 }

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { shopName } from '#lib/shop';
 	import {
 		CalendarClock,
 		CircleCheck,
@@ -14,7 +16,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.help_returns()} — Baltijos Žvynas</title>
+	<title>{m.help_returns()} — {shopName(page.data.shopConfig)}</title>
 </svelte:head>
 
 <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">

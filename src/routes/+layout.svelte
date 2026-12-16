@@ -36,7 +36,7 @@
 	<main id="content" class="grow">
 		{@render children()}
 	</main>
-	<Footer categories={data.categories} navigation={data.navigation} />
+	<Footer categories={data.categories} navigation={data.navigation} shopConfig={data.shopConfig} />
 	<BackToTop />
 	<NavProgress />
 	<Toasts />

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { lh } from '#lib/i18n/instance';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Loader2, Search } from '@lucide/svelte';
@@ -65,7 +66,7 @@
 
 	function submit() {
 		if (activeIdx >= 0 && suggestions[activeIdx]) goto(`/p/${suggestions[activeIdx].slug}`);
-		else if (term) goto(`/katalogas?q=${encodeURIComponent(term)}`);
+		else if (term) goto(lh(`/katalogas?q=${encodeURIComponent(term)}`));
 		open = false;
 	}
 
@@ -192,7 +193,7 @@
 				{/each}
 			</ul>
 			<a
-				href="/katalogas?q={encodeURIComponent(term)}"
+				href={lh(`/katalogas?q=${encodeURIComponent(term)}`)}
 				onclick={() => (open = false)}
 				class="mt-1 block w-full rounded-lg py-2.5 text-center text-sm font-medium text-primary hover:bg-muted-hover focus:outline-hidden focus:bg-muted-focus"
 			>

@@ -1,5 +1,6 @@
 import { slugPaths } from '#lib/seo/hreflang';
 import { getBrand, EMPTY_FACETS, getProductFacets, getProducts, loadFacets } from '#lib/api/endpoints';
+import { m } from '#lib/paraglide/messages';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
@@ -49,7 +50,7 @@ export const load: PageServerLoad = async (event) => {
 		allCategories: parent.categories ?? [],
 		title: brand.name,
 		description:
-			brand.seo_description || brand.description || `Visos ${brand.name} prekės.`,
+			brand.seo_description || brand.description || m.brand_all_products({ brand: brand.name }),
 		seoTitle: brand.seo_title || '',
 		logoUrl: brand.logo_url || '',
 		noindex,

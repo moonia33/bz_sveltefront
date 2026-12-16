@@ -1,7 +1,9 @@
 <script lang="ts">
 	import CatalogPage from '#lib/components/shop/CatalogPage.svelte';
+	import { lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import { jsonLd } from '#lib/seo';
+	import { shopName } from '#lib/shop';
 	import type { Snapshot } from './$types';
 
 	let { data } = $props();
@@ -13,7 +15,9 @@
 
 	const brand = $derived(data.brand);
 	const title = $derived(
-		data.seoTitle ? `${data.seoTitle} — Baltijos Žvynas` : `${brand.name} — Baltijos Žvynas`
+		data.seoTitle
+			? `${data.seoTitle} — ${shopName(data.shopConfig)}`
+			: `${brand.name} — ${shopName(data.shopConfig)}`
 	);
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 	const breadcrumbLd = $derived(
@@ -22,7 +26,7 @@
 			'@type': 'BreadcrumbList',
 			itemListElement: [
 				{ '@type': 'ListItem', position: 1, name: m.ui_home(), item: `${data.origin}/` },
-				{ '@type': 'ListItem', position: 2, name: 'Gamintojai', item: `${data.origin}/gamintojai` },
+				{ '@type': 'ListItem', position: 2, name: m.brands_title(), item: `${data.origin}${lh('/gamintojai')}` },
 				{ '@type': 'ListItem', position: 3, name: brand.name, item: canonical }
 			]
 		})
@@ -68,7 +72,7 @@
 	hiddenFacets={['brands']}
 	breadcrumbs={[
 		{ name: m.ui_home(), href: '/' },
-		{ name: 'Gamintojai', href: '/gamintojai' },
+		{ name: m.brands_title(), href: lh('/gamintojai') },
 		{ name: brand.name }
 	]}
 />

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { lh } from '#lib/i18n/instance';
+	import { shopName } from '#lib/shop';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
 	import { m } from '#lib/paraglide/messages';
@@ -491,7 +493,7 @@
 			if (confirmed.redirect_url) {
 				window.location.href = confirmed.redirect_url;
 			} else {
-				await goto(`/uzsakymas?order=${confirmed.order_id}`);
+				await goto(lh(`/uzsakymas?order=${confirmed.order_id}`));
 			}
 		} catch (e) {
 			confirmError = e instanceof Error ? e.message : m.co_err_confirm();
@@ -568,7 +570,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.co_title()} — Baltijos Žvynas</title>
+	<title>{m.co_title()} — {shopName(data.shopConfig)}</title>
 	<meta name="robots" content="noindex,nofollow" />
 </svelte:head>
 

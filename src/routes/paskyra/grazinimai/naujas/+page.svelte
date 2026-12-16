@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { lh } from '#lib/i18n/instance';
+	import { shopName } from '#lib/shop';
 	import { goto } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
 	import { m } from '#lib/paraglide/messages';
@@ -53,7 +55,7 @@
 			});
 			const b = await res.json().catch(() => ({}));
 			if (!res.ok) throw new Error(b?.detail || m.ret_err_create());
-			await goto(`/paskyra/grazinimai/${b.id}`);
+			await goto(lh(`/paskyra/grazinimai/${b.id}`));
 		} catch (e) {
 			err = e instanceof Error ? e.message : m.ret_err_create();
 		} finally {
@@ -63,11 +65,11 @@
 </script>
 
 <svelte:head>
-	<title>{m.ret_new()} — Baltijos Žvynas</title>
+	<title>{m.ret_new()} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <a
-	href="/paskyra/grazinimai"
+	href={lh('/paskyra/grazinimai')}
 	class="inline-flex items-center gap-x-1 text-sm text-muted-foreground-1 hover:text-foreground"
 >
 	<ArrowLeft class="size-4" /> {m.acc_returns()}
@@ -82,7 +84,7 @@
 	<div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 		{#each returnableOrders as o (o.id)}
 			<a
-				href="/paskyra/grazinimai/naujas?order={o.id}"
+				href={lh(`/paskyra/grazinimai/naujas?order=${o.id}`)}
 				class="rounded-xl border border-card-line bg-card p-4 hover:border-primary/40 hover:bg-layer-hover"
 			>
 				<p class="text-sm font-medium text-foreground">{m.acc_order_n({ id: o.id })}</p>
@@ -92,7 +94,7 @@
 	</div>
 {:else if order}
 	<p class="mt-1 text-sm text-muted-foreground-1">
-		{m.acc_col_order()} <a href="/paskyra/uzsakymai/{order.id}" class="text-primary hover:underline"
+		{m.acc_col_order()} <a href={lh(`/paskyra/uzsakymai/${order.id}`)} class="text-primary hover:underline"
 			>#{order.id}</a
 		> – {m.ret_pick_lines()}
 	</p>
@@ -192,7 +194,7 @@
 		<p class="text-sm text-muted-foreground-1">
 			{m.ret_no_orders()}
 		</p>
-		<a href="/grazinimas" class="mt-2 inline-block text-sm font-medium text-primary"
+		<a href={lh('/grazinimas')} class="mt-2 inline-block text-sm font-medium text-primary"
 			>{m.ret_policy()}</a
 		>
 	</div>

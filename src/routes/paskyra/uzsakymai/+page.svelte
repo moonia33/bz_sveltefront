@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { formatMoney } from '#lib/money';
-	import { instanceLocale } from '#lib/i18n/instance';
+	import { instanceLocale, lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import { ChevronRight, Package } from '@lucide/svelte';
 
@@ -25,7 +26,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.acc_my_orders()} — Baltijos Žvynas</title>
+	<title>{m.acc_my_orders()} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <h1 class="flex items-center gap-x-2 text-2xl font-bold text-foreground">
@@ -92,7 +93,7 @@
 						>
 						<td class="px-4 py-3 text-right">
 							<a
-								href="/paskyra/uzsakymai/{o.id}"
+								href={lh(`/paskyra/uzsakymai/${o.id}`)}
 								class="inline-flex items-center gap-x-1 text-sm font-medium text-primary hover:underline"
 								>{m.acc_details()} <ChevronRight class="size-4" /></a
 							>
@@ -106,7 +107,7 @@
 	<div class="mt-6 rounded-xl border border-dashed border-layer-line py-16 text-center">
 		<Package class="mx-auto size-10 text-muted-foreground" />
 		<p class="mt-3 text-sm text-muted-foreground-1">{m.acc_no_orders()}</p>
-		<a href="/katalogas" class="mt-2 inline-block text-sm font-medium text-primary"
+		<a href={lh('/katalogas')} class="mt-2 inline-block text-sm font-medium text-primary"
 			>{m.acc_go_catalog()}</a
 		>
 	</div>

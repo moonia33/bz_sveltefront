@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { m } from '#lib/paraglide/messages';
+
 	let { class: className = 'size-6' }: { class?: string } = $props();
 </script>
 
@@ -13,7 +15,7 @@
 	stroke-linecap="round"
 	stroke-linejoin="round"
 	role="img"
-	aria-label="Atsiėmimas parduotuvėje"
+	aria-label={m.store_pickup_label()}
 >
 	<defs>
 		<clipPath id="hs-icon-shop-clip">

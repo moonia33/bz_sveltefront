@@ -458,7 +458,7 @@
 	"blog_related": "Related articles",
 	"nav_shortcuts": "Shortcuts",
 	"badge_new": "New",
-	"home_title": "Baltijos Žvynas – fishing tackle",
+	"home_title": "{shop} – fishing tackle",
 	"home_desc": "Fishing tackle: hooks, rods, reels and more, delivered across the region.",
 	"home_tagline": "Fishing tackle delivered across the region.",
 	"nl_email_ph": "Email address",
@@ -522,7 +522,7 @@
 	"rp_c3": "An exchange for another size or variant is handled as a return plus a new order.",
 	"rp_start": "Start a return",
 	"blog_title": "Tips & guides",
-	"blog_desc": "Fishing tips, guides and news from Baltijos Žvynas.",
+	"blog_desc": "Fishing tips, guides and news – {shop}.",
 	"blog_empty": "No articles yet.",
 	"blog_read_min": "{n} min read",
 	"blog_min": "{n} min",
@@ -587,5 +587,10 @@
 	"pdp_inbank_contract_fee": "Contract fee",
 	"pdp_inbank_apr": "APR",
 	"pdp_inbank_total": "Total repayable",
-	"pdp_inbank_note": "This calculation is indicative. Final terms are provided by Inbank upon agreement."
+	"pdp_inbank_note": "This calculation is indicative. Final terms are provided by Inbank upon agreement.",
+	"cart_update_failed": "Failed to update cart.",
+	"help_cat_empty": "There are no articles in this category yet.",
+	"help_updated_on": "updated {date}",
+	"brand_all_products": "All {brand} products.",
+	"store_pickup_label": "In-store pickup"
 }

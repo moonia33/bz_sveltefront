@@ -1,7 +1,9 @@
 <script lang="ts">
 	import CatalogPage from '#lib/components/shop/CatalogPage.svelte';
+	import { lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import { jsonLd } from '#lib/seo';
+	import { shopName } from '#lib/shop';
 	import type { Snapshot } from './$types';
 
 	let { data } = $props();
@@ -14,13 +16,13 @@
 	};
 
 	const cat = $derived(data.category);
-	const title = $derived(`${cat.seo_title || cat.name} — Baltijos Žvynas`);
+	const title = $derived(`${cat.seo_title || cat.name} — ${shopName(data.shopConfig)}`);
 	const description = $derived(cat.seo_description || cat.description || m.cat_fallback_desc({ name: cat.name }));
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 
-	const breadcrumbs = $derived([
+	const breadcrumbs = $derived<{ name: string; href?: string }[]>([
 		{ name: m.ui_home(), href: '/' },
-		{ name: 'Kategorijos', href: '/kategorijos' },
+		{ name: m.flt_categories(), href: lh('/kategorijos') },
 		...data.parentChain.map((c) => ({ name: c.name, href: `/k/${c.slug}` })),
 		{ name: cat.name }
 	]);

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { lh } from '#lib/i18n/instance';
+	import { shopName } from '#lib/shop';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
@@ -26,7 +28,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.fav_title()} — Baltijos Žvynas</title>
+	<title>{m.fav_title()} — {shopName(data.shopConfig)}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -36,13 +38,13 @@
 		{#if !me}
 			<p class="mt-2 text-sm text-muted-foreground-1">
 				{m.fav_keep_hint()} <a
-					href="/prisijungti?next=/megstamos"
+					href={lh(`/prisijungti?next=${encodeURIComponent(lh('/megstamos'))}`)}
 					class="text-foreground underline underline-offset-4 hover:text-primary-hover"
 					>{m.fav_login()}</a
 				>
 				{m.ui_or()}
 				<a
-					href="/prisijungti?next=/megstamos"
+					href={lh(`/prisijungti?next=${encodeURIComponent(lh('/megstamos'))}`)}
 					class="text-foreground underline underline-offset-4 hover:text-primary-hover"
 					>{m.fav_signup()}</a
 				>.
@@ -176,7 +178,7 @@
 				{m.fav_empty()}
 			</p>
 			<a
-				href="/katalogas"
+				href={lh('/katalogas')}
 				class="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
 				>{m.fav_continue()}</a
 			>

@@ -36,7 +36,7 @@
 		ShopConfigOut
 	} from '#lib/api/types';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
-	import { shopLogoUrl } from '#lib/shop';
+	import { shopLogoUrl, shopName as getShopName } from '#lib/shop';
 	import CatalogMenu from './CatalogMenu.svelte';
 	import BottomTabBar from './BottomTabBar.svelte';
 	import MiniCart from './MiniCart.svelte';
@@ -60,7 +60,7 @@
 	} = $props();
 
 	const logoUrl = $derived(shopLogoUrl(shopConfig));
-	const shopName = $derived(shopConfig?.name || 'Baltijos Žvynas');
+	const shopName = $derived(getShopName(shopConfig));
 
 	let cartOpen = $state(false);
 	let drawerOpen = $state(false);

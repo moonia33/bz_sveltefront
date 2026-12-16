@@ -458,7 +458,7 @@
 	"blog_related": "Seotud artiklid",
 	"nav_shortcuts": "Otseteed",
 	"badge_new": "Uus",
-	"home_title": "Baltijos Žvynas – kalastustarbed",
+	"home_title": "{shop} – kalastustarbed",
 	"home_desc": "Kalastustarbed: konksud, ridvad, rullid ja muu varustus tarnega kogu piirkonnas.",
 	"home_tagline": "Kalastustarbed tarnega kogu piirkonnas.",
 	"nl_email_ph": "E-posti aadress",
@@ -522,7 +522,7 @@
 	"rp_c3": "Vahetus teise suuruse või variandi vastu toimub tagastuse ja uue tellimusena.",
 	"rp_start": "Alusta tagastust",
 	"blog_title": "Nõuanded",
-	"blog_desc": "Kalastusnõuanded, juhendid ja uudised Baltijos Žvynaselt.",
+	"blog_desc": "Kalastusnõuanded, juhendid ja uudised – {shop}.",
 	"blog_empty": "Artikleid veel pole.",
 	"blog_read_min": "{n} min lugemist",
 	"blog_min": "{n} min",
@@ -587,5 +587,10 @@
 	"pdp_inbank_contract_fee": "Lepingutasu",
 	"pdp_inbank_apr": "KKM",
 	"pdp_inbank_total": "Tagasimakstav kogusumma",
-	"pdp_inbank_note": "Arvutus on ligikaudne. Lõplikud tingimused esitab Inbank lepingu sõlmimisel."
+	"pdp_inbank_note": "Arvutus on ligikaudne. Lõplikud tingimused esitab Inbank lepingu sõlmimisel.",
+	"cart_update_failed": "Ostukorvi uuendamine ebaõnnestus.",
+	"help_cat_empty": "Selles kategoorias pole veel artikleid.",
+	"help_updated_on": "uuendatud {date}",
+	"brand_all_products": "Kõik {brand} tooted.",
+	"store_pickup_label": "Poest järeletulemine"
 }

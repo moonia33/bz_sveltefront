@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { ChevronRight, Package, Undo2 } from '@lucide/svelte';
-	import { instanceLocale } from '#lib/i18n/instance';
+	import { instanceLocale, lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 
 	let { data } = $props();
@@ -26,7 +27,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.acc_returns()} — Baltijos Žvynas</title>
+	<title>{m.acc_returns()} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -40,7 +41,7 @@
 	</div>
 	{#if returnableOrders.length}
 		<a
-			href="/paskyra/grazinimai/naujas"
+			href={lh('/paskyra/grazinimai/naujas')}
 			class="inline-flex items-center gap-x-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
 		>
 			<Undo2 class="size-4" /> {m.ret_new()}
@@ -76,7 +77,7 @@
 					<tr>
 						<td class="px-4 py-3 font-mono text-sm font-medium text-foreground">{r.number}</td>
 						<td class="px-4 py-3 text-sm text-muted-foreground-1">
-							<a href="/paskyra/uzsakymai/{r.order_id}" class="text-primary hover:underline"
+							<a href={lh(`/paskyra/uzsakymai/${r.order_id}`)} class="text-primary hover:underline"
 								>#{r.order_id}</a
 							>
 						</td>
@@ -95,7 +96,7 @@
 						</td>
 						<td class="px-4 py-3 text-right">
 							<a
-								href="/paskyra/grazinimai/{r.id}"
+								href={lh(`/paskyra/grazinimai/${r.id}`)}
 								class="inline-flex items-center gap-x-1 text-sm font-medium text-primary hover:underline"
 								>{m.acc_details()} <ChevronRight class="size-4" /></a
 							>
@@ -110,7 +111,7 @@
 		<Package class="mx-auto size-10 text-muted-foreground" />
 		<p class="mt-3 text-sm text-muted-foreground-1">{m.ret_none()}</p>
 		{#if returnableOrders.length}
-			<a href="/paskyra/grazinimai/naujas" class="mt-2 inline-block text-sm font-medium text-primary"
+			<a href={lh('/paskyra/grazinimai/naujas')} class="mt-2 inline-block text-sm font-medium text-primary"
 				>{m.ret_start()}</a
 			>
 		{/if}
@@ -125,7 +126,7 @@
 		<div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 			{#each returnableOrders as o (o.id)}
 				<a
-					href="/paskyra/grazinimai/naujas?order={o.id}"
+					href={lh(`/paskyra/grazinimai/naujas?order=${o.id}`)}
 					class="flex items-center justify-between rounded-xl border border-card-line bg-card p-4 hover:border-primary/40 hover:bg-layer-hover"
 				>
 					<div>

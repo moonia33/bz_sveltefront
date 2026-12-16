@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { lh } from '#lib/i18n/instance';
 	import { ChevronDown, ChevronRight, Folder, Menu, X } from '@lucide/svelte';
 	import type { CategoryOut, MegaMenuFeatureOut } from '#lib/api/types';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
@@ -229,7 +230,7 @@
 											<div class="flex flex-col gap-y-1">
 												<div>
 													<a
-														href="/katalogas?category_slug={activeCat.slug}"
+														href={lh(`/katalogas?category_slug=${activeCat.slug}`)}
 														onclick={() => (open = false)}
 														class="text-[13px] text-muted-foreground-1 underline-offset-4 hover:text-navbar-nav-foreground focus:outline-hidden focus:text-navbar-nav-foreground"
 														>{m.all_products_of({ name: activeCat.name })}</a

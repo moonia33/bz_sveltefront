@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { lh } from '#lib/i18n/instance';
+	import { shopName } from '#lib/shop';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Loader2, MailCheck } from '@lucide/svelte';
@@ -13,7 +15,7 @@
 
 	const nextUrl = $derived.by(() => {
 		const next = page.url.searchParams.get('next');
-		return next && next.startsWith('/') ? next : '/paskyra';
+		return next && next.startsWith('/') ? next : lh('/paskyra');
 	});
 
 	async function api(path: string, body: Record<string, unknown>) {
@@ -60,7 +62,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.nav_login()} — Baltijos Žvynas</title>
+	<title>{m.nav_login()} — {shopName(page.data.shopConfig)}</title>
 	<meta name="robots" content="noindex,nofollow" />
 </svelte:head>
 

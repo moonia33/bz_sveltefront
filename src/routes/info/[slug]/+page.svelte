@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { marked } from 'marked';
 	import { ChevronRight } from '@lucide/svelte';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
@@ -11,7 +12,7 @@
 	let { data } = $props();
 
 	const cms = $derived(data.page);
-	const title = $derived(`${cms.seo_title || cms.title} — Baltijos Žvynas`);
+	const title = $derived(`${cms.seo_title || cms.title} — ${shopName(data.shopConfig)}`);
 	const description = $derived(cms.seo_description || '');
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 	const legal = $derived(cms.legal ?? null);

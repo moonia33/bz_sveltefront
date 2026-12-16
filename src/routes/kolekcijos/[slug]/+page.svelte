@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import CatalogPage from '#lib/components/shop/CatalogPage.svelte';
 	import { m } from '#lib/paraglide/messages';
 	import { jsonLd } from '#lib/seo';
@@ -11,7 +12,7 @@
 		capture: () => catalog?.capture(),
 		restore: (v) => catalog?.restore(v)
 	};
-	const title = $derived(`${data.title} — Baltijos Žvynas`);
+	const title = $derived(`${data.title} — ${shopName(data.shopConfig)}`);
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 	const breadcrumbLd = $derived(
 		jsonLd({

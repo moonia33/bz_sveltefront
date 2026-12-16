@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { instanceLocale } from '#lib/i18n/instance';
-	import { shopAllowsCountrySelection, shopDefaultCountry, shopName } from '#lib/shop';
+	import {
+		shopAllowsCountrySelection,
+		shopCountryLabel,
+		shopDefaultCountry,
+		shopName
+	} from '#lib/shop';
 	import { invalidateAll } from '$app/navigation';
 	import type { AddressOut } from '#lib/api/types';
 	import { m } from '#lib/paraglide/messages';
@@ -314,19 +319,26 @@
 							class="w-full rounded-lg border border-layer-line bg-layer px-3 py-2.5 text-sm text-foreground"
 						/>
 					</div>
-					{#if allowCountrySelection}
-						<div>
-							<label for="ad-cc" class="mb-1 block text-xs font-medium text-muted-foreground-1"
-								>{m.form_country()}</label
-							>
+					<div>
+						<label for="ad-cc" class="mb-1 block text-xs font-medium text-muted-foreground-1"
+							>{m.form_country()}</label
+						>
+						{#if allowCountrySelection}
 							<input
 								id="ad-cc"
 								bind:value={form.country_code}
 								maxlength="2"
 								class="w-full rounded-lg border border-layer-line bg-layer px-3 py-2.5 text-sm uppercase text-foreground"
 							/>
-						</div>
-					{/if}
+						{:else}
+							<input
+								id="ad-cc"
+								value={shopCountryLabel(shopCountry, instanceLocale())}
+								disabled
+								class="w-full rounded-lg border border-layer-line bg-surface px-3 py-2.5 text-sm text-muted-foreground-1"
+							/>
+						{/if}
+					</div>
 				</div>
 				<div class="grid grid-cols-2 gap-3">
 					<div>

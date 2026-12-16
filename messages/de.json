@@ -163,6 +163,7 @@
 	"co_pickup_search_ph": "Paketstation suchen (Stadt, Name)…",
 	"co_pickup_autofill": "Adresse und Rechnungsdaten wurden automatisch ausgefüllt.",
 	"co_store_pickup_note": "Sie holen die Ware im Geschäft ab — geben Sie unten nur die Rechnungsdaten an.",
+	"co_shipping_country_only": "Lieferung nur nach {country}. Für Lieferungen in ein anderes Land:",
 	"co_new_address": "+ Neue Adresse",
 	"co_saved_addresses": "← Gespeicherte Adressen",
 	"co_payment": "Zahlung",

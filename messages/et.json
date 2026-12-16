@@ -163,6 +163,7 @@
 	"co_pickup_search_ph": "Otsi pakiautomaati (linn, nimi)…",
 	"co_pickup_autofill": "Aadress ja arveandmed täideti automaatselt.",
 	"co_store_pickup_note": "Kaubad saate kätte poest — sisestage allpool ainult arveandmed.",
+	"co_shipping_country_only": "Tarne ainult riiki {country}. Tarneks teise riiki:",
 	"co_new_address": "+ Uus aadress",
 	"co_saved_addresses": "← Salvestatud aadressid",
 	"co_payment": "Makse",

@@ -163,6 +163,7 @@
 	"co_pickup_search_ph": "Szukaj paczkomatu (miasto, nazwa)…",
 	"co_pickup_autofill": "Adres i dane do faktury uzupełniono automatycznie.",
 	"co_store_pickup_note": "Odbierzesz produkty w sklepie — poniżej podaj tylko dane do faktury.",
+	"co_shipping_country_only": "Dostawa tylko na terenie kraju: {country}. Dostawa do innego kraju:",
 	"co_new_address": "+ Nowy adres",
 	"co_saved_addresses": "← Zapisane adresy",
 	"co_payment": "Płatność",

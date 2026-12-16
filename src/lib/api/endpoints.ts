@@ -350,8 +350,8 @@ export function getHome(ctx: Ctx) {
 const SHIP_TTL_MS = 60_000;
 const shipCache = new Map<string, { t: number; v: Promise<ShippingMethodOut[]> }>();
 
-export function getShippingMethods(ctx: Ctx, countryCode = 'LT') {
-	const path = `/shipping/methods${qs({ country_code: countryCode })}`;
+export function getShippingMethods(ctx: Ctx, countryCode?: string) {
+	const path = `/shipping/methods${qs(countryCode ? { country_code: countryCode } : {})}`;
 	if (browser) return apiFetch<ShippingMethodOut[]>(ctx, path);
 	const hit = shipCache.get(path);
 	if (hit && Date.now() - hit.t < SHIP_TTL_MS) return hit.v;

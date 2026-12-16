@@ -1,11 +1,21 @@
 <script lang="ts">
-	import { shopName } from '#lib/shop';
+	import { instanceLocale } from '#lib/i18n/instance';
+	import {
+		shopAllowsCountrySelection,
+		shopCountryLabel,
+		shopDefaultCountry,
+		shopName
+	} from '#lib/shop';
 	import { invalidateAll } from '$app/navigation';
 	import type { AddressOut } from '#lib/api/types';
 	import { m } from '#lib/paraglide/messages';
 	import { MapPin, Pencil, Plus, Trash2, Truck, X } from '@lucide/svelte';
 
 	let { data } = $props();
+	const shopCountry = $derived(shopDefaultCountry(data.shopConfig, instanceLocale()));
+	const allowCountrySelection = $derived(
+		shopAllowsCountrySelection(data.shopConfig, instanceLocale())
+	);
 	const me = $derived(data.me);
 	const addresses = $derived(data.me.addresses ?? []);
 	const pickup = $derived(data.me.primary_pickup_point);
@@ -29,7 +39,7 @@
 		line1: '',
 		city: '',
 		postal_code: '',
-		country_code: 'LT',
+		country_code: '',
 		phone: '',
 		company: '',
 		company_vat_no: '',
@@ -47,7 +57,7 @@
 			line1: '',
 			city: '',
 			postal_code: '',
-			country_code: 'LT',
+			country_code: shopCountry,
 			phone: '',
 			company: '',
 			company_vat_no: '',
@@ -66,7 +76,7 @@
 			line1: a.line1,
 			city: a.city,
 			postal_code: a.postal_code,
-			country_code: a.country_code || 'LT',
+			country_code: allowCountrySelection ? a.country_code || shopCountry : shopCountry,
 			phone: a.phone,
 			company: a.company,
 			company_vat_no: a.company_vat_no,
@@ -313,12 +323,21 @@
 						<label for="ad-cc" class="mb-1 block text-xs font-medium text-muted-foreground-1"
 							>{m.form_country()}</label
 						>
-						<input
-							id="ad-cc"
-							bind:value={form.country_code}
-							maxlength="2"
-							class="w-full rounded-lg border border-layer-line bg-layer px-3 py-2.5 text-sm uppercase text-foreground"
-						/>
+						{#if allowCountrySelection}
+							<input
+								id="ad-cc"
+								bind:value={form.country_code}
+								maxlength="2"
+								class="w-full rounded-lg border border-layer-line bg-layer px-3 py-2.5 text-sm uppercase text-foreground"
+							/>
+						{:else}
+							<input
+								id="ad-cc"
+								value={shopCountryLabel(shopCountry, instanceLocale())}
+								disabled
+								class="w-full rounded-lg border border-layer-line bg-surface px-3 py-2.5 text-sm text-muted-foreground-1"
+							/>
+						{/if}
 					</div>
 				</div>
 				<div class="grid grid-cols-2 gap-3">

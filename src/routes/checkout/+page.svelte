@@ -1,6 +1,13 @@
 <script lang="ts">
-	import { lh } from '#lib/i18n/instance';
-	import { shopName } from '#lib/shop';
+	import { instanceLocale, lh } from '#lib/i18n/instance';
+	import {
+		postalCodePlaceholder,
+		shopAllowsCountrySelection,
+		shopCountryLabel,
+		shopDefaultCountry,
+		shopName,
+		validatePostalCode
+	} from '#lib/shop';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
 	import { m } from '#lib/paraglide/messages';
@@ -28,6 +35,11 @@
 	} from '#lib/api/types';
 
 	let { data } = $props();
+	const shopCountry = $derived(shopDefaultCountry(data.shopConfig, instanceLocale()));
+	const allowCountrySelection = $derived(
+		shopAllowsCountrySelection(data.shopConfig, instanceLocale())
+	);
+	const shopCountryDisplay = $derived(shopCountryLabel(shopCountry, instanceLocale()));
 
 	// ---------- Bendras API helperis per /api/v1 proxy ----------
 	async function api<T>(path: string, body?: Record<string, unknown>, method = 'POST') {
@@ -154,7 +166,7 @@
 			try {
 				const q = lockerQuery.trim();
 				lockerOptions = await getJson<PickupPointLocation[]>(
-					`${lockerEndpoint}?country_code=LT&limit=25${q ? `&search=${encodeURIComponent(q)}` : ''}`
+					`${lockerEndpoint}?country_code=${encodeURIComponent(shopCountry)}&limit=25${q ? `&search=${encodeURIComponent(q)}` : ''}`
 				);
 				lockerOpen = true;
 			} catch {
@@ -198,6 +210,8 @@
 	);
 	const savedPickupLoc = $derived.by<PickupPointLocation | null>(() => {
 		if (!savedPickup) return null;
+		const savedCc = (savedPickup.country_code || '').trim().toUpperCase();
+		if (!allowCountrySelection && savedCc && savedCc !== shopCountry) return null;
 		const raw = (savedPickup.pickup_point_raw ?? {}) as Record<string, unknown>;
 		return {
 			id: savedPickup.pickup_point_id,
@@ -205,7 +219,7 @@
 			city: String(raw.city ?? ''),
 			street: String(raw.street ?? raw.address ?? ''),
 			postalCode: String(raw.postalCode ?? raw.postal_code ?? ''),
-			countryCode: savedPickup.country_code || 'LT',
+			countryCode: savedPickup.country_code || shopCountry,
 			latitude: Number(raw.latitude ?? 0),
 			longitude: Number(raw.longitude ?? 0)
 		};
@@ -221,8 +235,15 @@
 		await chooseLocker(savedPickupLoc);
 	}
 
-	// Adresai (kurjeris / atsiėmimas su sąskaitos adresu)
-	const savedAddresses = $derived<AddressOut[]>(me?.addresses ?? []);
+	// Adresai (kurjeris / atsiėmimas su sąskaitos adresu).
+	// Vienos šalies parduotuvėse (lt/lv/pl) nerodome kitų šalių adresų iš bendros paskyros.
+	const savedAddresses = $derived<AddressOut[]>(
+		(me?.addresses ?? []).filter((a) =>
+			isDigital || allowCountrySelection
+				? true
+				: (a.country_code || '').trim().toUpperCase() === shopCountry
+		)
+	);
 
 	// Digital krepšelis: sąskaitos adresas parenkamas automatiškai —
 	// default billing → default shipping → pirmas išsaugotas.
@@ -238,9 +259,7 @@
 			refreshPreview();
 		}
 	});
-	let addrMode = $state<'saved' | 'new'>(
-		(data.me?.addresses?.length ?? 0) ? 'saved' : 'new'
-	);
+	let addrMode = $state<'saved' | 'new'>('new');
 	let addrModeManual = $state(false);
 	let addrSelectedId = $state<number | null>(null);
 	let newAddr = $state({ full_name: '', line1: '', city: '', postal_code: '', phone: '' });
@@ -266,9 +285,13 @@
 				if (!addrSelectedId) throw new Error(m.co_err_pick_address());
 				shippingAddressId = addrSelectedId;
 			} else {
+				const postalHint = validatePostalCode(shopCountry, newAddr.postal_code);
+				if (postalHint) {
+					throw new Error(`${m.form_postal()} (${postalHint})`);
+				}
 				const a = await api<AddressOut>('/auth/addresses', {
 					...newAddr,
-					country_code: 'LT',
+					country_code: shopCountry,
 					is_default_shipping: !isDigital,
 					is_default_billing: true
 				});
@@ -426,7 +449,7 @@
 			payBusy = true;
 			Promise.all([
 				getJson<PaymentOptionOut[]>(
-					`/checkout/payment-options?country_code=LT&shipping_method=${methodCode}`
+					`/checkout/payment-options?country_code=${encodeURIComponent(shopCountry)}&shipping_method=${methodCode}`
 				).catch(() => []),
 				consentsLoaded
 					? Promise.resolve(consents)
@@ -874,7 +897,7 @@
 																		<span class="text-sm">
 																			<span class="font-medium text-foreground">{a.full_name}</span>
 																			{#if a.label}<span class="text-xs text-muted-foreground-1"> ({a.label})</span>{/if}
-																			<span class="block text-muted-foreground-1">{a.line1}, {a.city} {a.postal_code}</span>
+																			<span class="block text-muted-foreground-1">{a.line1}, {a.city} {a.postal_code}, {shopCountryLabel(a.country_code, instanceLocale())}</span>
 																		</span>
 																	</label>
 																{/each}
@@ -885,8 +908,9 @@
 																<input type="text" bind:value={newAddr.full_name} aria-label={m.form_full_name()} placeholder={m.form_full_name()} class="col-span-2 rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
 																<input type="text" bind:value={newAddr.line1} aria-label={m.form_street()} placeholder={m.form_street()} autocomplete="street-address" class="col-span-2 rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
 																<input type="text" bind:value={newAddr.city} aria-label={m.form_city()} placeholder={m.form_city()} autocomplete="address-level2" class="rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
-																<input type="text" bind:value={newAddr.postal_code} aria-label={m.form_postal()} placeholder={m.form_postal()} autocomplete="postal-code" class="rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
-																<input type="tel" bind:value={newAddr.phone} aria-label={m.form_phone()} placeholder={m.form_phone()} class="col-span-2 rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+																<input type="text" bind:value={newAddr.postal_code} aria-label={m.form_postal()} placeholder={`${m.form_postal()} (${postalCodePlaceholder(shopCountry)})`} autocomplete="postal-code" class="rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
+																<input type="text" value={shopCountryDisplay} disabled aria-label={m.form_country()} class="rounded-lg border border-layer-line bg-surface px-3.5 py-2.5 text-sm text-muted-foreground-1" />
+																<input type="tel" bind:value={newAddr.phone} aria-label={m.form_phone()} placeholder={m.form_phone()} class="rounded-lg border border-layer-line bg-layer px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground" />
 															</div>
 															{#if savedAddresses.length}
 																<button type="button" onclick={() => { addrMode = 'saved'; addrModeManual = true; }} class="mt-2 text-xs font-medium text-foreground underline underline-offset-4 hover:text-primary-hover">{m.co_saved_addresses()}</button>

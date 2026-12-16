@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { fly } from 'svelte/transition';
+	import { m } from '#lib/paraglide/messages';
 
 	let {
 		open = $bindable(false),
@@ -46,7 +47,7 @@
 	<button
 		type="button"
 		class="fixed inset-0 z-70 cursor-default bg-black/50"
-		aria-label="Uždaryti"
+		aria-label={m.ui_close()}
 		tabindex={-1}
 		onclick={close}
 	></button>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { lh } from '#lib/i18n/instance';
+	import { shopName } from '#lib/shop';
 	import { enhance } from '$app/forms';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
@@ -27,7 +29,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.nav_cart()} — Baltijos Žvynas</title>
+	<title>{m.nav_cart()} — {shopName(data.shopConfig)}</title>
 	<meta name="robots" content="noindex,nofollow" />
 </svelte:head>
 
@@ -303,7 +305,7 @@
 			<ShoppingBag class="mx-auto size-12 text-muted-foreground-1" />
 			<p class="mt-4 text-muted-foreground-1">{m.cart_empty()}</p>
 			<a
-				href="/katalogas"
+				href={lh('/katalogas')}
 				class="mt-4 inline-block rounded-lg bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
 				>{m.cart_continue()}</a
 			>

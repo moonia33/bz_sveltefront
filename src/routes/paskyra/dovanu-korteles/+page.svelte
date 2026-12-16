@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { invalidateAll } from '$app/navigation';
 	import type { GiftCardOut } from '#lib/api/types';
 	import { instanceLocale } from '#lib/i18n/instance';
@@ -82,7 +83,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.acc_gift_cards()} — Baltijos Žvynas</title>
+	<title>{m.acc_gift_cards()} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <h1 class="flex items-center gap-x-2 text-2xl font-bold text-foreground">

@@ -1,3 +1,4 @@
+import { lh } from '#lib/i18n/instance';
 import { getCart, getMeOrNull, getShippingMethods } from '#lib/api/endpoints';
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
@@ -11,7 +12,7 @@ export const load: PageServerLoad = async (event) => {
 	]);
 
 	if (!cart || !cart.items?.length) {
-		throw redirect(303, '/krepselis');
+		throw redirect(303, lh('/krepselis'));
 	}
 
 	return {

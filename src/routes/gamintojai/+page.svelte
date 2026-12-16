@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { jsonLd } from '#lib/seo';
 	import { m } from '#lib/paraglide/messages';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
-	const title = `${m.brands_title()} — Baltijos Žvynas`;
+	const title = `${m.brands_title()} — ${shopName(data.shopConfig)}`;
 	const description = m.brands_desc();
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 	const breadcrumbLd = $derived(

@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import ActivityTiles from '#lib/components/shop/ActivityTiles.svelte';
 	import { lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 
 	let { data } = $props();
-	const title = $derived(`${m.act_index_title()} — Baltijos Žvynas`);
+	const title = $derived(`${m.act_index_title()} — ${shopName(data.shopConfig)}`);
 	const description = $derived(m.act_index_meta());
 </script>
 

@@ -458,7 +458,7 @@
 	"blog_related": "Saistītie raksti",
 	"nav_shortcuts": "Īsceļi",
 	"badge_new": "Jaunums",
-	"home_title": "Baltijos Žvynas – makšķerēšanas preces",
+	"home_title": "{shop} – makšķerēšanas preces",
 	"home_desc": "Makšķerēšanas preces: āķi, makšķeres, spoles un cits inventārs ar piegādi visā reģionā.",
 	"home_tagline": "Makšķerēšanas preces ar piegādi visā reģionā.",
 	"nl_email_ph": "E-pasta adrese",
@@ -522,7 +522,7 @@
 	"rp_c3": "Apmaiņa pret citu izmēru vai variantu notiek kā atgriešana un jauns pasūtījums.",
 	"rp_start": "Sākt atgriešanu",
 	"blog_title": "Padomi",
-	"blog_desc": "Makšķerēšanas padomi, ceļveži un jaunumi no Baltijos Žvynas.",
+	"blog_desc": "Makšķerēšanas padomi, ceļveži un jaunumi – {shop}.",
 	"blog_empty": "Rakstu vēl nav.",
 	"blog_read_min": "{n} min lasīšanas",
 	"blog_min": "{n} min",
@@ -587,5 +587,10 @@
 	"pdp_inbank_contract_fee": "Līguma maksa",
 	"pdp_inbank_apr": "GPL",
 	"pdp_inbank_total": "Kopējā atmaksājamā summa",
-	"pdp_inbank_note": "Aprēķins ir informatīvs. Galīgos nosacījumus sniedz Inbank, slēdzot līgumu."
+	"pdp_inbank_note": "Aprēķins ir informatīvs. Galīgos nosacījumus sniedz Inbank, slēdzot līgumu.",
+	"cart_update_failed": "Neizdevās atjaunināt grozu.",
+	"help_cat_empty": "Šajā kategorijā vēl nav rakstu.",
+	"help_updated_on": "atjaunināts {date}",
+	"brand_all_products": "Visas {brand} preces.",
+	"store_pickup_label": "Saņemšana veikalā"
 }

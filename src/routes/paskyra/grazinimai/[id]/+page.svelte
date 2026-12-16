@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { invalidateAll } from '$app/navigation';
 	import { ArrowLeft, FileText, PackageX, Truck, Undo2 } from '@lucide/svelte';
-	import { instanceLocale } from '#lib/i18n/instance';
+	import { instanceLocale, lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 
 	let { data } = $props();
@@ -73,11 +74,11 @@
 </script>
 
 <svelte:head>
-	<title>{m.ret_title_n({ number: r.number })} — Baltijos Žvynas</title>
+	<title>{m.ret_title_n({ number: r.number })} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <a
-	href="/paskyra/grazinimai"
+	href={lh('/paskyra/grazinimai')}
 	class="inline-flex items-center gap-x-1 text-sm text-muted-foreground-1 hover:text-foreground"
 >
 	<ArrowLeft class="size-4" /> {m.ret_all()}
@@ -90,7 +91,7 @@
 		</h1>
 		<p class="mt-1 text-sm text-muted-foreground-1">
 			{m.acc_col_order()}
-			<a href="/paskyra/uzsakymai/{r.order_id}" class="text-primary hover:underline"
+			<a href={lh(`/paskyra/uzsakymai/${r.order_id}`)} class="text-primary hover:underline"
 				>#{r.order_id}</a
 			>
 		</p>

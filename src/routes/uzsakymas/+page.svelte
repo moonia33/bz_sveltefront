@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { formatMoney } from '#lib/money';
-	import { instanceLocale } from '#lib/i18n/instance';
+	import { formatAmount, formatMoney } from '#lib/money';
+	import { instanceLocale, lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
+	import { shopName } from '#lib/shop';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -26,7 +27,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.ord_title({ id: o.id })} — Baltijos Žvynas</title>
+	<title>{m.ord_title({ id: o.id })} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
@@ -162,7 +163,7 @@
 						<div class="flex justify-between">
 							<dt class="text-muted-foreground">{m.ord_paid_gc()}</dt>
 							<dd class="font-medium text-teal-600 dark:text-teal-400">
-								{Number(o.gift_card_amount).toFixed(2)} €
+								{formatAmount(o.gift_card_amount, o.order_total.currency)}
 							</dd>
 						</div>
 						{#if Number(o.provider_amount) > 0}
@@ -171,7 +172,7 @@
 									>{m.ord_paid_with({ provider: o.payment_provider_label })}</dt
 								>
 								<dd class="font-medium text-foreground">
-									{Number(o.provider_amount).toFixed(2)} €
+									{formatAmount(o.provider_amount, o.order_total.currency)}
 								</dd>
 							</div>
 						{/if}
@@ -220,13 +221,13 @@
 	<!-- Veiksmai -->
 	<div class="mt-10 flex flex-wrap items-center justify-center gap-3">
 		<a
-			href="/paskyra"
+			href={lh('/paskyra')}
 			class="inline-flex items-center gap-x-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
 		>
 			{m.ord_my_orders()}
 		</a>
 		<a
-			href="/katalogas"
+			href={lh('/katalogas')}
 			class="inline-flex items-center gap-x-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
 		>
 			{m.cart_continue()}

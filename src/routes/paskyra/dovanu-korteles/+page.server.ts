@@ -1,3 +1,4 @@
+import { lh } from '#lib/i18n/instance';
 import { getGiftCards, getMeOrNull } from '#lib/api/endpoints';
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
@@ -8,7 +9,7 @@ export const load: PageServerLoad = async (event) => {
 	if (!me) {
 		throw redirect(
 			303,
-			`/prisijungti?next=${encodeURIComponent('/paskyra/dovanu-korteles')}`
+			lh(`/prisijungti?next=${encodeURIComponent(lh('/paskyra/dovanu-korteles'))}`)
 		);
 	}
 	const cards = await getGiftCards(ctx).catch(() => []);

@@ -1,17 +1,22 @@
 <script lang="ts">
-	import type { CategoryOut, NavItemOut, NavigationOut } from '#lib/api/types';
+	import type { CategoryOut, NavItemOut, NavigationOut, ShopConfigOut } from '#lib/api/types';
 	import { Check } from '@lucide/svelte';
 	import { m } from '#lib/paraglide/messages';
 	import { lh } from '#lib/i18n/instance';
 	import { cookieSettingsOpen } from '#lib/consent';
+	import { shopName } from '#lib/shop';
 
 	let {
 		categories = [],
-		navigation = null
+		navigation = null,
+		shopConfig = null
 	}: {
 		categories?: CategoryOut[];
 		navigation?: NavigationOut | null;
+		shopConfig?: ShopConfigOut | null;
 	} = $props();
+
+	const brandName = $derived(shopName(shopConfig));
 
 	const topCategories = $derived(categories.filter((c) => !c.parent_id).slice(0, 6));
 	const year = new Date().getFullYear();
@@ -88,7 +93,7 @@
 				body: JSON.stringify({ email, source: 'footer' })
 			});
 			const b = await res.json().catch(() => ({}));
-			if (!res.ok) throw new Error(b?.detail || 'Klaida');
+			if (!res.ok) throw new Error(b?.detail || m.newsletter_fail());
 			nlState = 'ok';
 			nlMsg = m.newsletter_ok();
 			nlEmail = '';
@@ -159,7 +164,7 @@
 								>{link.label}</a>
 							</li>
 						{/each}
-						{#if !navigation?.footers?.length && col.label === 'Katalogas'}
+						{#if !navigation?.footers?.length && col.id === -3}
 							{#each topCategories as c (c.id)}
 								<li><a class={linkClass} href={lh('/k/' + c.slug)}>{c.name}</a></li>
 							{/each}
@@ -173,7 +178,7 @@
 		<div
 			class="py-6 border-t border-footer-line flex flex-wrap items-center justify-between gap-3"
 		>
-			<p class="text-xs text-muted-foreground-1">© {year} Baltijos Žvynas</p>
+			<p class="text-xs text-muted-foreground-1">© {year} {brandName}</p>
 			<div class="flex items-center gap-x-4">
 				{#each bottomLinks as link (link.id)}
 					<a class="text-xs {linkClass}" href={lh(link.url) || '#'}>{link.label}</a>

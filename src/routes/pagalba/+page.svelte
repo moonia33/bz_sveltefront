@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { lh } from '#lib/i18n/instance';
+	import { shopName } from '#lib/shop';
 	import {
 		ChevronRight,
 		CircleHelp,
@@ -35,7 +37,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.nav_help()} — Baltijos Žvynas</title>
+	<title>{m.nav_help()} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
@@ -50,7 +52,7 @@
 		{#each categories as c (c.slug)}
 			{@const Icon = iconFor(c.icon)}
 			<a
-				href="/pagalba/{c.slug}"
+				href={lh(`/pagalba/${c.slug}`)}
 				class="group flex items-start gap-x-4 rounded-xl border border-card-line bg-card p-5 transition-colors hover:border-primary/40 hover:bg-layer-hover"
 			>
 				<span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
@@ -83,7 +85,7 @@
 		</h2>
 		<div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
 			<a
-				href="/parduotuves"
+				href={lh('/parduotuves')}
 				class="rounded-xl border border-card-line bg-card p-4 hover:bg-layer-hover"
 			>
 				<p class="flex items-center gap-x-2 text-sm font-medium text-foreground">
@@ -92,7 +94,7 @@
 				<p class="mt-1 text-xs text-muted-foreground-1">{m.help_stores_desc()}</p>
 			</a>
 			<a
-				href="/grazinimas"
+				href={lh('/grazinimas')}
 				class="rounded-xl border border-card-line bg-card p-4 hover:bg-layer-hover"
 			>
 				<p class="flex items-center gap-x-2 text-sm font-medium text-foreground">
@@ -101,7 +103,7 @@
 				<p class="mt-1 text-xs text-muted-foreground-1">{m.help_returns_desc()}</p>
 			</a>
 			<a
-				href="/paskyra/grazinimai"
+				href={lh('/paskyra/grazinimai')}
 				class="rounded-xl border border-card-line bg-card p-4 hover:bg-layer-hover"
 			>
 				<p class="flex items-center gap-x-2 text-sm font-medium text-foreground">

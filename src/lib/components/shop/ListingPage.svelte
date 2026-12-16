@@ -4,10 +4,12 @@
 </script>
 
 <script lang="ts">
+	import { page } from '$app/state';
 	import CatalogPage from '#lib/components/shop/CatalogPage.svelte';
 	import { lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import { jsonLd } from '#lib/seo';
+	import { shopName } from '#lib/shop';
 	import type { ComponentProps } from 'svelte';
 
 	type Tab = { href: string; label: string; current: boolean };
@@ -52,7 +54,7 @@
 		catalog?.restore(v);
 	}
 
-	const title = $derived(`${data.title} — Baltijos Žvynas`);
+	const title = $derived(`${data.title} — ${shopName(page.data.shopConfig)}`);
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 	const crumbs = $derived<Crumb[]>([
 		{ name: m.ui_home(), href: '/' },

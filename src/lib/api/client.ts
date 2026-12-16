@@ -1,4 +1,5 @@
 import { browser } from '$app/env';
+import { instanceLocale } from '#lib/i18n/instance';
 
 const API_BASE = (process.env.API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
 
@@ -51,8 +52,7 @@ export async function apiFetch<T = unknown>(
 		forwardHost(ctx.request, headers);
 		const cookie = ctx.request.headers.get('cookie');
 		if (cookie) headers.set('Cookie', cookie);
-		const lang = ctx.request.headers.get('accept-language');
-		if (lang) headers.set('Accept-Language', lang);
+		headers.set('Accept-Language', instanceLocale());
 		forwardProto(ctx.request, headers);
 	}
 
@@ -92,7 +92,10 @@ export async function apiFetchRaw(
 	if (ctx.request) forwardHost(ctx.request, headers);
 	const cookie = ctx.request?.headers.get('cookie');
 	if (cookie) headers.set('Cookie', cookie);
-	if (!browser && ctx.request) forwardProto(ctx.request, headers);
+	if (!browser && ctx.request) {
+		headers.set('Accept-Language', instanceLocale());
+		forwardProto(ctx.request, headers);
+	}
 	return ctx.fetch(buildUrl(path), { ...init, headers });
 }
 

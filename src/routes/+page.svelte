@@ -10,12 +10,14 @@
 	import { lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import { jsonLd } from '#lib/seo';
+	import { shopName } from '#lib/shop';
 
 	let { data } = $props();
 
+	const brand = $derived(shopName(data.shopConfig));
 	const home = $derived(data.home);
 	const sections = $derived(home?.sections ?? []);
-	const title = $derived(home?.seo_title || m.home_title());
+	const title = $derived(home?.seo_title || data.shopConfig?.default_title || m.home_title({ shop: brand }));
 	const description = $derived(
 		home?.seo_description ||
 			m.home_desc()
@@ -38,12 +40,12 @@
 		'@graph': [
 			{
 				'@type': 'Organization',
-				name: 'Baltijos Žvynas',
+				name: brand,
 				url: canonical
 			},
 			{
 				'@type': 'WebSite',
-				name: 'Baltijos Žvynas',
+				name: brand,
 				url: canonical,
 				potentialAction: {
 					'@type': 'SearchAction',
@@ -250,7 +252,7 @@
 		<div
 			class="h-64 md:h-96 rounded-xl bg-linear-to-r from-primary-800 to-primary-950 flex flex-col justify-center items-center text-center px-6"
 		>
-			<h1 class="font-semibold text-3xl sm:text-4xl lg:text-5xl text-white">Baltijos Žvynas</h1>
+			<h1 class="font-semibold text-3xl sm:text-4xl lg:text-5xl text-white">{brand}</h1>
 			<p class="mt-3 max-w-xl text-sm md:text-base text-white/85">
 				{m.home_tagline()}
 			</p>

@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
-	import { instanceLocale } from '#lib/i18n/instance';
+	import { instanceLocale, lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import {
 		ChevronRight,
@@ -46,31 +47,31 @@
 
 	const cards = $derived([
 		{
-			href: '/paskyra/informacija',
+			href: lh('/paskyra/informacija'),
 			icon: User,
 			title: m.acc_info(),
 			desc: m.acc_info_desc()
 		},
 		{
-			href: '/paskyra/uzsakymai',
+			href: lh('/paskyra/uzsakymai'),
 			icon: Package,
 			title: m.nav_orders(),
 			desc: m.acc_orders_count({ count: orders.length })
 		},
 		{
-			href: '/paskyra/adresai',
+			href: lh('/paskyra/adresai'),
 			icon: MapPin,
 			title: m.acc_addresses(),
 			desc: m.acc_addresses_count({ count: me.addresses?.length ?? 0 })
 		},
 		{
-			href: '/paskyra/dovanu-korteles',
+			href: lh('/paskyra/dovanu-korteles'),
 			icon: Gift,
 			title: m.acc_gift_cards(),
 			desc: m.acc_gift_cards_desc()
 		},
 		{
-			href: '/paskyra/grazinimai',
+			href: lh('/paskyra/grazinimai'),
 			icon: Undo2,
 			title: m.acc_returns(),
 			desc: returns.length
@@ -78,7 +79,7 @@
 				: m.acc_returns_desc()
 		},
 		{
-			href: '/paskyra/naujienlaiskis',
+			href: lh('/paskyra/naujienlaiskis'),
 			icon: Mail,
 			title: m.acc_newsletter(),
 			desc: m.acc_newsletter_desc()
@@ -87,7 +88,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.nav_account()} — Baltijos Žvynas</title>
+	<title>{m.nav_account()} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -138,7 +139,7 @@
 			</p>
 			<p class="text-xs text-muted-foreground-1">{m.acc_default_pickup()}</p>
 		</div>
-		<a href="/paskyra/adresai" class="ml-auto text-sm font-medium text-primary hover:underline"
+		<a href={lh('/paskyra/adresai')} class="ml-auto text-sm font-medium text-primary hover:underline"
 			>{m.ui_change()}</a
 		>
 	</div>
@@ -152,7 +153,7 @@
 		</h2>
 		{#if orders.length > 5}
 			<a
-				href="/paskyra/uzsakymai"
+				href={lh('/paskyra/uzsakymai')}
 				class="inline-flex items-center gap-x-1 text-sm font-medium text-primary hover:underline"
 				>{m.ui_all()} <ChevronRight class="size-4" /></a
 			>
@@ -184,7 +185,7 @@
 					{#each orders.slice(0, 5) as o (o.id)}
 						<tr
 							class="cursor-pointer transition-colors hover:bg-layer-hover"
-							onclick={() => goto(`/paskyra/uzsakymai/${o.id}`)}
+							onclick={() => goto(lh(`/paskyra/uzsakymai/${o.id}`))}
 						>
 							<td class="px-4 py-3 text-sm font-medium text-foreground">#{o.id}</td>
 							<td class="px-4 py-3 text-sm text-muted-foreground-1">{fmtDate(o.created_at)}</td>
@@ -216,7 +217,7 @@
 			class="mt-4 rounded-xl border border-dashed border-layer-line py-12 text-center"
 		>
 			<p class="text-sm text-muted-foreground-1">{m.acc_no_orders()}</p>
-			<a href="/katalogas" class="mt-2 inline-block text-sm font-medium text-primary"
+			<a href={lh('/katalogas')} class="mt-2 inline-block text-sm font-medium text-primary"
 				>{m.acc_go_catalog()}</a
 			>
 		</div>

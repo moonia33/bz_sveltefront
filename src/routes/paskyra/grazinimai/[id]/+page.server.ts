@@ -1,3 +1,4 @@
+import { lh } from '#lib/i18n/instance';
 import { getMeOrNull, getReturn } from '#lib/api/endpoints';
 import { m } from '#lib/paraglide/messages';
 import { error, redirect } from '@sveltejs/kit';
@@ -9,7 +10,7 @@ export const load: PageServerLoad = async (event) => {
 	if (!me) {
 		throw redirect(
 			303,
-			`/prisijungti?next=${encodeURIComponent(`/paskyra/grazinimai/${event.params.id}`)}`
+			lh(`/prisijungti?next=${encodeURIComponent(lh(`/paskyra/grazinimai/${event.params.id}`))}`)
 		);
 	}
 	const ret = await getReturn(ctx, Number(event.params.id)).catch(() => null);

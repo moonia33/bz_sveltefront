@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ProductBadges from '#lib/components/shop/ProductBadges.svelte';
-	import { instanceLocale } from '#lib/i18n/instance';
+	import { instanceLocale, lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
@@ -16,10 +16,9 @@
 	import AnimatedTrolley from '#lib/components/icons/AnimatedTrolley.svelte';
 	import { formatMoney } from '#lib/money';
 	import { pushToast } from '#lib/toast';
-	import { shopLogoUrl } from '#lib/shop';
+	import { shopLogoUrl, shopName } from '#lib/shop';
 	import { jsonLd } from '#lib/seo';
 	import { browser } from '$app/env';
-	import { lh } from '#lib/i18n/instance';
 	import 'photoswipe/dist/photoswipe.css';
 	import {
 		Check,
@@ -464,7 +463,7 @@
 			.replace(/\s+/g, ' ')
 			.trim()
 	);
-	const metaTitle = $derived(`${product.seo_title || product.name} — Baltijos Žvynas`);
+	const metaTitle = $derived(`${product.seo_title || product.name} — ${shopName(data.shopConfig)}`);
 	const metaDesc = $derived(product.seo_description || plainDesc.slice(0, 160));
 	const canonical = $derived(`${data.origin}/p/${product.slug}`);
 	const ogImage = $derived(images[0]?.url);
@@ -1431,7 +1430,7 @@
 		<ProductRow
 			products={data.recommendations}
 			title={m.pdp_pair_with()}
-			href="/katalogas"
+			href={lh('/katalogas')}
 			rec={{ kind: 'cross_sell', placement: 'pdp', seed: data.product.slug }}
 		/>
 	</div>

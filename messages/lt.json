@@ -458,7 +458,7 @@
 	"blog_related": "Susiję straipsniai",
 	"nav_shortcuts": "Trumpiniai",
 	"badge_new": "Nauja",
-	"home_title": "Baltijos Žvynas – žvejybos prekės",
+	"home_title": "{shop} – žvejybos prekės",
 	"home_desc": "Žvejybos prekės: kabliukai, meškerės, ritės ir kitas inventorius su pristatymu visame regione.",
 	"home_tagline": "Žvejybos prekės su pristatymu visame regione.",
 	"nl_email_ph": "El. pašto adresas",
@@ -522,7 +522,7 @@
 	"rp_c3": "Keitimas į kitą dydį ar variantą vykdomas kaip grąžinimas ir naujas užsakymas.",
 	"rp_start": "Pradėti grąžinimą",
 	"blog_title": "Patarimai",
-	"blog_desc": "Žvejybos patarimai, gidai ir naujienos iš Baltijos Žvyno.",
+	"blog_desc": "Žvejybos patarimai, gidai ir naujienos – {shop}.",
 	"blog_empty": "Straipsnių dar nėra.",
 	"blog_read_min": "{n} min. skaitymo",
 	"blog_min": "{n} min.",
@@ -587,5 +587,10 @@
 	"pdp_inbank_contract_fee": "Sutarties mokestis",
 	"pdp_inbank_apr": "BVKKMN",
 	"pdp_inbank_total": "Bendra mokėtina suma",
-	"pdp_inbank_note": "Pasiūlymas yra orientacinis. Galutines sąlygas pateikia „Inbank“ sudarant sutartį."
+	"pdp_inbank_note": "Pasiūlymas yra orientacinis. Galutines sąlygas pateikia „Inbank“ sudarant sutartį.",
+	"cart_update_failed": "Nepavyko atnaujinti krepšelio.",
+	"help_cat_empty": "Šioje kategorijoje straipsnių dar nėra.",
+	"help_updated_on": "atnaujinta {date}",
+	"brand_all_products": "Visos {brand} prekės.",
+	"store_pickup_label": "Atsiėmimas parduotuvėje"
 }

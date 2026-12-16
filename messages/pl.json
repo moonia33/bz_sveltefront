@@ -458,7 +458,7 @@
 	"blog_related": "Powiązane artykuły",
 	"nav_shortcuts": "Na skróty",
 	"badge_new": "Nowość",
-	"home_title": "Baltijos Žvynas – sprzęt wędkarski",
+	"home_title": "{shop} – sprzęt wędkarski",
 	"home_desc": "Sprzęt wędkarski: haczyki, wędki, kołowrotki i inne akcesoria z dostawą w całym regionie.",
 	"home_tagline": "Sprzęt wędkarski z dostawą w całym regionie.",
 	"nl_email_ph": "Adres e-mail",
@@ -522,7 +522,7 @@
 	"rp_c3": "Wymiana na inny rozmiar lub wariant odbywa się jako zwrot i nowe zamówienie.",
 	"rp_start": "Rozpocznij zwrot",
 	"blog_title": "Porady",
-	"blog_desc": "Porady wędkarskie, poradniki i aktualności od Baltijos Žvynas.",
+	"blog_desc": "Porady wędkarskie, poradniki i aktualności – {shop}.",
 	"blog_empty": "Brak artykułów.",
 	"blog_read_min": "{n} min czytania",
 	"blog_min": "{n} min",
@@ -587,5 +587,10 @@
 	"pdp_inbank_contract_fee": "Opłata za umowę",
 	"pdp_inbank_apr": "RRSO",
 	"pdp_inbank_total": "Całkowita kwota do spłaty",
-	"pdp_inbank_note": "Kalkulacja ma charakter orientacyjny. Ostateczne warunki przedstawia Inbank przy zawarciu umowy."
+	"pdp_inbank_note": "Kalkulacja ma charakter orientacyjny. Ostateczne warunki przedstawia Inbank przy zawarciu umowy.",
+	"cart_update_failed": "Nie udało się zaktualizować koszyka.",
+	"help_cat_empty": "W tej kategorii nie ma jeszcze artykułów.",
+	"help_updated_on": "zaktualizowano {date}",
+	"brand_all_products": "Wszystkie produkty {brand}.",
+	"store_pickup_label": "Odbiór w sklepie"
 }

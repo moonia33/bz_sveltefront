@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { ChevronRight, PanelLeft } from '@lucide/svelte';
 	import { m } from '#lib/paraglide/messages';
 	import CategoryNav from '#lib/components/shop/CategoryNav.svelte';
@@ -9,7 +10,7 @@
 
 	let navOpen = $state(false);
 
-	const title = `${m.flt_categories()} — Baltijos Žvynas`;
+	const title = `${m.flt_categories()} — ${shopName(data.shopConfig)}`;
 	const description = m.cat_desc();
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 

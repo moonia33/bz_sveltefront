@@ -11,6 +11,7 @@
 		CircleHelp
 	} from '@lucide/svelte';
 	import { m } from '#lib/paraglide/messages';
+	import { lh } from '#lib/i18n/instance';
 
 	const items = [
 		{ href: '/paskyra', label: m.acc_overview(), icon: LayoutGrid, exact: true },
@@ -28,9 +29,10 @@
 
 <nav class="flex flex-col gap-y-1">
 	{#each items as item (item.href)}
-		{@const active = item.exact ? path === item.href : path.startsWith(item.href)}
+		{@const href = lh(item.href)}
+		{@const active = item.exact ? path === href : path.startsWith(href)}
 		<a
-			href={item.href}
+			{href}
 			class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors {active
 				? 'bg-primary/10 text-primary'
 				: 'text-muted-foreground-1 hover:bg-layer-hover hover:text-foreground'}"

@@ -6,6 +6,7 @@
 	import CategoryCardGrid from '#lib/components/shop/CategoryCardGrid.svelte';
 	import CategoryImg from '#lib/components/shop/CategoryImg.svelte';
 	import ProductRow from '#lib/components/ui/ProductRow.svelte';
+	import { lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 
 	let {
@@ -26,7 +27,7 @@
 
 	let navOpen = $state(false);
 
-	const catalogHref = $derived(`/katalogas?category_slug=${encodeURIComponent(category.slug)}`);
+	const catalogHref = $derived(lh(`/katalogas?category_slug=${encodeURIComponent(category.slug)}`));
 	const brands = $derived((facets?.brands ?? []).slice(0, 12));
 	const descHtml = $derived(
 		category.description

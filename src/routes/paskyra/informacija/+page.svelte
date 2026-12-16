@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { invalidateAll } from '$app/navigation';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
-	import { instanceLocale } from '#lib/i18n/instance';
+	import { instanceLocale, lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import { Check, Save } from '@lucide/svelte';
 
@@ -62,7 +63,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.acc_info()} — Baltijos Žvynas</title>
+	<title>{m.acc_info()} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <h1 class="text-2xl font-bold text-foreground">{m.acc_info()}</h1>
@@ -202,7 +203,7 @@
 			{/each}
 		</ul>
 		<a
-			href="/paskyra/naujienlaiskis"
+			href={lh('/paskyra/naujienlaiskis')}
 			class="mt-4 inline-block text-sm font-medium text-primary hover:underline"
 			>{m.acc_newsletter_settings()}</a
 		>

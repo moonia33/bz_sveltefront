@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { invalidateAll } from '$app/navigation';
 	import type { AddressOut } from '#lib/api/types';
 	import { m } from '#lib/paraglide/messages';
@@ -109,7 +110,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.acc_addresses()} — Baltijos Žvynas</title>
+	<title>{m.acc_addresses()} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <div class="flex items-center justify-between gap-3">

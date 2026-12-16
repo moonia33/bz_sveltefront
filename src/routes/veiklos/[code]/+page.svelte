@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import ActivityTiles from '#lib/components/shop/ActivityTiles.svelte';
 	import CatalogPage from '#lib/components/shop/CatalogPage.svelte';
 	import { lh } from '#lib/i18n/instance';
@@ -14,7 +15,7 @@
 	};
 
 	const a = $derived(data.activity);
-	const title = $derived(`${a.seo_title || a.name} — Baltijos Žvynas`);
+	const title = $derived(`${a.seo_title || a.name} — ${shopName(data.shopConfig)}`);
 	const description = $derived(
 		a.seo_description || a.short_description || m.act_fallback_desc({ name: a.name })
 	);

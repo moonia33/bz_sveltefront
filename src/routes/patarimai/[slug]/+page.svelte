@@ -5,11 +5,13 @@
 	import type { ProductListOut } from '#lib/api/types';
 	import { fmtBlogDate } from '#lib/components/blog/date';
 	import { jsonLd } from '#lib/seo';
+	import { shopName } from '#lib/shop';
 
 	let { data } = $props();
 
+	const brand = $derived(shopName(data.shopConfig));
 	const post = $derived(data.post);
-	const title = $derived(`${post.seo_title || post.title} — Baltijos Žvynas`);
+	const title = $derived(`${post.seo_title || post.title} — ${brand}`);
 	const description = $derived(post.seo_description || post.excerpt || '');
 	const canonical = $derived(`${data.origin}${data.pathname}`);
 
@@ -23,7 +25,7 @@
 			datePublished: post.published_at ?? undefined,
 			dateModified: post.updated_at,
 			author: post.author_name ? { '@type': 'Person', name: post.author_name } : undefined,
-			publisher: { '@type': 'Organization', name: 'Baltijos Žvynas' },
+			publisher: { '@type': 'Organization', name: brand },
 			mainEntityOfPage: canonical,
 			inLanguage: post.language_code
 		})

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { invalidateAll } from '$app/navigation';
 	import { Mail, MailCheck, MailX } from '@lucide/svelte';
 	import { m } from '#lib/paraglide/messages';
@@ -34,7 +35,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.acc_newsletter()} — Baltijos Žvynas</title>
+	<title>{m.acc_newsletter()} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <h1 class="flex items-center gap-x-2 text-2xl font-bold text-foreground">

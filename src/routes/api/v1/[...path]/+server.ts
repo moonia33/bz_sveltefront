@@ -10,7 +10,8 @@ const HOP_BY_HOP = new Set([
 	'transfer-encoding',
 	'upgrade',
 	'host',
-	'content-length'
+	'content-length',
+	'content-encoding'
 ]);
 
 async function proxy({ request, params, url }: Parameters<RequestHandler>[0]) {

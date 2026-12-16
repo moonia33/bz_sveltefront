@@ -39,13 +39,13 @@
 				await invalidateAll();
 			} else {
 				const err = await res.json().catch(() => null);
-				pushToast(err?.detail || 'Nepavyko atnaujinti krepšelio.', 'error');
+				pushToast(err?.detail || m.cart_update_failed(), 'error');
 				if (res.status === 404 || res.status === 401) {
 					await invalidateAll();
 				}
 			}
 		} catch {
-			pushToast('Nepavyko atnaujinti krepšelio.', 'error');
+			pushToast(m.cart_update_failed(), 'error');
 		} finally {
 			busyId = null;
 		}

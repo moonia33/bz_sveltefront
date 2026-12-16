@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { shopName } from '#lib/shop';
 	import { formatMoney } from '#lib/money';
-	import { instanceLocale } from '#lib/i18n/instance';
+	import { instanceLocale, lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
 	import OrderTracking from '#lib/components/account/OrderTracking.svelte';
@@ -43,11 +44,11 @@
 </script>
 
 <svelte:head>
-	<title>{m.acc_order_n({ id: o.id })} — Baltijos Žvynas</title>
+	<title>{m.acc_order_n({ id: o.id })} — {shopName(data.shopConfig)}</title>
 </svelte:head>
 
 <a
-	href="/paskyra/uzsakymai"
+	href={lh('/paskyra/uzsakymai')}
 	class="inline-flex items-center gap-x-1 text-sm text-muted-foreground-1 hover:text-foreground"
 >
 	<ArrowLeft class="size-4" /> {m.acc_all_orders()}
@@ -248,7 +249,7 @@
 
 		{#if canReturn}
 			<a
-				href="/paskyra/grazinimai/naujas?order={o.id}"
+				href={lh(`/paskyra/grazinimai/naujas?order=${o.id}`)}
 				class="flex items-center justify-center gap-x-2 rounded-xl bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground hover:bg-secondary-hover"
 			>
 				<Undo2 class="size-4" /> {m.acc_start_return()}

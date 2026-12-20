@@ -96,6 +96,7 @@ export interface ShopConfigOut {
 	name: string;
 	site_name: string;
 	logo_url: string | null;
+	favicon_url?: string | null;
 	default_title: string;
 	default_description: string;
 	terms_url: string;

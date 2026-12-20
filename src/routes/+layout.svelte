@@ -19,6 +19,10 @@
 <svelte:head>
 	<!-- Šriftas iš karto: be swap'o nėra layout shift (CLS). -->
 	<link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin="anonymous" />
+	{#if data.shopConfig?.favicon_url}
+		<link rel="icon" type="image/png" href={data.shopConfig.favicon_url} />
+		<link rel="apple-touch-icon" href={data.shopConfig.favicon_url} />
+	{/if}
 	{@html consentHeadScript(tracking)}
 </svelte:head>
 

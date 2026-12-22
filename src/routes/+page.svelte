@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { marked } from 'marked';
 	import { ShieldCheck, Truck, Undo2 } from '@lucide/svelte';
+	import BlogPostCard from '#lib/components/blog/BlogPostCard.svelte';
 	import HeroCarousel from '#lib/components/home/HeroCarousel.svelte';
 	import ActivityTiles from '#lib/components/shop/ActivityTiles.svelte';
 	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
@@ -297,6 +298,23 @@
 	<div class="pt-14 lg:pt-20 w-full max-w-340 px-4 sm:px-6 lg:px-8 mx-auto">
 		<ProductRow products={data.recentlyViewed} title={m.home_recent()} />
 	</div>
+{/if}
+
+{#if data.blogPosts?.results?.length}
+	<section class="pt-14 lg:pt-20 w-full max-w-340 px-4 sm:px-6 lg:px-8 mx-auto">
+		<div class="flex items-baseline justify-between gap-3">
+			<h2 class="font-semibold text-xl md:text-2xl text-foreground">{m.home_blog_title()}</h2>
+			<a
+				href={lh('/patarimai')}
+				class="text-sm text-muted-foreground-1 hover:text-foreground">{m.home_blog_all()}</a
+			>
+		</div>
+		<div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+			{#each data.blogPosts.results as post (post.id)}
+				<BlogPostCard {post} />
+			{/each}
+		</div>
+	</section>
 {/if}
 
 <!-- USP icon section -->

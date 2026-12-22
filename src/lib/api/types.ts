@@ -338,6 +338,24 @@ export interface ContentBlockOut {
 	payload: Record<string, unknown>;
 }
 
+/** GPSR (ES) 2023/988: gamintojas / atsakingas asmuo ES. */
+export interface EconomicOperatorOut {
+	name: string;
+	address: string;
+	/** ISO 3166-1 alpha-2 */
+	country_code: string;
+	email: string;
+	phone: string;
+	url: string;
+}
+
+export interface ProductSafetyOut {
+	manufacturer: EconomicOperatorOut | null;
+	responsible_person: EconomicOperatorOut | null;
+	/** `text` – vertimas į užklausos kalbą, jo nesant tiekėjo originalas. */
+	notices: { kind: 'gpsr' | 'ingredients' | string; text: string }[];
+}
+
 export interface ProductDetailOut {
 	alternates?: { language_code: string; slug: string }[];
 	id: number;
@@ -361,6 +379,7 @@ export interface ProductDetailOut {
 	delivery_window: DeliveryWindowOut | null;
 	content_blocks: ContentBlockOut[];
 	badges?: BadgeOut[];
+	safety?: ProductSafetyOut | null;
 	variants: VariantOut[];
 }
 

@@ -4,6 +4,18 @@ const COPY_SCOPE_SELECTOR = '.prose, [data-copy-source]';
 function serializeSelectionHtml(range: Range): string {
 	const container = document.createElement('div');
 	container.appendChild(range.cloneContents());
+	for (const link of container.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+		const raw = link.getAttribute('href')?.trim();
+		if (!raw || raw.startsWith('#')) continue;
+		try {
+			const abs = new URL(raw, window.location.href);
+			if (abs.protocol === 'http:' || abs.protocol === 'https:') {
+				link.setAttribute('href', abs.toString());
+			}
+		} catch {
+			// keep original href
+		}
+	}
 	const firstTag = container.firstElementChild?.tagName;
 	if (!firstTag) return container.innerHTML;
 

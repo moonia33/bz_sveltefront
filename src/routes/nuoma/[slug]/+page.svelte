@@ -15,7 +15,7 @@
 
 	// ---------- SEO
 	const metaTitle = $derived(`${item.seo_title || `${m.rent_title()}: ${item.name}`} — ${shopName(data.shopConfig)}`);
-	const metaDesc = $derived(item.seo_description || item.short_description || descHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160));
+	const metaDesc = $derived(item.seo_description || item.short_description || descHtml.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().slice(0, 160));
 	const canonical = $derived(`${data.origin}/nuoma/${item.slug}`);
 	const productLd = $derived(
 		jsonLd({

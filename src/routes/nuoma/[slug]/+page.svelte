@@ -6,14 +6,16 @@
 	import { money, rentalApi, type RentalAvailability, type RentalConsent, type RentalQuote } from '#lib/api/rentals';
 	import { shopName } from '#lib/shop';
 	import { jsonLd } from '#lib/seo';
+	import { safeMarkdown } from '#lib/markdown';
 
 	let { data } = $props();
 	const item = $derived(data.item);
 	const cfg = $derived(data.settings);
+	const descHtml = $derived(safeMarkdown(item.description));
 
 	// ---------- SEO
 	const metaTitle = $derived(`${item.seo_title || `${m.rent_title()}: ${item.name}`} — ${shopName(data.shopConfig)}`);
-	const metaDesc = $derived(item.seo_description || item.short_description || item.description.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160));
+	const metaDesc = $derived(item.seo_description || item.short_description || descHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160));
 	const canonical = $derived(`${data.origin}/nuoma/${item.slug}`);
 	const productLd = $derived(
 		jsonLd({
@@ -51,7 +53,16 @@
 
 	// ---------- datos ir laikai (parduotuvės laiku; BE ISO eilutės turi tos pačios juostos poslinkį)
 	const initial = untrack(() => ({ settings: data.settings, me: data.me }));
-	const today = new Intl.DateTimeFormat('en-CA', { timeZone: initial.settings.timezone }).format(new Date());
+	const today = (() => {
+		const parts = new Intl.DateTimeFormat('en-US', {
+			timeZone: initial.settings.timezone,
+			year: 'numeric',
+			month: '2-digit',
+			day: '2-digit'
+		}).formatToParts(new Date());
+		const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+		return `${get('year')}-${get('month')}-${get('day')}`;
+	})();
 	const addDays = (d: string, n: number) => {
 		const x = new Date(`${d}T00:00:00Z`);
 		x.setUTCDate(x.getUTCDate() + n);
@@ -62,7 +73,8 @@
 	const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 	const slots = $derived.by(() => {
 		const out: string[] = [];
-		for (let t = toMin(cfg.open_time); t <= toMin(cfg.close_time); t += cfg.slot_minutes) {
+		const step = Math.max(Number(cfg.slot_minutes) || 30, 5);
+		for (let t = toMin(cfg.open_time); t <= toMin(cfg.close_time); t += step) {
 			out.push(`${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`);
 		}
 		return out;
@@ -95,8 +107,10 @@
 	const fmt = (iso: string) => `${iso.slice(5, 7)}-${iso.slice(8, 10)} ${iso.slice(11, 16)}`;
 
 	let quoteTimer: ReturnType<typeof setTimeout> | undefined;
+	let quoteSeq = 0;
 	function requote() {
 		clearTimeout(quoteTimer);
+		const seq = ++quoteSeq;
 		quote = null;
 		quoteError = '';
 		if (!pickupDate || !returnDate || !pickupTime || !returnTime) return;
@@ -106,13 +120,16 @@
 		}
 		quoteTimer = setTimeout(async () => {
 			try {
-				quote = await rentalApi<RentalQuote>('/quote', {
+				const q = await rentalApi<RentalQuote>('/quote', {
 					item_slug: item.slug,
 					pickup_at: `${pickupDate}T${pickupTime}`,
 					return_at: `${returnDate}T${returnTime}`
 				});
-				if (!quote.available) quoteError = m.rent_unavailable();
+				if (seq !== quoteSeq) return;
+				quote = q;
+				if (!q.available) quoteError = m.rent_unavailable();
 			} catch (e) {
+				if (seq !== quoteSeq) return;
 				quoteError = e instanceof Error ? e.message : String(e);
 			}
 		}, 200);
@@ -210,7 +227,7 @@
 			{/if}
 
 			{#if item.description}
-				<div class="prose prose-sm mt-8 max-w-none text-foreground">{@html item.description}</div>
+				<div class="prose prose-sm mt-8 max-w-none text-foreground">{@html descHtml}</div>
 			{/if}
 			{#if item.specs.length}
 				<h2 class="mt-8 font-semibold text-foreground">{m.rent_specs()}</h2>
@@ -254,7 +271,7 @@
 									{#each slots as t (t)}<option value={t} disabled={busyAt(pickupDate, t)}>{t}{busyAt(pickupDate, t) ? ` · ${m.rent_busy_title()}` : ''}</option>{/each}
 								</select>
 							{:else}
-								<input type="date" min={pickupDate || today} max={maxDate} bind:value={returnDate} onchange={requote} class="{input} col-span-3 sm:col-span-2" />
+								<input type="date" min={pickupDate || today} bind:value={returnDate} onchange={requote} class="{input} col-span-3 sm:col-span-2" />
 								<select bind:value={returnTime} onchange={requote} class="{input} col-span-2">
 									{#each slots as t (t)}<option value={t}>{t}</option>{/each}
 								</select>

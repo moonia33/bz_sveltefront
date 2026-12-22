@@ -7,6 +7,10 @@ export function shopLogoUrl(config: ShopConfigOut | null | undefined): string {
 	return config?.logo_url || FALLBACK_LOGO_URL;
 }
 
+export function shopLogoDarkUrl(config: ShopConfigOut | null | undefined): string | null {
+	return config?.logo_dark_url || null;
+}
+
 export function shopName(config: ShopConfigOut | null | undefined): string {
 	return config?.name || config?.site_name || FALLBACK_SHOP_NAME;
 }

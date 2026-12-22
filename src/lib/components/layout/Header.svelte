@@ -36,7 +36,7 @@
 		NavigationOut,
 		ShopConfigOut
 	} from '#lib/api/types';
-	import { shopLogoUrl, shopName as getShopName } from '#lib/shop';
+	import { shopLogoDarkUrl, shopLogoUrl, shopName as getShopName } from '#lib/shop';
 	import CatalogMenu from './CatalogMenu.svelte';
 	import BottomTabBar from './BottomTabBar.svelte';
 	import MiniCart from './MiniCart.svelte';
@@ -60,6 +60,7 @@
 	} = $props();
 
 	const logoUrl = $derived(shopLogoUrl(shopConfig));
+	const logoDarkUrl = $derived(shopLogoDarkUrl(shopConfig));
 	const shopName = $derived(getShopName(shopConfig));
 
 	let cartOpen = $state(false);
@@ -259,13 +260,30 @@
 					class="flex items-center rounded-md font-semibold focus-visible:outline-2 focus-visible:outline-transparent focus-visible:ring-2 focus-visible:ring-primary-focus"
 					aria-label={shopName}
 				>
-					<img
-						src={logoUrl}
-						alt={shopName}
-						width="48"
-						height="48"
-						class="h-11 sm:h-12 w-auto rounded-md bg-white/95 p-0.5 object-contain dark:ring-1 dark:ring-line-2"
-					/>
+					{#if logoDarkUrl}
+						<img
+							src={logoUrl}
+							alt={shopName}
+							width="48"
+							height="48"
+							class="h-11 sm:h-12 w-auto object-contain dark:hidden"
+						/>
+						<img
+							src={logoDarkUrl}
+							alt={shopName}
+							width="48"
+							height="48"
+							class="hidden h-11 sm:h-12 w-auto object-contain dark:block"
+						/>
+					{:else}
+						<img
+							src={logoUrl}
+							alt={shopName}
+							width="48"
+							height="48"
+							class="h-11 sm:h-12 w-auto rounded-md bg-white/95 p-0.5 object-contain dark:ring-1 dark:ring-line-2"
+						/>
+					{/if}
 				</a>
 			</div>
 			<!-- End Logo -->

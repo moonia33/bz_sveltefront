@@ -131,7 +131,9 @@
 				: [])
 	);
 	let promoIndex = $state(0);
-	let promoPaused = $state(false);
+	let promoHovered = $state(false);
+	let promoFocused = $state(false);
+	const promoPaused = $derived(promoHovered || promoFocused);
 	const promo = $derived(promoMessages.length ? promoMessages[promoIndex % promoMessages.length] : null);
 	$effect(() => {
 		const count = promoMessages.length;
@@ -204,10 +206,10 @@
 		<div
 			role="marquee"
 			class="min-w-0 grow"
-			onmouseenter={() => (promoPaused = true)}
-			onmouseleave={() => (promoPaused = false)}
-			onfocusin={() => (promoPaused = true)}
-			onfocusout={() => (promoPaused = false)}
+			onmouseenter={() => (promoHovered = true)}
+			onmouseleave={() => (promoHovered = false)}
+			onfocusin={() => (promoFocused = true)}
+			onfocusout={() => (promoFocused = false)}
 		>
 			{#if promo}
 				{#key promo.id}

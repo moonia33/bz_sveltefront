@@ -595,5 +595,6 @@
 	"help_cat_empty": "There are no articles in this category yet.",
 	"help_updated_on": "updated {date}",
 	"brand_all_products": "All {brand} products.",
-	"store_pickup_label": "In-store pickup"
+	"store_pickup_label": "In-store pickup",
+	"copy_source_label": "Source:"
 }

@@ -76,7 +76,7 @@
 		</div>
 	{/if}
 
-	{#each safety.notices as notice (notice.kind)}
+	{#each safety.notices as notice, i (i)}
 		<div>
 			<p class="mb-1 font-medium text-foreground">{noticeTitle(notice.kind)}</p>
 			<p class="whitespace-pre-line text-muted-foreground-1">{notice.text}</p>

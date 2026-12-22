@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ProductBadges from '#lib/components/shop/ProductBadges.svelte';
+	import ProductSafety from '#lib/components/shop/ProductSafety.svelte';
 	import { instanceLocale, lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import { enhance } from '$app/forms';
@@ -478,6 +479,17 @@
 			...(product.brand
 				? { brand: { '@type': 'Brand', name: product.brand.name } }
 				: {}),
+			...(product.safety?.manufacturer
+				? {
+						manufacturer: {
+							'@type': 'Organization',
+							name: product.safety.manufacturer.name,
+							...(product.safety.manufacturer.url
+								? { url: product.safety.manufacturer.url }
+								: {})
+						}
+					}
+				: {}),
 			description: plainDesc,
 			...(price
 				? {
@@ -863,6 +875,24 @@
 						</div>
 					</details>
 				</div>
+
+				{#if product.safety}
+					<div class="border-b border-line-1">
+						<details class="group">
+							<summary
+								class="py-4 inline-flex justify-between items-center gap-x-3 w-full font-medium text-start text-foreground cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden focus:outline-hidden"
+							>
+								{m.pdp_safety()}
+								<ChevronDown
+									class="shrink-0 size-4 transition-transform group-open:rotate-180"
+								/>
+							</summary>
+							<div class="pb-6">
+								<ProductSafety safety={product.safety} />
+							</div>
+						</details>
+					</div>
+				{/if}
 
 				{#each product.content_blocks ?? [] as block (block.key)}
 					<div class="border-b border-line-1">

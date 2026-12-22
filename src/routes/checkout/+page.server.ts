@@ -8,7 +8,7 @@ export const load: PageServerLoad = async (event) => {
 	const [cart, me, shipping_methods] = await Promise.all([
 		getCart(ctx).catch(() => null),
 		getMeOrNull(ctx),
-		getShippingMethods(ctx).catch(() => [])
+		getShippingMethods(ctx, undefined, true).catch(() => [])
 	]);
 
 	if (!cart || !cart.items?.length) {

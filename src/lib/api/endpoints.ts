@@ -347,12 +347,16 @@ export function getHome(ctx: Ctx) {
 }
 
 // Viešas PDP pristatymo blokas — metodai + brutto kainos per šalį.
+// forCart (checkout): BE nerodo būdų, į kuriuos krepšelis netelpa; nekešuojama.
 const SHIP_TTL_MS = 60_000;
 const shipCache = new Map<string, { t: number; v: Promise<ShippingMethodOut[]> }>();
 
-export function getShippingMethods(ctx: Ctx, countryCode?: string) {
-	const path = `/shipping/methods${qs(countryCode ? { country_code: countryCode } : {})}`;
-	if (browser) return apiFetch<ShippingMethodOut[]>(ctx, path);
+export function getShippingMethods(ctx: Ctx, countryCode?: string, forCart = false) {
+	const params: Record<string, string> = {};
+	if (countryCode) params.country_code = countryCode;
+	if (forCart) params.for_cart = 'true';
+	const path = `/shipping/methods${qs(params)}`;
+	if (browser || forCart) return apiFetch<ShippingMethodOut[]>(ctx, path);
 	const hit = shipCache.get(path);
 	if (hit && Date.now() - hit.t < SHIP_TTL_MS) return hit.v;
 	const v = apiFetch<ShippingMethodOut[]>(ctx, path).catch((e) => {

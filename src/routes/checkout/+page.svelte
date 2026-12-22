@@ -330,6 +330,18 @@
 		if (sm.requires_pickup_point) searchLockers();
 	}
 
+	// Pasikeitus krepšeliui būdas gali tapti netinkamas (pvz. paštomatas) – grįžtama į būdo pasirinkimą.
+	$effect(() => {
+		if (!shippingMethod || methods.some((sm) => sm.code === shippingMethod!.code)) return;
+		shippingMethod = null;
+		shippingAddressId = null;
+		pickupPointId = null;
+		selectedLocker = null;
+		lockerQuery = '';
+		lockerOptions = [];
+		preview = null;
+	});
+
 	// ---------- Preview (suvestinė) ----------
 	let preview = $state<CheckoutPreviewOut | null>(null);
 	let earlyFees = $state<FeeOut[]>([]);

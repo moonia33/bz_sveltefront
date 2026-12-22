@@ -153,10 +153,6 @@
 		(data.cart?.items ?? []).every((i) => i.is_gift_card)
 	);
 	let shippingMethod = $state<ShippingMethodOut | null>(null);
-	// Pasikeitus krepšeliui būdas gali tapti netinkamas (pvz. paštomatas) – atžymime.
-	$effect(() => {
-		if (shippingMethod && !methods.some((sm) => sm.code === shippingMethod!.code)) shippingMethod = null;
-	});
 	let shippingAddressId = $state<number | null>(null);
 	let pickupPointId = $state<string | null>(null);
 
@@ -333,6 +329,18 @@
 		preview = null;
 		if (sm.requires_pickup_point) searchLockers();
 	}
+
+	// Pasikeitus krepšeliui būdas gali tapti netinkamas (pvz. paštomatas) – grįžtama į būdo pasirinkimą.
+	$effect(() => {
+		if (!shippingMethod || methods.some((sm) => sm.code === shippingMethod!.code)) return;
+		shippingMethod = null;
+		shippingAddressId = null;
+		pickupPointId = null;
+		selectedLocker = null;
+		lockerQuery = '';
+		lockerOptions = [];
+		preview = null;
+	});
 
 	// ---------- Preview (suvestinė) ----------
 	let preview = $state<CheckoutPreviewOut | null>(null);

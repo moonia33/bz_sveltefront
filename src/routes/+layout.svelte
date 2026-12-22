@@ -8,12 +8,22 @@
 	import { consentHeadScript, trackingConfig } from '#lib/consent';
 	import LegalReconsent from '#lib/components/account/LegalReconsent.svelte';
 	import Hreflang from '#lib/components/seo/Hreflang.svelte';
+	import { attachCopyAttribution } from '#lib/copyAttribution';
+	import { shopName } from '#lib/shop';
+	import { m } from '#lib/paraglide/messages';
 	import './layout.css';
 	import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
 	let { data, children } = $props();
 
 	const tracking = $derived(trackingConfig(data.shopConfig));
+
+	$effect(() =>
+		attachCopyAttribution(() => ({
+			label: m.copy_source_label(),
+			siteName: shopName(data.shopConfig)
+		}))
+	);
 </script>
 
 <svelte:head>

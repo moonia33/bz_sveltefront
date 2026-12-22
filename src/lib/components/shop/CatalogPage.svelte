@@ -316,6 +316,7 @@
 					<h1 class={heroUrl ? 'sr-only' : 'font-medium text-xl text-foreground'}>{title}</h1>
 					{#if description}
 						<div
+							data-copy-source
 							class="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground-1 [&_p]:mb-2 [&_strong]:font-medium [&_strong]:text-foreground [&_b]:font-medium [&_b]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_ul]:list-disc [&_ul]:ps-5 [&_h2]:mt-3 [&_h2]:text-base [&_h2]:font-medium [&_h2]:text-foreground [&_h3]:mt-3 [&_h3]:font-medium [&_h3]:text-foreground"
 						>
 							{@html description}

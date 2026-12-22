@@ -600,5 +600,6 @@
 	"help_cat_empty": "W tej kategorii nie ma jeszcze artykułów.",
 	"help_updated_on": "zaktualizowano {date}",
 	"brand_all_products": "Wszystkie produkty {brand}.",
-	"store_pickup_label": "Odbiór w sklepie"
+	"store_pickup_label": "Odbiór w sklepie",
+	"copy_source_label": "Źródło:"
 }

@@ -600,5 +600,6 @@
 	"help_cat_empty": "Šioje kategorijoje straipsnių dar nėra.",
 	"help_updated_on": "atnaujinta {date}",
 	"brand_all_products": "Visos {brand} prekės.",
-	"store_pickup_label": "Atsiėmimas parduotuvėje"
+	"store_pickup_label": "Atsiėmimas parduotuvėje",
+	"copy_source_label": "Šaltinis:"
 }

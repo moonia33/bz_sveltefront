@@ -600,5 +600,6 @@
 	"help_cat_empty": "Šajā kategorijā vēl nav rakstu.",
 	"help_updated_on": "atjaunināts {date}",
 	"brand_all_products": "Visas {brand} preces.",
-	"store_pickup_label": "Saņemšana veikalā"
+	"store_pickup_label": "Saņemšana veikalā",
+	"copy_source_label": "Avots:"
 }

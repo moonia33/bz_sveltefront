@@ -600,5 +600,6 @@
 	"help_cat_empty": "Selles kategoorias pole veel artikleid.",
 	"help_updated_on": "uuendatud {date}",
 	"brand_all_products": "Kõik {brand} tooted.",
-	"store_pickup_label": "Poest järeletulemine"
+	"store_pickup_label": "Poest järeletulemine",
+	"copy_source_label": "Allikas:"
 }

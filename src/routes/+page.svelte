@@ -270,10 +270,10 @@
 			/>
 		</div>
 	</div>
-	{#if data.newest?.items?.length}
+	{#if data.newest?.items?.filter((p) => (p.images?.length ?? 0) > 0).length}
 		<div class="pt-14 lg:pt-20 w-full max-w-340 px-4 sm:px-6 lg:px-8 mx-auto">
 			<ProductRow
-				products={data.newest.items}
+				products={data.newest.items.filter((p) => (p.images?.length ?? 0) > 0)}
 				title={m.home_newest()}
 				href={lh('/katalogas?sort=-created')}
 			/>

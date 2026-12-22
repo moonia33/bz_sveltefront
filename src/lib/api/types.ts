@@ -810,8 +810,17 @@ export interface MegaMenuFeatureOut {
 	cta_label: string;
 }
 
+export interface PromoMessageOut {
+	id: number;
+	text: string;
+	url: string;
+	new_tab: boolean;
+}
+
 export interface NavigationOut {
 	promo: NavItemOut | null;
+	/** Aktyvūs promo juostos pranešimai šia kalba (keli – rotacija). */
+	promo_messages?: PromoMessageOut[];
 	items: NavItemOut[];
 	footers: NavItemOut[];
 	bottom_links: NavItemOut[];

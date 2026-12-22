@@ -9,6 +9,7 @@ import {
 	XML_HEADERS,
 	type SitemapUrl
 } from '#lib/server/sitemap';
+import { getRentalItems } from '#lib/api/rentals';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async (event) => {
@@ -48,6 +49,11 @@ export const GET: RequestHandler = async (event) => {
 		}));
 	} else if (kind === 'puslapiai') {
 		urls = STATIC_PATHS.map((p) => ({ loc: abs(p) }));
+		// Nuoma – tik parduotuvėse, kuriose ji įjungta (kitur BE 404).
+		const rentals = await getRentalItems(ctx).catch(() => null);
+		if (rentals) {
+			urls.push({ loc: abs('/nuoma') }, ...rentals.map((r) => ({ loc: abs(`/nuoma/${encodeURIComponent(r.slug)}`) })));
+		}
 	} else {
 		throw error(404);
 	}

@@ -153,6 +153,10 @@
 		(data.cart?.items ?? []).every((i) => i.is_gift_card)
 	);
 	let shippingMethod = $state<ShippingMethodOut | null>(null);
+	// Pasikeitus krepšeliui būdas gali tapti netinkamas (pvz. paštomatas) – atžymime.
+	$effect(() => {
+		if (shippingMethod && !methods.some((sm) => sm.code === shippingMethod!.code)) shippingMethod = null;
+	});
 	let shippingAddressId = $state<number | null>(null);
 	let pickupPointId = $state<string | null>(null);
 

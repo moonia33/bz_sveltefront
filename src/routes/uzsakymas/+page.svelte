@@ -187,7 +187,11 @@
 					<div class="flex justify-between gap-x-3">
 						<dt class="text-muted-foreground">{m.ord_method()}</dt>
 						<dd class="text-right font-medium text-foreground">
-							{o.shipping_method === 'digital' ? m.ord_digital_delivery() : o.shipping_method}
+							{o.shipping_method === 'digital'
+								? m.ord_digital_delivery()
+								: o.shipping_method === 'rental_pickup'
+									? m.ord_rental_pickup()
+									: o.shipping_method}
 						</dd>
 					</div>
 					{#if o.shipping_method === 'digital'}

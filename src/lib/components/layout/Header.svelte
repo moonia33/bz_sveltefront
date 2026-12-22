@@ -25,6 +25,7 @@
 	} from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages';
+	import { fade } from 'svelte/transition';
 	import { lh } from '#lib/i18n/instance';
 	import { alternateUrls, type AltPaths } from '#lib/seo/hreflang';
 	import type {
@@ -35,7 +36,6 @@
 		NavigationOut,
 		ShopConfigOut
 	} from '#lib/api/types';
-	import MissingFeature from '#lib/components/ui/MissingFeature.svelte';
 	import { shopLogoUrl, shopName as getShopName } from '#lib/shop';
 	import CatalogMenu from './CatalogMenu.svelte';
 	import BottomTabBar from './BottomTabBar.svelte';
@@ -124,10 +124,23 @@
 	const desktopNavItems = $derived(
 		navItems.filter((i) => i.show_in !== 'mobile')
 	);
-	const promoText = $derived(
-		navigation?.promo?.label || m.promo_free_shipping({ amount: '50 €' })
+	const promoMessages = $derived(
+		navigation?.promo_messages ??
+			(navigation?.promo?.label
+				? [{ id: navigation.promo.id, text: navigation.promo.label, url: navigation.promo.url, new_tab: navigation.promo.new_tab }]
+				: [])
 	);
-	const promoUrl = $derived(navigation?.promo?.url || '');
+	let promoIndex = $state(0);
+	let promoHovered = $state(false);
+	let promoFocused = $state(false);
+	const promoPaused = $derived(promoHovered || promoFocused);
+	const promo = $derived(promoMessages.length ? promoMessages[promoIndex % promoMessages.length] : null);
+	$effect(() => {
+		const count = promoMessages.length;
+		if (count < 2 || promoPaused) return;
+		const timer = setInterval(() => (promoIndex = (promoIndex + 1) % count), 5000);
+		return () => clearInterval(timer);
+	});
 	const locales = $derived(shopConfig?.locales ?? []);
 	// Perjungiklis veda į tą patį puslapį kita kalba, jei jis žinomas; kitaip – į domeno pradžią.
 	const localeHref = $derived.by((): Record<string, string> => {
@@ -185,17 +198,35 @@
 
 <svelte:window onclick={onWindowClick} />
 
+{#if promo || locales.length > 1}
 <div class="bg-navbar-inverse text-white dark:bg-surface dark:text-foreground dark:border-b dark:border-line-2">
 	<div
 		class="mx-auto flex max-w-340 items-center justify-center gap-x-2 px-4 py-1.5 text-center text-xs sm:px-6 lg:px-8"
 	>
-		<div class="min-w-0 grow">
-			{#if promoUrl}
-				<a href={promoUrl} class="rounded-sm hover:underline focus-visible:outline-white dark:focus-visible:outline-primary-focus">{promoText}</a>
-			{:else}
-				{promoText}
+		<div
+			role="marquee"
+			class="min-w-0 grow"
+			onmouseenter={() => (promoHovered = true)}
+			onmouseleave={() => (promoHovered = false)}
+			onfocusin={() => (promoFocused = true)}
+			onfocusout={() => (promoFocused = false)}
+		>
+			{#if promo}
+				{#key promo.id}
+					<span class="inline-block" in:fade={{ duration: 300 }}>
+						{#if promo.url}
+							<a
+								href={promo.url}
+								target={promo.new_tab ? '_blank' : undefined}
+								rel={promo.new_tab ? 'noopener' : undefined}
+								class="rounded-sm hover:underline focus-visible:outline-white dark:focus-visible:outline-primary-focus">{promo.text}</a
+							>
+						{:else}
+							{promo.text}
+						{/if}
+					</span>
+				{/key}
 			{/if}
-			{#if !navigation}<MissingFeature compact feature="Meniu/promo juosta iš CMS (/cms/navigation)" />{/if}
 		</div>
 		{#if locales.length > 1}
 			<nav aria-label={m.lang_switch_aria()} class="flex shrink-0 items-center gap-x-1">
@@ -215,6 +246,7 @@
 		{/if}
 	</div>
 </div>
+{/if}
 
 <header class="sticky top-0 z-50 flex flex-col bg-navbar border-b border-navbar-line">
 	<!-- Main row -->

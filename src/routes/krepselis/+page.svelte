@@ -31,25 +31,30 @@
 	let confirmRemoveId = $state<number | null>(null);
 	let couponCode = $state('');
 
-	const removeEnhance = (item: CartItemOut, moveToFav: boolean) => () => {
-		const cur = item.unit_price?.currency || cart?.currency || 'EUR';
+	const removeEnhance = (itemId: number, moveToFav: boolean) => () => {
+		const current = items.find((i) => i.id === itemId);
+		const cur = current?.unit_price?.currency || cart?.currency || 'EUR';
 		return async ({ result }: { result: { type: string } }) => {
 			if (result.type === 'success') {
-				trackRemoveFromCart(cartItemToGa4Item(item, item.qty), cur);
-				if (moveToFav) trackAddToWishlist(cartItemToGa4Item(item, 1), cur);
+				if (current) {
+					trackRemoveFromCart(cartItemToGa4Item(current, current.qty), cur);
+					if (moveToFav) trackAddToWishlist(cartItemToGa4Item(current, 1), cur);
+				}
 				await invalidateAll();
 			}
 		};
 	};
 
-	const updateQtyEnhance = (item: CartItemOut) => ({ formData }: { formData: FormData }) => {
-		const nextQty = Number(formData.get('qty') ?? item.qty);
-		const delta = nextQty - item.qty;
-		const cur = item.unit_price?.currency || cart?.currency || 'EUR';
+	const updateQtyEnhance = (itemId: number) => ({ formData }: { formData: FormData }) => {
+		const current = items.find((i) => i.id === itemId);
+		const nextQty = Number(formData.get('qty') ?? current?.qty ?? 0);
+		const delta = current ? nextQty - current.qty : 0;
+		const cur = current?.unit_price?.currency || cart?.currency || 'EUR';
 		return async ({ result }: { result: { type: string } }) => {
 			if (result.type === 'success') {
-				if (delta > 0) trackAddToCart(cartItemToGa4Item(item, delta), cur);
-				else if (delta < 0) trackRemoveFromCart(cartItemToGa4Item(item, Math.abs(delta)), cur);
+				if (current && delta > 0) trackAddToCart(cartItemToGa4Item(current, delta), cur);
+				else if (current && delta < 0)
+					trackRemoveFromCart(cartItemToGa4Item(current, Math.abs(delta)), cur);
 				await invalidateAll();
 			}
 		};
@@ -150,7 +155,7 @@
 											<form
 												method="POST"
 												action="?/fav_remove"
-												use:enhance={removeEnhance(item, true)}
+												use:enhance={removeEnhance(item.id, true)}
 											>
 												<input type="hidden" name="item_id" value={item.id} />
 												<input
@@ -164,7 +169,7 @@
 													>{m.ui_yes()}</button
 												>
 											</form>
-											<form method="POST" action="?/remove" use:enhance={removeEnhance(item, false)}>
+											<form method="POST" action="?/remove" use:enhance={removeEnhance(item.id, false)}>
 												<input type="hidden" name="item_id" value={item.id} />
 												<button
 													type="submit"
@@ -199,7 +204,7 @@
 									{/if}
 									<div>
 										<label for="cart-qty-{item.id}" class="block text-xs text-muted-foreground-1">{m.cart_qty()}</label>
-										<form method="POST" action="?/update" use:enhance={updateQtyEnhance(item)} class="mt-0.5">
+										<form method="POST" action="?/update" use:enhance={updateQtyEnhance(item.id)} class="mt-0.5">
 											<input type="hidden" name="item_id" value={item.id} />
 											<select
 												id="cart-qty-{item.id}"

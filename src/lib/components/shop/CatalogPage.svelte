@@ -114,15 +114,16 @@
 	let lastTrackedListKey = '';
 	let lastTrackedSearch = '';
 	$effect(() => {
-		items = products.items ?? [];
+		const nextItems = products.items ?? [];
+		items = nextItems;
 		total = products.count ?? 0;
 		lastPage = Math.max(1, Number(params.get('page') ?? 1) || 1);
 		loadError = null;
 
-		const listKey = `${pathname}?${params.toString()}:${items.map((i) => i.id).join(',')}`;
-		if (items.length && listKey !== lastTrackedListKey) {
+		const listKey = `${pathname}?${params.toString()}:${nextItems.map((i) => i.id).join(',')}`;
+		if (nextItems.length && listKey !== lastTrackedListKey) {
 			lastTrackedListKey = listKey;
-			trackViewItemList(items, title, pathname);
+			trackViewItemList(nextItems, title, pathname);
 		}
 		const q = (params.get('q') || '').trim();
 		if (q && q !== lastTrackedSearch) {

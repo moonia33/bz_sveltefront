@@ -10,6 +10,11 @@
 	} from '#lib/shop';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { formatMoney } from '#lib/money';
+	import {
+		trackAddPaymentInfo,
+		trackAddShippingInfo,
+		trackBeginCheckout
+	} from '#lib/analytics';
 	import { m } from '#lib/paraglide/messages';
 	import {
 		Check,
@@ -318,6 +323,27 @@
 		}
 	}
 
+	let beginCheckoutTracked = false;
+	$effect(() => {
+		if (!beginCheckoutTracked && data.cart?.items?.length) {
+			beginCheckoutTracked = true;
+			trackBeginCheckout(data.cart, data.coupon || null);
+		}
+	});
+
+	let lastTrackedShippingCode = '';
+	$effect(() => {
+		const code = shippingMethod?.code;
+		if (code && code !== lastTrackedShippingCode && data.cart?.items?.length) {
+			lastTrackedShippingCode = code;
+			trackAddShippingInfo(
+				data.cart,
+				shippingMethod!.name || code,
+				couponApplied || couponCode.trim() || null
+			);
+		}
+	});
+
 	function selectMethod(sm: ShippingMethodOut) {
 		if (shippingMethod?.code === sm.code) return;
 		shippingMethod = sm;
@@ -533,6 +559,15 @@
 				);
 			}
 			if (!res.ok) throw new Error(d?.detail ?? `Klaida (${res.status})`);
+			const paymentLabel =
+				opt?.title ||
+				opt?.payload?.payment_method ||
+				(gcApplied ? 'gift_card' : 'bank_transfer');
+			trackAddPaymentInfo(
+				data.cart,
+				paymentLabel,
+				couponApplied || couponCode.trim() || null
+			);
 			confirmed = d as CheckoutConfirmOut;
 			await invalidateAll();
 			if (confirmed.redirect_url) {

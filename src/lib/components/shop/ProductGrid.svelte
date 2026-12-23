@@ -4,15 +4,26 @@
 
 	let {
 		products,
-		priorityFirst = false
+		priorityFirst = false,
+		listName,
+		listId
 	}: {
 		products: ProductListOut[];
 		priorityFirst?: boolean;
+		listName?: string;
+		listId?: string;
 	} = $props();
 </script>
 
 <div class="grid grid-cols-2 gap-y-10 gap-x-4 md:grid-cols-3 xl:grid-cols-4">
 	{#each products as product, i (product.id)}
-		<ProductCard {product} priority={priorityFirst && i < 4} lcp={priorityFirst && i === 0} />
+		<ProductCard
+			{product}
+			index={i}
+			{listName}
+			{listId}
+			priority={priorityFirst && i < 4}
+			lcp={priorityFirst && i === 0}
+		/>
 	{/each}
 </div>

@@ -6,7 +6,8 @@
 	import { formatMoney } from '#lib/money';
 	import { m } from '#lib/paraglide/messages';
 	import { Heart, ShoppingCart } from '@lucide/svelte';
-	import type { FavoriteItemOut } from '#lib/api/types';
+	import { cartItemToGa4Item, favoriteItemToGa4Item, trackAddToCart } from '#lib/analytics';
+	import type { CartItemOut, FavoriteItemOut } from '#lib/api/types';
 
 	let { data, form } = $props();
 	const items = $derived<FavoriteItemOut[]>(data.favorites?.items ?? []);
@@ -20,6 +21,34 @@
 	const refresh = () => {
 		return async ({ result }: { result: { type: string } }) => {
 			if (result.type === 'success') await invalidateAll();
+		};
+	};
+
+	const addCartEnhance = (favoriteId: number) => ({ formData }: { formData: FormData }) => {
+		const current = items.find((i) => i.favorite_id === favoriteId);
+		const variantId = Number(formData.get('variant_id'));
+		const qty = Math.max(1, Number(formData.get('qty') ?? 1) || 1);
+		const selectedVariant = current?.variants.find((v) => v.id === variantId) ?? null;
+		return async ({
+			result
+		}: {
+			result: { type: string; data?: { addedItem?: CartItemOut | null } };
+		}) => {
+			if (result.type === 'success') {
+				const addedItem = result.data?.addedItem ?? null;
+				if (addedItem) {
+					trackAddToCart(
+						cartItemToGa4Item(addedItem, qty),
+						addedItem.unit_price?.currency || 'EUR'
+					);
+				} else if (current) {
+					trackAddToCart(
+						favoriteItemToGa4Item(current, qty, selectedVariant),
+						current.product.price?.currency || 'EUR'
+					);
+				}
+				await invalidateAll();
+			}
 		};
 	};
 
@@ -154,7 +183,7 @@
 								<p class="text-xs text-muted-foreground-1">{m.fav_unavailable()}</p>
 							{/if}
 
-							<form method="POST" action="?/cart_add" use:enhance={refresh}>
+							<form method="POST" action="?/cart_add" use:enhance={addCartEnhance(item.favorite_id)}>
 								<input type="hidden" name="variant_id" value={selId} />
 								<button
 									type="submit"

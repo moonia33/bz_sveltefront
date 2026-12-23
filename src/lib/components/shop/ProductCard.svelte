@@ -8,12 +8,23 @@
 	import { lh } from '#lib/i18n/instance';
 	import type { ProductListOut, ShopConfigOut } from '#lib/api/types';
 	import { m } from '#lib/paraglide/messages';
+	import { productListToGa4Item, trackAddToWishlist, trackSelectItem } from '#lib/analytics';
 
 	let {
 		product,
 		priority = false,
-		lcp = false
-	}: { product: ProductListOut; priority?: boolean; lcp?: boolean } = $props();
+		lcp = false,
+		index,
+		listName,
+		listId
+	}: {
+		product: ProductListOut;
+		priority?: boolean;
+		lcp?: boolean;
+		index?: number;
+		listName?: string;
+		listId?: string;
+	} = $props();
 
 	const img = $derived(product.images?.[0]);
 	const href = $derived(lh(`/p/${product.slug}`));
@@ -43,7 +54,15 @@
 					body: isFav ? undefined : JSON.stringify({ product_id: product.id })
 				}
 			);
-			if (res.ok) await invalidateAll();
+			if (res.ok) {
+				if (!isFav) {
+					trackAddToWishlist(
+						productListToGa4Item(product, { index, listName, listId, quantity: 1 }),
+						product.price?.currency || 'EUR'
+					);
+				}
+				await invalidateAll();
+			}
 		} finally {
 			favBusy = false;
 		}
@@ -148,6 +167,7 @@
 		{/if}
 		<a
 			{href}
+			onclick={() => trackSelectItem(product, { index, listName, listId })}
 			class="mt-0.5 block text-sm font-medium leading-snug text-foreground line-clamp-2 after:absolute after:inset-0 after:z-[1] group-hover:text-primary-hover"
 			>{product.name}</a
 		>

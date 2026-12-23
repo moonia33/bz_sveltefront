@@ -1,17 +1,23 @@
 <script lang="ts">
 	import { formatMoney } from '#lib/money';
 	import { m } from '#lib/paraglide/messages';
+	import { trackSelectItem } from '#lib/analytics';
 	import type { ProductListOut } from '#lib/api/types';
 
-	let { products }: { products: ProductListOut[] } = $props();
+	let {
+		products,
+		listName,
+		listId
+	}: { products: ProductListOut[]; listName?: string; listId?: string } = $props();
 </script>
 
 <ul class="divide-y divide-layer-line border-y border-layer-line">
-	{#each products as product (product.id)}
+	{#each products as product, i (product.id)}
 		{@const img = product.images?.[0]}
 		<li>
 			<a
 				href="/p/{product.slug}"
+				onclick={() => trackSelectItem(product, { index: i, listName, listId })}
 				class="group flex items-center gap-x-3 sm:gap-x-4 py-2.5 sm:py-3 rounded-lg focus:outline-hidden focus:bg-muted-focus"
 			>
 				<div class="shrink-0 size-14 sm:size-16 rounded-lg bg-surface overflow-hidden">

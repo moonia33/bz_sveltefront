@@ -1,6 +1,7 @@
 import { apiFetchRaw, forwardCookies } from '#lib/api/client';
 import { m } from '#lib/paraglide/messages';
 import { getFavorites } from '#lib/api/endpoints';
+import type { CartOut } from '#lib/api/types';
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -35,7 +36,13 @@ export const actions: Actions = {
 				error: detail?.detail ?? m.err_add_cart()
 			});
 		}
-		return { added: true };
+		const updatedCart = (await res.json().catch(() => null)) as CartOut | null;
+		const matches = (updatedCart?.items ?? []).filter((i) => i.variant_id === variantId);
+		const addedItem =
+			matches.sort(
+				(a, b) => Number(a.unit_price?.gross ?? 0) - Number(b.unit_price?.gross ?? 0)
+			)[0] ?? null;
+		return { added: true, addedItem };
 	},
 
 	fav_remove: async (event) => {

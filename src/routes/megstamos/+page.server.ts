@@ -37,7 +37,11 @@ export const actions: Actions = {
 			});
 		}
 		const updatedCart = (await res.json().catch(() => null)) as CartOut | null;
-		const addedItem = updatedCart?.items?.find((i) => i.variant_id === variantId) ?? null;
+		const matches = (updatedCart?.items ?? []).filter((i) => i.variant_id === variantId);
+		const addedItem =
+			matches.sort(
+				(a, b) => Number(a.unit_price?.gross ?? 0) - Number(b.unit_price?.gross ?? 0)
+			)[0] ?? null;
 		return { added: true, addedItem };
 	},
 

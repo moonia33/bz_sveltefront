@@ -6,8 +6,8 @@
 	import { formatMoney } from '#lib/money';
 	import { m } from '#lib/paraglide/messages';
 	import { Heart, ShoppingCart } from '@lucide/svelte';
-	import { favoriteItemToGa4Item, trackAddToCart } from '#lib/analytics';
-	import type { FavoriteItemOut } from '#lib/api/types';
+	import { cartItemToGa4Item, favoriteItemToGa4Item, trackAddToCart } from '#lib/analytics';
+	import type { CartItemOut, FavoriteItemOut } from '#lib/api/types';
 
 	let { data, form } = $props();
 	const items = $derived<FavoriteItemOut[]>(data.favorites?.items ?? []);
@@ -29,9 +29,19 @@
 		const variantId = Number(formData.get('variant_id'));
 		const qty = Math.max(1, Number(formData.get('qty') ?? 1) || 1);
 		const selectedVariant = current?.variants.find((v) => v.id === variantId) ?? null;
-		return async ({ result }: { result: { type: string } }) => {
+		return async ({
+			result
+		}: {
+			result: { type: string; data?: { addedItem?: CartItemOut | null } };
+		}) => {
 			if (result.type === 'success') {
-				if (current) {
+				const addedItem = result.data?.addedItem ?? null;
+				if (addedItem) {
+					trackAddToCart(
+						cartItemToGa4Item(addedItem, qty),
+						addedItem.unit_price?.currency || 'EUR'
+					);
+				} else if (current) {
 					trackAddToCart(
 						favoriteItemToGa4Item(current, qty, selectedVariant),
 						current.product.price?.currency || 'EUR'

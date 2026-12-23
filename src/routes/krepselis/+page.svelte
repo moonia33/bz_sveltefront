@@ -6,18 +6,52 @@
 	import { formatMoney } from '#lib/money';
 	import { m } from '#lib/paraglide/messages';
 	import { Heart, RotateCcw, ShieldCheck, ShoppingBag, Trash2, Truck } from '@lucide/svelte';
+	import {
+		cartItemToGa4Item,
+		trackAddToCart,
+		trackAddToWishlist,
+		trackRemoveFromCart,
+		trackViewCart
+	} from '#lib/analytics';
+	import type { CartItemOut } from '#lib/api/types';
 
 	let { data, form } = $props();
 	const cart = $derived(data.cart);
 	const items = $derived(cart?.items ?? []);
 
+	let viewCartTracked = false;
+	$effect(() => {
+		if (!viewCartTracked && cart?.items?.length) {
+			viewCartTracked = true;
+			trackViewCart(cart);
+		}
+	});
+
 	// Eilutė, kuriai klausiama „perkelti į mėgstamas?" prieš šalinant.
 	let confirmRemoveId = $state<number | null>(null);
 	let couponCode = $state('');
 
-	const refresh = () => {
+	const removeEnhance = (item: CartItemOut, moveToFav: boolean) => () => {
+		const cur = item.unit_price?.currency || cart?.currency || 'EUR';
 		return async ({ result }: { result: { type: string } }) => {
-			if (result.type === 'success') await invalidateAll();
+			if (result.type === 'success') {
+				trackRemoveFromCart(cartItemToGa4Item(item, item.qty), cur);
+				if (moveToFav) trackAddToWishlist(cartItemToGa4Item(item, 1), cur);
+				await invalidateAll();
+			}
+		};
+	};
+
+	const updateQtyEnhance = (item: CartItemOut) => ({ formData }: { formData: FormData }) => {
+		const nextQty = Number(formData.get('qty') ?? item.qty);
+		const delta = nextQty - item.qty;
+		const cur = item.unit_price?.currency || cart?.currency || 'EUR';
+		return async ({ result }: { result: { type: string } }) => {
+			if (result.type === 'success') {
+				if (delta > 0) trackAddToCart(cartItemToGa4Item(item, delta), cur);
+				else if (delta < 0) trackRemoveFromCart(cartItemToGa4Item(item, Math.abs(delta)), cur);
+				await invalidateAll();
+			}
 		};
 	};
 
@@ -116,7 +150,7 @@
 											<form
 												method="POST"
 												action="?/fav_remove"
-												use:enhance={refresh}
+												use:enhance={removeEnhance(item, true)}
 											>
 												<input type="hidden" name="item_id" value={item.id} />
 												<input
@@ -130,7 +164,7 @@
 													>{m.ui_yes()}</button
 												>
 											</form>
-											<form method="POST" action="?/remove" use:enhance={refresh}>
+											<form method="POST" action="?/remove" use:enhance={removeEnhance(item, false)}>
 												<input type="hidden" name="item_id" value={item.id} />
 												<button
 													type="submit"
@@ -165,7 +199,7 @@
 									{/if}
 									<div>
 										<label for="cart-qty-{item.id}" class="block text-xs text-muted-foreground-1">{m.cart_qty()}</label>
-										<form method="POST" action="?/update" use:enhance={refresh} class="mt-0.5">
+										<form method="POST" action="?/update" use:enhance={updateQtyEnhance(item)} class="mt-0.5">
 											<input type="hidden" name="item_id" value={item.id} />
 											<select
 												id="cart-qty-{item.id}"

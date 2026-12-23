@@ -6,6 +6,7 @@
 	import { formatMoney } from '#lib/money';
 	import { m } from '#lib/paraglide/messages';
 	import { Heart, ShoppingCart } from '@lucide/svelte';
+	import { favoriteItemToGa4Item, trackAddToCart } from '#lib/analytics';
 	import type { FavoriteItemOut } from '#lib/api/types';
 
 	let { data, form } = $props();
@@ -20,6 +21,18 @@
 	const refresh = () => {
 		return async ({ result }: { result: { type: string } }) => {
 			if (result.type === 'success') await invalidateAll();
+		};
+	};
+
+	const addCartEnhance = (item: FavoriteItemOut) => () => {
+		return async ({ result }: { result: { type: string } }) => {
+			if (result.type === 'success') {
+				trackAddToCart(
+					favoriteItemToGa4Item(item, 1),
+					item.product.price?.currency || 'EUR'
+				);
+				await invalidateAll();
+			}
 		};
 	};
 
@@ -154,7 +167,7 @@
 								<p class="text-xs text-muted-foreground-1">{m.fav_unavailable()}</p>
 							{/if}
 
-							<form method="POST" action="?/cart_add" use:enhance={refresh}>
+							<form method="POST" action="?/cart_add" use:enhance={addCartEnhance(item)}>
 								<input type="hidden" name="variant_id" value={selId} />
 								<button
 									type="submit"

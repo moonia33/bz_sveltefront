@@ -19,6 +19,7 @@
 	import { onDestroy, onMount, type Snippet } from 'svelte';
 	import { m } from '#lib/paraglide/messages';
 	import { unit } from '#lib/i18n/units';
+	import { trackSearch, trackViewItemList } from '#lib/analytics';
 
 	let {
 		title,
@@ -110,11 +111,24 @@
 	let observer: IntersectionObserver | null = null;
 
 	// Reset when load() returns a new result set (filters/sort/query changed).
+	let lastTrackedListKey = '';
+	let lastTrackedSearch = '';
 	$effect(() => {
 		items = products.items ?? [];
 		total = products.count ?? 0;
 		lastPage = Math.max(1, Number(params.get('page') ?? 1) || 1);
 		loadError = null;
+
+		const listKey = `${pathname}?${params.toString()}:${items.map((i) => i.id).join(',')}`;
+		if (items.length && listKey !== lastTrackedListKey) {
+			lastTrackedListKey = listKey;
+			trackViewItemList(items, title, pathname);
+		}
+		const q = (params.get('q') || '').trim();
+		if (q && q !== lastTrackedSearch) {
+			lastTrackedSearch = q;
+			trackSearch(q);
+		}
 	});
 
 	const hasMore = $derived(lastPage * pageSize < total);
@@ -394,9 +408,9 @@
 
 			{#if items.length}
 				{#if listTemplate === 'list'}
-					<ProductList products={items} />
+					<ProductList products={items} listName={title} listId={pathname} />
 				{:else}
-					<ProductGrid products={items} priorityFirst={currentPage === 1} />
+					<ProductGrid products={items} priorityFirst={currentPage === 1} listName={title} listId={pathname} />
 				{/if}
 			{:else}
 				<div class="py-16 text-center">

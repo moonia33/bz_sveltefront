@@ -3,6 +3,7 @@
 	import { instanceLocale, lh } from '#lib/i18n/instance';
 	import { m } from '#lib/paraglide/messages';
 	import { shopName } from '#lib/shop';
+	import { trackPurchase } from '#lib/analytics';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -14,6 +15,12 @@
 	const pendingRedirect = $derived(
 		!paid && (o.payment_redirect_url || '').length > 0
 	);
+
+	$effect(() => {
+		if (o?.id && (paid || !pendingRedirect)) {
+			trackPurchase(o);
+		}
+	});
 
 	function fmtDate(iso: string): string {
 		try {

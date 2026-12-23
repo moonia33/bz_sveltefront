@@ -7,6 +7,7 @@
 	import { m } from '#lib/paraglide/messages';
 	import { lh } from '#lib/i18n/instance';
 	import { pushToast } from '#lib/toast';
+	import { cartItemToGa4Item, trackAddToCart, trackRemoveFromCart } from '#lib/analytics';
 
 	let {
 		open = $bindable(false),
@@ -21,6 +22,8 @@
 
 	async function updateQty(itemId: number, qty: number) {
 		if (busyId !== null) return;
+		const existing = cart?.items?.find((i) => i.id === itemId);
+		const delta = existing ? qty - existing.qty : 0;
 		busyId = itemId;
 		try {
 			const res =
@@ -36,6 +39,15 @@
 							body: JSON.stringify({ qty })
 						});
 			if (res.ok) {
+				if (existing) {
+					const cur = existing.unit_price?.currency || cart?.currency || 'EUR';
+					if (qty <= 0 || delta < 0) {
+						const removedQty = qty <= 0 ? existing.qty : Math.abs(delta);
+						trackRemoveFromCart(cartItemToGa4Item(existing, removedQty), cur);
+					} else if (delta > 0) {
+						trackAddToCart(cartItemToGa4Item(existing, delta), cur);
+					}
+				}
 				await invalidateAll();
 			} else {
 				const err = await res.json().catch(() => null);

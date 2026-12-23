@@ -16,6 +16,12 @@
 	import AnimatedStopwatch from '#lib/components/icons/AnimatedStopwatch.svelte';
 	import AnimatedTrolley from '#lib/components/icons/AnimatedTrolley.svelte';
 	import { formatMoney } from '#lib/money';
+	import {
+		productDetailToGa4Item,
+		trackAddToCart,
+		trackAddToWishlist,
+		trackViewItem
+	} from '#lib/analytics';
 	import { pushToast } from '#lib/toast';
 	import { shopLogoUrl, shopName } from '#lib/shop';
 	import { jsonLd } from '#lib/seo';
@@ -319,6 +325,14 @@
 		selectedVariant != null &&
 			(data.favorite_ids ?? []).includes(selectedVariant.id)
 	);
+
+	let lastTrackedProductId: number | null = null;
+	$effect(() => {
+		if (product?.id && product.id !== lastTrackedProductId) {
+			lastTrackedProductId = product.id;
+			trackViewItem(product, selectedVariant);
+		}
+	});
 
 	// ETA vežėjams: iš to sandėlio, iš kurio realiai siunčiama
 	// (local > remote > produkto best-offer window).
@@ -1040,11 +1054,23 @@
 							addBusy = false;
 							if (result.type === 'success') {
 								if (favAction) {
+									if (!wasFav) {
+										const p = selectedVariant?.price ?? product.variants?.[0]?.price;
+										trackAddToWishlist(
+											productDetailToGa4Item(product, selectedVariant, 1),
+											p?.currency || 'EUR'
+										);
+									}
 									pushToast(
 										wasFav ? m.pdp_fav_removed() : m.pdp_fav_added(),
 										'success'
 									);
 								} else {
+									const p = selectedVariant?.price ?? product.variants?.[0]?.price;
+									trackAddToCart(
+										productDetailToGa4Item(product, selectedVariant, qty),
+										p?.currency || 'EUR'
+									);
 									addedFlash = true;
 									setTimeout(() => (addedFlash = false), 3000);
 									pushToast(m.pdp_added_to_cart(), 'success');

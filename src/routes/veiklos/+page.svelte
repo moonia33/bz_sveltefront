@@ -32,12 +32,12 @@
 		<section class="mt-10">
 			<div class="flex items-baseline justify-between gap-3">
 				<h2 class="font-medium text-lg md:text-xl text-foreground">
-					<a href={lh(`/veiklos/${area.code}`)} class="hover:underline underline-offset-4"
+					<a href={lh(`/veiklos/${area.slug || area.code}`)} class="hover:underline underline-offset-4"
 						>{area.name}</a
 					>
 				</h2>
 				<a
-					href={lh(`/veiklos/${area.code}`)}
+					href={lh(`/veiklos/${area.slug || area.code}`)}
 					class="text-sm text-muted-foreground-1 hover:text-foreground"
 				>
 					{m.act_all_products({ count: area.product_count })}

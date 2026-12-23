@@ -16,7 +16,7 @@
 		{#each activities as a (a.code)}
 			<li>
 				<a
-					href={lh(`/veiklos/${a.code}`)}
+					href={lh(`/veiklos/${a.slug || a.code}`)}
 					class="group relative block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus"
 				>
 					<div class="overflow-hidden rounded-xl border border-card-line bg-surface">

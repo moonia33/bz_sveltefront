@@ -40,7 +40,7 @@
 	{:else}
 		<div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 			{#each data.groups as group, i (group.id)}
-				<a href={lh(`/kolekcijos/${group.code}`)} class="group block focus:outline-hidden">
+				<a href={lh(`/kolekcijos/${group.slug || group.code}`)} class="group block focus:outline-hidden">
 					<div class="overflow-hidden rounded-xl bg-surface aspect-[16/9]">
 						{#if group.hero_image_url}
 							<CategoryImg

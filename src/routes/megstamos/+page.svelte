@@ -24,13 +24,19 @@
 		};
 	};
 
-	const addCartEnhance = (item: FavoriteItemOut) => () => {
+	const addCartEnhance = (favoriteId: number) => ({ formData }: { formData: FormData }) => {
+		const current = items.find((i) => i.favorite_id === favoriteId);
+		const variantId = Number(formData.get('variant_id'));
+		const qty = Math.max(1, Number(formData.get('qty') ?? 1) || 1);
+		const selectedVariant = current?.variants.find((v) => v.id === variantId) ?? null;
 		return async ({ result }: { result: { type: string } }) => {
 			if (result.type === 'success') {
-				trackAddToCart(
-					favoriteItemToGa4Item(item, 1),
-					item.product.price?.currency || 'EUR'
-				);
+				if (current) {
+					trackAddToCart(
+						favoriteItemToGa4Item(current, qty, selectedVariant),
+						current.product.price?.currency || 'EUR'
+					);
+				}
 				await invalidateAll();
 			}
 		};
@@ -167,7 +173,7 @@
 								<p class="text-xs text-muted-foreground-1">{m.fav_unavailable()}</p>
 							{/if}
 
-							<form method="POST" action="?/cart_add" use:enhance={addCartEnhance(item)}>
+							<form method="POST" action="?/cart_add" use:enhance={addCartEnhance(item.favorite_id)}>
 								<input type="hidden" name="variant_id" value={selId} />
 								<button
 									type="submit"

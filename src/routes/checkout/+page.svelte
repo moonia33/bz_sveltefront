@@ -554,8 +554,7 @@
 			trackAddPaymentInfo(
 				data.cart,
 				paymentLabel,
-				couponApplied || couponCode.trim() || null,
-				summaryTotal
+				couponApplied || couponCode.trim() || null
 			);
 			confirmed = d as CheckoutConfirmOut;
 			await invalidateAll();

@@ -2,6 +2,7 @@ import type {
 	CartItemOut,
 	CartOut,
 	FavoriteItemOut,
+	FavoriteVariantOut,
 	MoneyOut,
 	OrderLineOut,
 	OrderOut,
@@ -132,13 +133,20 @@ export function cartItemToGa4Item(item: CartItemOut, quantityOverride?: number):
 	});
 }
 
-export function favoriteItemToGa4Item(item: FavoriteItemOut, quantity = 1): Ga4Item {
+export function favoriteItemToGa4Item(
+	item: FavoriteItemOut,
+	quantity = 1,
+	selectedVariant?: FavoriteVariantOut | null
+): Ga4Item {
 	const p = item.product;
+	const v =
+		selectedVariant ?? item.variants.find((x) => x.id === item.variant_id) ?? null;
 	return cleanItem({
-		item_id: p.sku || String(p.id),
+		item_id: v?.sku || p.sku || String(p.id),
 		item_name: p.name,
 		item_brand: p.brand?.name,
 		item_category: p.category?.name,
+		item_variant: v?.label || undefined,
 		price: roundMoney(p.price?.gross),
 		discount: discountAmount(p.price, p.compare_at_price),
 		quantity
@@ -412,9 +420,14 @@ export function trackPurchase(order: OrderOut | null | undefined): void {
 	}
 
 	const currency = currencyOf(order.order_total, order.currency);
-	const value = roundMoney(order.order_total?.gross);
 	const tax = roundMoney(order.order_total?.vat);
 	const shipping = roundMoney(order.shipping_total?.gross);
+	const value = Math.max(
+		0,
+		order.items_total?.net != null
+			? roundMoney(Number(order.items_total.net) - Number(order.discount_total?.net ?? 0))
+			: roundMoney(Number(order.order_total?.net ?? 0) - Number(order.shipping_total?.net ?? 0))
+	);
 	const items = (order.items ?? []).map(orderLineToGa4Item);
 
 	pushDataLayer(

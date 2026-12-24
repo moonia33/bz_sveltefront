@@ -125,6 +125,7 @@ export interface ShopLocaleOut {
 export interface ActivityOut {
 	id: number;
 	code: string;
+	slug?: string;
 	name: string;
 	parent_code: string | null;
 	short_description: string;
@@ -142,6 +143,7 @@ export interface ActivityDetailOut extends ActivityOut {
 	parent: ActivityOut | null;
 	top_categories: { slug: string; name: string; product_count: number }[];
 	top_brands: { slug: string; name: string; product_count: number }[];
+	redirect_to_slug?: string | null;
 }
 
 export interface CategoryImageOut {
@@ -236,11 +238,13 @@ export interface OptionTypeOut {
 export interface ProductGroupOut {
 	id: number;
 	code: string;
+	slug?: string;
 	name: string;
 	description: string;
 	hero_image_url?: string | null;
 	hero_image_alt?: string;
 	hero_image?: CategoryImageOut | null;
+	redirect_to_slug?: string | null;
 }
 
 export interface CatalogFacetsOut {

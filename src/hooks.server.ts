@@ -4,7 +4,7 @@ import { instanceLocale } from '#lib/i18n/instance';
 import { ensureFreshAccessToken } from '#lib/server/auth-refresh';
 import { legacyRedirect } from '#lib/server/legacy-redirect';
 import { paraglideMiddleware } from '#lib/paraglide/server';
-import { getTextDirection } from '#lib/paraglide/runtime';
+import { deLocalizeUrl, getTextDirection, localizeHref } from '#lib/paraglide/runtime';
 
 const appHandle: Handle = async ({ event, resolve }) => {
 	const theme = event.cookies.get('theme') === 'dark' ? 'dark' : '';
@@ -12,6 +12,22 @@ const appHandle: Handle = async ({ event, resolve }) => {
 	// yra instance env (viena kalba per deploy), tiek %lang% tiek m.*()
 	// resolve'inami per overwriteGetLocale → instanceLocale().
 	const locale = instanceLocale();
+	if (
+		(event.request.method === 'GET' || event.request.method === 'HEAD') &&
+		!event.isDataRequest &&
+		!event.url.pathname.startsWith('/api/')
+	) {
+		const canonicalPath = localizeHref(deLocalizeUrl(event.url).pathname, { locale });
+		if (canonicalPath && canonicalPath !== event.url.pathname) {
+			return new Response(null, {
+				status: 301,
+				headers: {
+					location: canonicalPath + event.url.search,
+					'cache-control': 'public, max-age=86400'
+				}
+			});
+		}
+	}
 	const refreshed = await ensureFreshAccessToken(event);
 	const response = await paraglideMiddleware(refreshed.request, ({ request }) =>
 		resolve(

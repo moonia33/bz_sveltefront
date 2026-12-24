@@ -40,7 +40,7 @@
 	const breadcrumbs = $derived([
 		{ name: m.ui_home(), href: lh('/') },
 		{ name: m.nav_activities(), href: lh('/veiklos') },
-		...(a.parent ? [{ name: a.parent.name, href: lh(`/veiklos/${a.parent.code}`) }] : []),
+		...(a.parent ? [{ name: a.parent.name, href: lh(`/veiklos/${a.parent.slug || a.parent.code}`) }] : []),
 		{ name: a.name }
 	]);
 	const breadcrumbLd = $derived(

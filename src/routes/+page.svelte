@@ -286,7 +286,7 @@
 		<div class="flex items-baseline justify-between gap-3">
 			<h2 class="font-semibold text-xl md:text-2xl text-foreground">{area.name}</h2>
 			<a
-				href={lh(`/veiklos/${area.code}`)}
+				href={lh(`/veiklos/${area.slug || area.code}`)}
 				class="text-sm text-muted-foreground-1 hover:text-foreground">{m.all_products()}</a
 			>
 		</div>

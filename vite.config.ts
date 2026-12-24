@@ -9,10 +9,10 @@ import { defineConfig } from 'vite';
 // nefiksuoti compile-time, nes jų sąrašas ateina iš backend API.
 const LOCALES = ['lt', 'pl', 'en', 'de', 'lv', 'et'] as const;
 
-// Canonical (LT, kaip src/routes) → ne-LT localized pathname (EN-stiliaus —
-// neutralu visoms kalboms; konkrečios kalbos vėliau galima pakeisti tik
-// redaguojant šią lentelę).
-const ROUTE_ALIASES: Record<string, string> = {
+// Canonical (LT, kaip src/routes) → lokalizuotas pathname pagal kalbą.
+// PL turi pilnus lenkiškus prefiksus; kitos ne-LT kalbos kol kas naudoja EN
+// neutralius prefiksus (konkrečiai kalbai vėliau užtenka pridėti jos žemėlapį).
+const EN_ROUTE_ALIASES: Record<string, string> = {
 	'/akcijos': '/deals',
 	'/gamintojai': '/brands',
 	'/grazinimas': '/returns',
@@ -32,27 +32,45 @@ const ROUTE_ALIASES: Record<string, string> = {
 	'/veiklos': '/activities'
 };
 
+const PL_ROUTE_ALIASES: Record<string, string> = {
+	'/akcijos': '/promocje',
+	'/gamintojai': '/producenci',
+	'/grazinimas': '/zwroty',
+	'/ispardavimas': '/wyprzedaz',
+	'/katalogas': '/katalog',
+	'/kategorijos': '/kategorie',
+	'/kolekcijos': '/kolekcje',
+	'/krepselis': '/koszyk',
+	'/megstamos': '/ulubione',
+	'/naujienos': '/nowosci',
+	'/pagalba': '/pomoc',
+	'/patarimai': '/blog',
+	'/parduotuves': '/sklepy',
+	'/paskyra': '/konto',
+	'/prisijungti': '/logowanie',
+	'/uzsakymas': '/zamowienie',
+	'/veiklos': '/aktywnosci'
+};
+
+function localizedRoute(locale: (typeof LOCALES)[number], ltPath: string): string {
+	if (locale === 'lt') return ltPath;
+	if (locale === 'pl') return PL_ROUTE_ALIASES[ltPath] ?? EN_ROUTE_ALIASES[ltPath] ?? ltPath;
+	return EN_ROUTE_ALIASES[ltPath] ?? ltPath;
+}
+
 type LocalizedTuple = [(typeof LOCALES)[number], string];
 
 const urlPatterns: { pattern: string; localized: LocalizedTuple[] }[] = [
-	...Object.entries(ROUTE_ALIASES).flatMap(([ltPath, enPath]) => [
+	...Object.keys(EN_ROUTE_ALIASES).flatMap((ltPath) => [
 		{
 			pattern: ltPath,
-			localized: [
-				['lt', ltPath] as LocalizedTuple,
-				...LOCALES.filter((l) => l !== 'lt').map(
-					(l) => [l, enPath] as LocalizedTuple
-				)
-			]
+			localized: LOCALES.map((l) => [l, localizedRoute(l, ltPath)] as LocalizedTuple)
 		},
 		{
 			pattern: `${ltPath}/:sub(.*)?`,
-			localized: [
-				['lt', `${ltPath}/:sub(.*)?`] as LocalizedTuple,
-				...LOCALES.filter((l) => l !== 'lt').map(
-					(l) => [l, `${enPath}/:sub(.*)?`] as LocalizedTuple
-				)
-			]
+			localized: LOCALES.map(
+				(l) => [l, `${localizedRoute(l, ltPath)}/:sub(.*)?`] as LocalizedTuple
+			)
 		}
 	]),
 	{
